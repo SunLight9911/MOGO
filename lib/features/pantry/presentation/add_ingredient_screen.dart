@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/constants/mogo_features.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -57,31 +58,33 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
           'Хөргөгч эсвэл шүүгээндээ шинэ хүнс, амтлагч нэмэх.',
           style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
         ),
-        const SizedBox(height: 12),
-        const MogoSoftCard(
-          color: MogoColors.mint,
-          child: Row(
-            children: [
-              MogoIconDisc(
-                icon: Icons.auto_awesome_rounded,
-                background: MogoColors.white,
-              ),
-              SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Ухаалаг таних AI', style: MogoTypography.label),
-                    Text(
-                      'Баримт эсвэл баркод уншуулахад орц, хэмжээ автоматаар бөглөгдөнө.',
-                      style: MogoTypography.caption,
-                    ),
-                  ],
+        if (MogoFeatures.showIngredientAiCard) ...[
+          const SizedBox(height: 12),
+          const MogoSoftCard(
+            color: MogoColors.mint,
+            child: Row(
+              children: [
+                MogoIconDisc(
+                  icon: Icons.auto_awesome_rounded,
+                  background: MogoColors.white,
                 ),
-              ),
-            ],
+                SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Ухаалаг таних AI', style: MogoTypography.label),
+                      Text(
+                        'Баримт эсвэл баркод уншуулахад орц, хэмжээ автоматаар бөглөгдөнө.',
+                        style: MogoTypography.caption,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
         const SizedBox(height: 14),
         TextField(
           controller: _name,

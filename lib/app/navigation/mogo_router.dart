@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/mogo_features.dart';
+
 /// Screens pushed above the five tabs.
 enum MogoPlace {
   recipe,
@@ -28,6 +30,9 @@ class MogoRouter extends ChangeNotifier {
   bool get showNav => stack.isEmpty || stack.last.showNav;
 
   bool get showAssistantButton {
+    if (!MogoFeatures.showAssistant) {
+      return false;
+    }
     if (stack.isEmpty) {
       return tabIndex == MogoTabIndex.home ||
           tabIndex == MogoTabIndex.discover ||
