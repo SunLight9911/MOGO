@@ -61,16 +61,38 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Detect OpenAPI path changes
+        id: filter
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          elif [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            base="$(git rev-list --max-parents=0 HEAD)"
+          else
+            base="${{ github.event.before }}"
+          fi
+          git diff --name-only "$base" HEAD > /tmp/changed-files.txt
+          if grep -Eq '^(api/|\.github/workflows/ci\.yml$)' /tmp/changed-files.txt; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Node
+        if: steps.filter.outputs.run == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Redocly lint
+        if: steps.filter.outputs.run == 'true'
         run: npx --yes @redocly/cli@1.34.5 lint api/openapi.yaml --format=stylish
 
       - name: swagger-cli validate
+        if: steps.filter.outputs.run == 'true'
         run: npx --yes @apidevtools/swagger-cli@4.0.4 validate api/openapi.yaml
 
   backend:
