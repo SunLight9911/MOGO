@@ -122,7 +122,7 @@ Pantry categories (`Сүү, өндөг`, `Үр тариа`) and grocery groups (
 
 ### PR #4 `fix/recipe-data` — per-recipe ingredients, steps, tags
 
-The first reviewed head was `4f81ba6`. It adds `MogoIngredient` and `MogoRecipeStep` and hangs them on `MogoRecipe`. On that commit `minutes` is still a stored `int`. `recipeId` moves onto `MogoLayer` so two stacked recipes do not share one id. Cooking starts at step 1 and reads `timerSeconds`. The overlay `ColoredBox` becomes a `Material` (the ListTile assertion, MOGO-004). The branch head is now `27c272d`, which already uses the derived getter. On that head buuz has one more 120-second step, so the rounded total is 63 rather than the 61 computed from followups `f1fcd0f`. The contract rounding rule is unchanged.
+The first reviewed head was `4f81ba6`. It adds `MogoIngredient` and `MogoRecipeStep` and hangs them on `MogoRecipe`. On that commit `minutes` is still a stored `int`. `recipeId` moves onto `MogoLayer` so two stacked recipes do not share one id. Cooking starts at step 1 and reads `timerSeconds`. The overlay `ColoredBox` becomes a `Material` (the ListTile assertion, MOGO-004). The branch head is now `fd697c3`, which already uses the derived getter. Buuz on that head is still the 3780-second sum (63 minutes) first seen on `27c272d`, not the 61 minutes on followups `f1fcd0f`. The contract rounding rule is unchanged.
 
 `MogoIngredient` (verified on both #4 and #5):
 
@@ -161,7 +161,7 @@ Derived minutes from the followups file, next to the stored `minutes` on `origin
 | pesto | 15 | 720 | 12 | yes |
 | seafood | 30 | 1140 | 19 | no |
 | mushroom | 20 | 960 | 16 | no |
-| buuz | 45 | 3660 on `f1fcd0f`; 3780 on `27c272d` | 61 on `f1fcd0f`; 63 on `27c272d` | no |
+| buuz | 45 | 3660 on `f1fcd0f`; 3780 on `fd697c3` | 61 on `f1fcd0f`; 63 on `fd697c3` | no |
 | cake | 35 | 1740 | 29 | no |
 | eggs | 15 | 540 | 9 | yes |
 | soup | 25 | 1080 | 18 | no |
@@ -277,8 +277,12 @@ User-owned ids are UUIDs. Recipe ids stay the slug strings the router already us
 Apex (review on `b69b467`, submitted against `a73bd0c`) and Sarah (review on `b69b467`) asked for the following. The contract now says:
 
 - Grocery import takes required `mode=merge|replace`. Rows collapse on `ingredientName` + `unit`. Numeric `amount` values are summed, then rendered as the display string. `group` for those rows is `Жороос`. Repeating the same mode against an unchanged plan inserts nothing.
-- `POST /v1/payments/qpay/invoices` requires `Idempotency-Key`. The same key returns the original payment. An existing pending invoice for that plan is reused. The callback requires a per-invoice `token`, is rate limited (`429` + `Retry-After`), and does not extend `paidUntil` when the payment is already `paid`. Monthly coverage is 30 days. Yearly coverage is 365 days, measured from the later of the verification time and the current `paidUntil`.
-- `minutes` is `readOnly`. `maxMinutes` is an inclusive bound. The `хурдан` filter is `maxMinutes=20`.
+- `POST /v1/payments/qpay/invoices` requires `Idempotency-Key`. The same key returns the original payment for 24 hours from `createdAt`. A pending invoice is reused only for 15 minutes, then it expires. The callback signature is the `X-Mogo-Callback-Signature` header (HMAC-SHA256 of the raw body). The secret is not in the URL. The callback is rate limited (`429` + `Retry-After`) and does not extend `paidUntil` when the payment is already `paid`. Monthly coverage is 30 days. Yearly coverage is 365 days, measured from the later of the verification time and the current `paidUntil`.
+- `minutes` is `readOnly`. `maxMinutes` is an inclusive bound. The `< 25 мин` chip maps to `maxMinutes=24`. The `хурдан` filter is `maxMinutes=20`.
+- `mode=merge` leaves an existing row alone, including when it is checked. It does not add a duplicate. `skipped` counts those keys. A missing recipe id on a slot returns `404` and writes nothing.
+- `DELETE /v1/users/me` deletes the account and the rows that belong to it.
+- Refresh and logout may return `429` with `Retry-After`. Any operation may return `500` `internal_error` with no stack trace.
+- Recipes and favorites are paginated. Grocery and pantry return the full list in v0.1. `date-time` values are UTC with a `Z` offset.
 - `PantryCategory` is the four add-ingredient labels, each quoted so the comma stays inside the value.
 - `cookTime` and `PremiumStatus.plan` include `null` in the enum.
 - Payment operations are marked "Not enabled for MVP" and return `501` `payments_not_enabled` until a founder enables them. The callback, while disabled, returns `200` and does not grant premium.
@@ -286,14 +290,14 @@ Apex (review on `b69b467`, submitted against `a73bd0c`) and Sarah (review on `b6
 
 ## OpenAPI lint
 
-Re-run from the repository root on 2026-12-09 after the Apex and Sarah review fixes. No ignore file was added.
+Re-run from the repository root on 2026-12-09 after the post-approval follow-ups. No ignore file was added.
 
 `npx --yes @redocly/cli@1.34.5 lint api/openapi.yaml --format=stylish`
 
 Exit code 0. Redocly's recommended ruleset reported the file valid, with two warnings:
 
 - `info-license` at `api/openapi.yaml:2:1`. The repository has no `LICENSE` file, so the spec does not invent one.
-- `no-server-example.com` at `api/openapi.yaml:42:10`. The only server URL is `http://localhost:3000`, because this PR does not deploy a host.
+- `no-server-example.com` at `api/openapi.yaml:54:10`. The only server URL is `http://localhost:3000`, because this PR does not deploy a host.
 
 `npx --yes @apidevtools/swagger-cli@4.0.4 validate api/openapi.yaml`
 

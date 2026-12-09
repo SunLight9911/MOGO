@@ -37,7 +37,19 @@ info:
 
     QPay merchant credentials stay in the server environment. The callback
     is not proof of payment. The server confirms with QPay
-    `POST /v2/payment/check` before setting `paid`.
+    `POST /v2/payment/check` before setting `paid`. The callback signature
+    is the `X-Mogo-Callback-Signature` header. The secret is never put in
+    the callback URL or the query string.
+
+    `date-time` values are UTC instants in RFC 3339 with a `Z` offset.
+    `format: date` values are calendar dates with no time and no offset.
+
+    Every operation may return `500` `internal_error`. The body is the
+    `Error` schema and does not include a stack trace.
+
+    Pagination in v0.1 is `page`, `limit`, and `total` on `GET /v1/recipes`
+    and `GET /v1/favorites`. Grocery and pantry lists return the full
+    collection. Paginating those two lists is deferred.
 servers:
   - url: http://localhost:3000
     description: Local NestJS process. Nothing in this repository listens here yet.
@@ -151,6 +163,8 @@ paths:
           $ref: "#/components/responses/ValidationError"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /v1/auth/logout:
     post:
       tags: [Auth]
@@ -172,6 +186,8 @@ paths:
           description: Refresh token revoked.
         "400":
           $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /v1/users/me:
     get:
       tags: [Users]
@@ -207,6 +223,25 @@ paths:
           $ref: "#/components/responses/ValidationError"
         "401":
           $ref: "#/components/responses/Unauthorized"
+    delete:
+      tags: [Users]
+      operationId: deleteCurrentUser
+      summary: Delete the signed-in account.
+      description: |
+        Deletes the user and the rows that belong to them: refresh tokens,
+        favorites, meal plans and slots, grocery items, pantry items,
+        preferences, and payments. Returns 204. Every refresh token for
+        the user is revoked. A later call with the same access token is
+        401.
+      responses:
+        "204":
+          description: Account deleted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/InternalError"
   /v1/recipes:
     get:
       tags: [Recipes]
@@ -226,10 +261,10 @@ paths:
         requires every name. `ingredientMatch=any` (default) requires one.
         `meal`, `cuisine`, and `level` are exact strings. `maxMinutes`
         keeps recipes whose `minutes` is less than or equal to the value.
-        The quick bound is the PR #5 `хурдан` rule: `minutes` <= 20
-        (`MogoDemo.quickMinutes`). Callers send `maxMinutes=20` for that
-        filter. The search screen's "< 25 мин" chip is a different
-        comparison and is not this parameter.
+        The search screen chip "< 25 мин" is a strict less-than against 25
+        (`search_screen.dart`). That chip maps to `maxMinutes=24`. The
+        `хурдан` rule is separate: `minutes` <= 20
+        (`MogoDemo.quickMinutes`), sent as `maxMinutes=20`.
 
         A pantry match that treats a recipe as cookable at 75% of its
         canonical ingredient names is out of scope for v0.1. This list
@@ -297,7 +332,7 @@ paths:
           in: query
           description: |
             Inclusive upper bound (`minutes` <= `maxMinutes`). The
-            `хурдан` rule is `maxMinutes=20`.
+            "< 25 мин" chip maps to 24. The `хурдан` rule maps to 20.
           schema:
             type: integer
             minimum: 0
@@ -614,11 +649,20 @@ paths:
 
         `mode=merge` inserts a collapsed row only when the caller has no
         grocery row with that `ingredientName` and `unit`, manual or
-        imported. An existing row is left unchanged, including its amount.
-        Amounts are not added on top of a previous import.
+        imported, checked or unchecked. An existing row is left unchanged:
+        its `id`, `amount`, and `checked` stay as they are. A checked row
+        means that line is already on the list and marked done. Merge does
+        not clear the check and does not add a second row, so a completed
+        item is not bought again by a repeat import. To refresh this
+        week's meal-plan quantities, use `mode=replace`. To buy the item
+        again, the caller unchecks or deletes the existing row and imports
+        again. `skipped` counts keys that were not inserted because a row
+        already existed.
 
         Repeating the same mode against an unchanged plan inserts nothing
-        and returns the same meal-plan rows for the week.
+        and returns the same meal-plan rows for the week. If any slot
+        references a recipe id that is not in the catalog, the operation
+        returns `404` `recipe_not_found` and writes nothing.
       parameters:
         - $ref: "#/components/parameters/WeekStart"
         - $ref: "#/components/parameters/GroceryImportMode"
@@ -633,6 +677,8 @@ paths:
           $ref: "#/components/responses/ValidationError"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/grocery-items/{itemId}:
     patch:
       tags: [Grocery]
@@ -826,8 +872,15 @@ paths:
            another QPay invoice. The new key is stored against that
            payment so a later replay of the key also returns it.
         3. Otherwise the server calls QPay `POST /v2/invoice` once and
-           returns `201`. The callback URL it registers includes the
-           per-invoice `token` query parameter.
+           returns `201`. The `callback_url` sent to QPay has no secret
+           in the path or the query string.
+
+        A `pending` invoice expires 15 minutes after `createdAt`. After
+        that the status is `expired` and step 2 does not reuse it. An
+        `Idempotency-Key` is kept for 24 hours from that payment's
+        `createdAt`. Inside that window a replay returns the same
+        payment, including one that has expired. After 24 hours the key
+        may be dropped, and the same key can create a new invoice.
 
         `premium.active` stays false until a later payment check reports
         the invoice paid.
@@ -880,18 +933,22 @@ paths:
         payments are enabled.
 
         QPay calls the `callback_url` the server registered on the invoice.
-        That URL includes a per-invoice `token` query parameter. This route
-        is not authenticated with a MOGO JWT. A missing or unknown token
-        is `401`. The route is rate limited; over the limit it returns
-        `429` with `Retry-After` and does not call QPay.
+        That URL has no credential in the path or the query string. This
+        route is not authenticated with a MOGO JWT. It requires
+        `X-Mogo-Callback-Signature`, an HMAC of the raw body (see that
+        header). A missing or invalid signature is `401`. The route is
+        rate limited; over the limit it returns `429` with `Retry-After`
+        and does not call QPay.
 
         Body shape, checked 2026-12-09: the QPay SDK invoices/payments pages
         describe `{ "invoice_id": "..." }`. A JavaScript example on that
         site reads `payment_id`. Official merchant v2 docs describe
         confirming with `POST /v2/payment/check` and do not, on the page
         that was read, pin a single JSON field. This operation accepts
-        either identifier. Extra properties are ignored. The token still
-        has to match the invoice those fields name.
+        either identifier. Extra properties are ignored. QPay's own POST
+        does not send this HMAC. The callback front door, which holds
+        `QPAY_CALLBACK_SECRET`, verifies the body and sets the header
+        before the application log line is written.
 
         The handler is idempotent. If the payment is already `paid`, it
         returns `200` and does not change `paidUntil` or call QPay again.
@@ -909,7 +966,7 @@ paths:
         nothing, so the route does not tell a caller which ids exist.
       security: []
       parameters:
-        - $ref: "#/components/parameters/QPayCallbackToken"
+        - $ref: "#/components/parameters/QPayCallbackSignature"
       requestBody:
         required: true
         content:
@@ -1031,7 +1088,8 @@ components:
       description: |
         `replace` rewrites this week's meal-plan rows to the collapsed
         ingredient set. `merge` inserts a key only when the list does not
-        already contain it.
+        already contain it. A checked existing row is left checked and is
+        not duplicated.
       schema:
         type: string
         enum: [merge, replace]
@@ -1041,24 +1099,32 @@ components:
       required: true
       description: |
         Caller-generated key for `POST /v1/payments/qpay/invoices`. The
-        same user and key always returns the same payment. The same key
-        with a different plan is 409.
+        same user and key returns the same payment for 24 hours from that
+        payment's `createdAt`. After that the record may be deleted. The
+        same key with a different plan is 409 while the record is kept.
       schema:
         type: string
         minLength: 8
         maxLength: 128
         pattern: "^[A-Za-z0-9_-]+$"
-    QPayCallbackToken:
-      name: token
-      in: query
+    QPayCallbackSignature:
+      name: X-Mogo-Callback-Signature
+      in: header
       required: true
       description: |
-        Per-invoice secret the server puts on the QPay callback URL.
-        A missing or unknown token is 401. This is not a QPay credential.
+        HMAC-SHA256 of the raw body. The value is
+        `t=<unix seconds>,v1=<64 lowercase hex chars>`. The signed message
+        is the decimal timestamp, a period, and the raw body bytes. The
+        key is the server environment variable `QPAY_CALLBACK_SECRET`.
+        It is not a QPay credential and it is never placed in the callback
+        URL or the query string. `t` must be within 300 seconds of the
+        server clock. A missing, stale, or mismatched signature is 401.
+        Compare the hex in constant time.
       schema:
         type: string
-        minLength: 16
+        minLength: 20
         maxLength: 200
+        pattern: "^t=[0-9]{1,12},v1=[0-9a-f]{64}$"
   responses:
     ValidationError:
       description: The body or a parameter failed validation.
@@ -1109,6 +1175,15 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
+    InternalError:
+      description: |
+        Unexpected server failure. Any operation may return this. The body
+        uses code `internal_error` and does not include a stack trace.
+        Idempotent requests may be retried.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
   schemas:
     Error:
       type: object
@@ -1138,6 +1213,7 @@ components:
             - idempotency_key_reused
             - qpay_unavailable
             - rate_limited
+            - internal_error
         message:
           type: string
           minLength: 1
@@ -1810,7 +1886,7 @@ components:
     GroceryImport:
       type: object
       additionalProperties: false
-      required: [mode, created, items]
+      required: [mode, created, skipped, items]
       properties:
         mode:
           type: string
@@ -1819,6 +1895,13 @@ components:
           type: integer
           minimum: 0
           description: Rows inserted by this call. A repeat of the same mode returns 0.
+        skipped:
+          type: integer
+          minimum: 0
+          description: |
+            Keys not inserted because a grocery row with that
+            ingredientName and unit already exists. Includes checked rows.
+            `replace` reports 0.
         items:
           type: array
           items:
