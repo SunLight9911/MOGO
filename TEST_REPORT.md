@@ -17,7 +17,9 @@ Engine • hash d8a2d6c768c334d53e16277f837970ffa1e2de81 (revision deb287481e) (
 Tools • Dart 3.13.5 • DevTools 2.60.0
 ```
 
-`pubspec.yaml` Dart хязгаар `sdk: ^3.13.5` энэ Dart 3.13.5-тай таарна. Flutter SDK өөрөө репод бэхлээгүй (MOGO-006).
+`pubspec.yaml` Dart хязгаар `sdk: ^3.13.5` энэ Dart 3.13.5-тай таарна.
+
+Энэ хэмжилтийг `eef5e8a` дээр хийсэн. Тэр коммитод CI workflow байгаагүй, Flutter SDK файл дээр бэхлээгүй. `main` дээрх `5fcc122` (PR #1)-ээс хойш энэ өгүүлбэр хүчинтэй: `.fvmrc` Flutter **3.47.7**-г бэхэлнэ. `.github/workflows/ci.yml` **pull request** бүр дээр, мөн **`main` руу push** хийхэд ажиллана. Алхмууд: pin шалгалт (суусан хувилбар `.fvmrc`-тай тэнцүү, `3.47.7`), `flutter pub get --enforce-lockfile`, `dart format --set-exit-if-changed .`, `flutter analyze`, `flutter test --coverage`. Хамралтын доод хувь CI-д байхгүй. `integration_test/` энэ ажилд орохгүй. `README.md`-ийн «Run and test» хэсэг эдгээр командын тайлбар бөгөөд CI-тэй таарна. MOGO-005, MOGO-006, MOGO-007 `Done`.
 
 ## Командууд
 

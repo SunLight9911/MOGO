@@ -9,6 +9,11 @@
 - Төслийн хяналтын баримт: `DEVELOPMENT_ROADMAP.md`, `BACKLOG.md`, `CHANGELOG.md`, `TEST_REPORT.md`.
 - Flutter 3.47.7 дээр хэмжсэн analyze, тест, `lcov` хамралтын суурь (`TEST_REPORT.md`).
 
+### Changed
+
+- `main` `5fcc122` (PR #1) Flutter 3.47.7-г `.fvmrc` дээр бэхэлж, `.github/workflows/ci.yml` нэмсэн. Workflow pull request болон `main` push дээр ажиллана. `README.md` энэ SDK болон шалгалтыг тайлбарлана.
+- `[1.0.0+1]` доорх «CI workflow байхгүй» мөр зөвхөн `eef5e8a` коммитын төлөв. Одоогийн `main` дээр CI бий.
+
 ## [1.0.0+1] - 2026-12-09
 
 Анхны прототип. Коммит `eef5e8a` (`eef5e8aa5e2d60076b01676d821e36c39fc8191d`), «Initial commit of the MOGO Flutter app.»
@@ -34,7 +39,7 @@
 - Өгөгдөл хадгалагдахгүй. Дуртай, сагс, гал тогоо, сонголт, onboarding-ы төлөв санах ойд.
 - Жорын дэлгэрэнгүй бүх жоронд пастагийн орц, алхам харуулна. Хоол хийх горим 3-р алхмаас эхэлнэ.
 - Release `AndroidManifest` дээр `INTERNET` байхгүй. Debug болон profile манифест дээр бий.
-- CI workflow байхгүй. Flutter SDK бэхлээгүй. `README.md` нь Flutter загвар.
+- `eef5e8a` дээр CI workflow байхгүй, Flutter SDK бэхлээгүй, `README.md` нь Flutter загвар. `5fcc122`-оос хойш энэ гурав `main` дээр засагдсан.
 - Premium дэлгэц `₮119,000`, `₮19,900`, «7 хоног үнэгүй» гэсэн зохиомол нөхцөл харуулна.
 
 [Unreleased]: https://github.com/SunLight9911/MOGO/compare/eef5e8aa5e2d60076b01676d821e36c39fc8191d...HEAD
