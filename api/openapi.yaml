@@ -941,8 +941,8 @@ paths:
         That URL has no credential in the path or the query string. This
         route is not authenticated with a MOGO JWT. QPay does not send
         `X-Mogo-Callback-Signature`, and that header does not prove the
-        caller is QPay. If the header is present and the HMAC is missing,
-        stale, or wrong, the response is `401` and QPay is not called. If
+        caller is QPay. If the header is present but malformed, stale, or
+        wrong, the response is `401` and QPay is not called. If
         the header is absent, the handler continues. The route is rate
         limited; over the limit it returns `429` with `Retry-After` and
         does not call QPay.
@@ -1490,10 +1490,18 @@ components:
           format: double
           minimum: 0
           maximum: 5
+          nullable: true
+          description: |
+            Null when the catalog has no rating. A client must not treat
+            null as zero, and the server must not invent a score.
         image:
           type: string
           format: uri
           maxLength: 2000
+          nullable: true
+          description: |
+            Null until a licensed image exists. The server must not send
+            a placeholder URL.
         portions:
           type: string
           minLength: 1

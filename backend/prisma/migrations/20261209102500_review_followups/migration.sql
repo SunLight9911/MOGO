@@ -4,14 +4,31 @@ CREATE TYPE "PantryCategory" AS ENUM ('Мах, уураг', 'Ногоо, жим�
 -- DropIndex
 DROP INDEX "GroceryItem_userId_ingredientName_unit_idx";
 
--- AlterTable
-ALTER TABLE "PantryItem" DROP COLUMN "category",
-ADD COLUMN     "category" "PantryCategory" NOT NULL;
+-- Convert pantry categories in place. A label outside the four contract
+-- values is kept on the row and stored as 'Үр тариа' so the cast cannot
+-- abort the migration or drop the item.
+ALTER TABLE "PantryItem" ALTER COLUMN "category" TYPE "PantryCategory" USING (
+  CASE
+    WHEN "category" IN ('Мах, уураг', 'Ногоо, жимс', 'Сүү, өндөг', 'Үр тариа')
+      THEN "category"::"PantryCategory"
+    ELSE 'Үр тариа'::"PantryCategory"
+  END
+);
 
--- AlterTable
-ALTER TABLE "Payment" DROP COLUMN "callbackToken",
-ADD COLUMN     "expiresAt" TIMESTAMP(3) NOT NULL;
+-- Drop the unused callback token, then backfill expiry before NOT NULL.
+ALTER TABLE "Payment" DROP COLUMN "callbackToken";
+
+ALTER TABLE "Payment" ADD COLUMN "expiresAt" TIMESTAMP(3);
+
+UPDATE "Payment"
+SET "expiresAt" = "createdAt" + INTERVAL '15 minutes'
+WHERE "expiresAt" IS NULL;
+
+ALTER TABLE "Payment" ALTER COLUMN "expiresAt" SET NOT NULL;
+
+-- Catalog rows may omit a rating or a licensed image. Existing values stay.
+ALTER TABLE "Recipe" ALTER COLUMN "rating" DROP NOT NULL;
+ALTER TABLE "Recipe" ALTER COLUMN "image" DROP NOT NULL;
 
 -- CreateIndex
 CREATE UNIQUE INDEX "GroceryItem_userId_ingredientName_unit_key" ON "GroceryItem"("userId", "ingredientName", "unit");
-
