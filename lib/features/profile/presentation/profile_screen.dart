@@ -89,29 +89,15 @@ class ProfileScreen extends StatelessWidget {
               child: Row(
                 children: [
                   const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'MOGO Premium',
-                          style: TextStyle(
-                            color: MogoColors.white,
-                            fontFamily: 'Nunito Sans',
-                            fontWeight: FontWeight.w800,
-                            fontSize: 18,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Хязгааргүй AI туслах, 7 хоногийн ухаалаг цэс, мастер тогоочийн жорууд.',
-                          style: TextStyle(
-                            color: MogoColors.white,
-                            fontFamily: 'Nunito Sans',
-                            fontSize: 13,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      'MOGO Premium тун удахгүй · Дэлгэрэнгүй',
+                      style: TextStyle(
+                        color: MogoColors.white,
+                        fontFamily: 'Nunito Sans',
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                        height: 1.35,
+                      ),
                     ),
                   ),
                   const Icon(
