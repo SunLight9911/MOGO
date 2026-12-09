@@ -59,7 +59,8 @@ void main() {
 
     await tester.tap(find.byKey(MogoTab.profile.navKey));
     await tester.pumpAndSettle();
-    expect(find.text('Анударь Батбаяр'), findsOneWidget);
+    expect(find.text('Профайл засах'), findsOneWidget);
+    expect(find.text('Анударь Батбаяр'), findsNothing);
 
     await tester.tap(find.byKey(MogoTab.home.navKey));
     await tester.pumpAndSettle();

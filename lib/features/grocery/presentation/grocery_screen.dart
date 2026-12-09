@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/mogo_features.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -124,15 +125,16 @@ class _GroceryScreenState extends State<GroceryScreen> {
               ),
           const SizedBox(height: 8),
         ],
-        MogoWideButton(
-          label: 'Дэлгүүрийн горим эхлүүлэх',
-          icon: Icons.shopping_cart_checkout_rounded,
-          color: const Color(0xFF2C2824),
-          onPressed: () => mogoToast(
-            context,
-            'Үлдсэн ${total - done} зүйлийг томруулан харуулна.',
+        if (MogoFeatures.showStoreMode)
+          MogoWideButton(
+            label: 'Дэлгүүрийн горим эхлүүлэх',
+            icon: Icons.shopping_cart_checkout_rounded,
+            color: const Color(0xFF2C2824),
+            onPressed: () => mogoToast(
+              context,
+              'Үлдсэн ${total - done} зүйлийг томруулан харуулна.',
+            ),
           ),
-        ),
       ],
     );
   }

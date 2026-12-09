@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/constants/mogo_copy.dart';
+import '../../../core/constants/mogo_features.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -57,28 +58,30 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: MogoTypography.h1.copyWith(fontSize: 16, height: 1.3),
               ),
             ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: MogoColors.mint.withValues(alpha: 0.7),
-                  borderRadius: MogoRadius.pillAll,
-                ),
-                child: Text(
-                  'Улаанбаатар · Нартай',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: MogoTypography.caption.copyWith(
-                    color: MogoColors.sageDark,
-                    fontWeight: FontWeight.w700,
+            if (MogoFeatures.showFakeHomeSocial) ...[
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: MogoColors.mint.withValues(alpha: 0.7),
+                    borderRadius: MogoRadius.pillAll,
+                  ),
+                  child: Text(
+                    'Улаанбаатар · Нартай',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: MogoTypography.caption.copyWith(
+                      color: MogoColors.sageDark,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
         const SizedBox(height: 8),
@@ -157,7 +160,12 @@ class _HomeScreenState extends State<HomeScreen> {
               MogoWideButton(
                 label: 'Хоол санал болгох ✨',
                 icon: Icons.auto_awesome,
-                onPressed: () => router.open(MogoPlace.assistant),
+                onPressed: () => router.open(
+                  MogoFeatures.showAssistant
+                      ? MogoPlace.assistant
+                      : MogoPlace.search,
+                  showNav: !MogoFeatures.showAssistant,
+                ),
               ),
             ],
           ),
@@ -296,19 +304,26 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: MogoColors.white,
                   borderRadius: MogoRadius.smAll,
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'ЛХАГВА',
-                      style: MogoTypography.caption.copyWith(
-                        color: MogoColors.coral,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'ЛХАГВА',
+                        style: MogoTypography.caption.copyWith(
+                          color: MogoColors.coral,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    Text('24', style: MogoTypography.h3.copyWith(fontSize: 16)),
-                  ],
+                      Text(
+                        '24',
+                        style: MogoTypography.h3.copyWith(fontSize: 16),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -496,7 +511,8 @@ class _Hero extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Text('+8 найз хийсэн', style: MogoTypography.caption),
+                    if (MogoFeatures.showFakeHomeSocial)
+                      Text('+8 найз хийсэн', style: MogoTypography.caption),
                     const Spacer(),
                     TextButton(
                       onPressed: () =>

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/mogo_features.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -176,20 +177,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               icon: Icons.arrow_forward_rounded,
               onPressed: _next,
             ),
-            TextButton(
-              onPressed: widget.onFinished,
-              child: const Text.rich(
-                TextSpan(
-                  text: 'Бүртгэлтэй хэрэглэгч үү? ',
-                  children: [
-                    TextSpan(
-                      text: 'Нэвтрэх',
-                      style: TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ],
+            if (MogoFeatures.showOnboardingLogin)
+              TextButton(
+                onPressed: widget.onFinished,
+                child: const Text.rich(
+                  TextSpan(
+                    text: 'Бүртгэлтэй хэрэглэгч үү? ',
+                    children: [
+                      TextSpan(
+                        text: 'Нэвтрэх',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),

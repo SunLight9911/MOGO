@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/mogo_features.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -107,29 +108,31 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 ],
               ),
             ),
-        const SizedBox(height: 8),
-        MogoSoftCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Шинэ цуглуулга үүсгэх', style: MogoTypography.h3),
-              const SizedBox(height: 4),
-              Text(
-                'Бямба гарагийн зоог, баярын амттан зэргээр ангилан цэгцлээрэй.',
-                style: MogoTypography.body.copyWith(
-                  color: MogoColors.textSecondary,
+        if (MogoFeatures.showAddCollection) ...[
+          const SizedBox(height: 8),
+          MogoSoftCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Шинэ цуглуулга үүсгэх', style: MogoTypography.h3),
+                const SizedBox(height: 4),
+                Text(
+                  'Бямба гарагийн зоог, баярын амттан зэргээр ангилан цэгцлээрэй.',
+                  style: MogoTypography.body.copyWith(
+                    color: MogoColors.textSecondary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: () =>
-                    mogoToast(context, 'Цуглуулга нэмэх талбар нээгдлээ.'),
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Цуглуулга нэмэх'),
-              ),
-            ],
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      mogoToast(context, 'Цуглуулга нэмэх талбар нээгдлээ.'),
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Цуглуулга нэмэх'),
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
