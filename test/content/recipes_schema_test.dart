@@ -439,6 +439,7 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
 
   final ingredientSignatures = <String, int>{};
   final stepSignatures = <String, int>{};
+  final stepBodies = <String, int>{};
   var mongol = 0;
   final vocabulary = tagVocabulary.toSet();
 
@@ -705,6 +706,7 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
       }
       final body = step['body'];
       if (body is String) {
+        stepBodies[body] = (stepBodies[body] ?? 0) + 1;
         if (rangePattern.hasMatch(body)) {
           err('$w: number range in body (timer must be exact): $body');
         }
@@ -746,6 +748,11 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
   for (final entry in stepSignatures.entries) {
     if (entry.value > 1) {
       err('${entry.value} recipes share the same step titles: ${entry.key}');
+    }
+  }
+  for (final entry in stepBodies.entries) {
+    if (entry.value > 1) {
+      err('${entry.value} steps share the same body: ${entry.key}');
     }
   }
 
