@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
-import '../../catalog/mogo_demo.dart';
+import '../../catalog/mogo_recipe.dart';
 
 class CookingScreen extends StatefulWidget {
   const CookingScreen({super.key, required this.recipeId});
@@ -24,7 +25,8 @@ class _CookingScreenState extends State<CookingScreen> {
   late int _seconds;
   Timer? _timer;
 
-  MogoRecipe get _recipe => MogoDemo.byId(widget.recipeId);
+  MogoRecipe get _recipe =>
+      MogoStoreScope.read(context).recipeById(widget.recipeId);
 
   MogoRecipeStep get _step => _recipe.steps[_index];
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
-import '../../catalog/mogo_demo.dart';
 import '../../catalog/recipe_tile.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -39,7 +39,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final text = _query.text.trim().toLowerCase();
-    final results = MogoDemo.recipes.where((recipe) {
+    final results = MogoStoreScope.of(context).recipes.where((recipe) {
       final matchesText =
           text.isEmpty ||
           recipe.title.toLowerCase().contains(text) ||

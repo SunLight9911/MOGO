@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/constants/mogo_copy.dart';
+import '../../../core/constants/mogo_features.dart';
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
-import '../../catalog/mogo_demo.dart';
+import '../../catalog/mogo_recipe.dart';
 import '../../catalog/recipe_tile.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -38,10 +40,11 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final router = MogoScope.of(context);
-    final pasta = MogoDemo.byId('pasta');
+    final store = MogoStoreScope.of(context);
+    final pasta = store.recipeById('pasta');
     final picks = <MogoRecipe>[
-      MogoDemo.byId('khuushuur'),
-      MogoDemo.byId('noodles'),
+      store.recipeById('khuushuur'),
+      store.recipeById('noodles'),
     ];
 
     return MogoScreenScroll(
@@ -57,28 +60,30 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: MogoTypography.h1.copyWith(fontSize: 16, height: 1.3),
               ),
             ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: MogoColors.mint.withValues(alpha: 0.7),
-                  borderRadius: MogoRadius.pillAll,
-                ),
-                child: Text(
-                  'Улаанбаатар · Нартай',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: MogoTypography.caption.copyWith(
-                    color: MogoColors.sageDark,
-                    fontWeight: FontWeight.w700,
+            if (MogoFeatures.showFakeHomeSocial) ...[
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: MogoColors.mint.withValues(alpha: 0.7),
+                    borderRadius: MogoRadius.pillAll,
+                  ),
+                  child: Text(
+                    'Улаанбаатар · Нартай',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: MogoTypography.caption.copyWith(
+                      color: MogoColors.sageDark,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
         const SizedBox(height: 8),
@@ -157,7 +162,12 @@ class _HomeScreenState extends State<HomeScreen> {
               MogoWideButton(
                 label: 'Хоол санал болгох ✨',
                 icon: Icons.auto_awesome,
-                onPressed: () => router.open(MogoPlace.assistant),
+                onPressed: () => router.open(
+                  MogoFeatures.showAssistant
+                      ? MogoPlace.assistant
+                      : MogoPlace.search,
+                  showNav: !MogoFeatures.showAssistant,
+                ),
               ),
             ],
           ),
@@ -180,7 +190,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     const Text('Миний гал тогоо', style: MogoTypography.h3),
                     Text(
-                      '8 орц бэлэн · 12 жор хийх боломжтой',
+                      '${store.pantry.length} орц бэлэн · ${store.readyRecipes().length} жор хийх боломжтой',
                       style: MogoTypography.caption,
                     ),
                   ],
@@ -292,24 +302,37 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 width: 48,
                 height: 48,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: MogoColors.white,
                   borderRadius: MogoRadius.smAll,
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'ЛХАГВА',
-                      style: MogoTypography.caption.copyWith(
+                child: MogoFeatures.showFakeHomeSocial
+                    ? FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'ЛХАГВА',
+                              style: MogoTypography.caption.copyWith(
+                                color: MogoColors.coral,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              '24',
+                              style: MogoTypography.h3.copyWith(fontSize: 16),
+                            ),
+                          ],
+                        ),
+                      )
+                    : const Icon(
+                        Icons.calendar_today_rounded,
                         color: MogoColors.coral,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
                       ),
-                    ),
-                    Text('24', style: MogoTypography.h3.copyWith(fontSize: 16)),
-                  ],
-                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -440,12 +463,11 @@ class _Hero extends StatelessWidget {
                         ),
                       ),
                       const Spacer(),
-                      const CircleAvatar(
-                        backgroundColor: MogoColors.white,
-                        child: Icon(
-                          Icons.favorite_rounded,
-                          color: MogoColors.coral,
-                        ),
+                      RecipeFavoriteButton(
+                        recipeId: recipe.id,
+                        iconSize: 24,
+                        padding: 8,
+                        background: MogoColors.white,
                       ),
                     ],
                   ),
@@ -496,9 +518,15 @@ class _Hero extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Text('+8 найз хийсэн', style: MogoTypography.caption),
+                    if (MogoFeatures.showFakeHomeSocial)
+                      Text('+8 найз хийсэн', style: MogoTypography.caption),
                     const Spacer(),
                     TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                       onPressed: () =>
                           MogoScope.of(context)
                               .open(MogoPlace.recipe, recipeId: recipe.id),

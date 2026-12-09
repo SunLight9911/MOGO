@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -20,8 +21,7 @@ class RecipeDetailScreen extends StatefulWidget {
 
 class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   late int _servings;
-  bool _saved = false;
-  late Set<int> _have;
+  late Set<int> _checked;
 
   @override
   void initState() {
@@ -37,29 +37,37 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     }
   }
 
+  /// Checks start from the pantry. Later toggles stay on this screen.
   void _loadRecipe() {
-    final recipe = MogoDemo.byId(widget.recipeId);
+    final store = MogoStoreScope.read(context);
+    final recipe = store.recipeById(widget.recipeId);
     _servings = recipe.baseServings;
-    _saved = false;
-    _have = <int>{
-      for (var i = 0; i < recipe.ingredients.length && i < 2; i++) i,
+    _checked = <int>{
+      for (var i = 0; i < recipe.ingredients.length; i++)
+        if (store.pantryHas(recipe.ingredients[i].name)) i,
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final recipe = MogoDemo.byId(widget.recipeId);
+    final store = MogoStoreScope.of(context);
+    final recipe = store.recipeById(widget.recipeId);
     final ingredients = recipe.ingredients;
     final factor = _servings / recipe.baseServings;
+    final saved = store.isFavorite(widget.recipeId);
+    final missing = <MogoIngredient>[
+      for (var i = 0; i < ingredients.length; i++)
+        if (!_checked.contains(i)) ingredients[i],
+    ];
     return MogoScreenScroll(
       bottom: 28,
       header: MogoBackBar(
         title: 'Жор',
         trailing: IconButton(
-          tooltip: _saved ? 'Хадгалснаас хасах' : 'Хадгалах',
-          onPressed: () => setState(() => _saved = !_saved),
+          tooltip: saved ? 'Хадгалснаас хасах' : 'Хадгалах',
+          onPressed: () => store.toggleFavorite(widget.recipeId),
           icon: Icon(
-            _saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
           ),
         ),
       ),
@@ -137,7 +145,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
             const Spacer(),
             Text(
-              '${_have.length} / ${ingredients.length} бэлэн',
+              '${_checked.length} / ${ingredients.length} бэлэн',
               style: MogoTypography.caption.copyWith(
                 color: MogoColors.sageDark,
               ),
@@ -147,12 +155,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         const SizedBox(height: 8),
         for (var i = 0; i < ingredients.length; i++)
           CheckboxListTile(
-            value: _have.contains(i),
+            value: _checked.contains(i),
             onChanged: (value) => setState(() {
               if (value ?? false) {
-                _have.add(i);
+                _checked.add(i);
               } else {
-                _have.remove(i);
+                _checked.remove(i);
               }
             }),
             activeColor: MogoColors.sageDark,
@@ -170,14 +178,24 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
-          onPressed: () => mogoToast(
-            context,
-            'Дутуу ${ingredients.length - _have.length} орцыг сагсанд нэмлээ.',
-          ),
+          onPressed: missing.isEmpty
+              ? null
+              : () async {
+                  final added = await store.addIngredientsToGrocery(
+                    missing,
+                    factor: factor,
+                  );
+                  if (!context.mounted) {
+                    return;
+                  }
+                  if (added > 0) {
+                    mogoToast(context, 'Дутуу $added орцыг сагсанд нэмлээ.');
+                  } else {
+                    mogoToast(context, 'Эдгээр орц аль хэдийн сагсанд байна');
+                  }
+                },
           icon: const Icon(Icons.add_shopping_cart_rounded),
-          label: Text(
-            'Дутуу ${ingredients.length - _have.length} орцыг сагсанд нэмэх',
-          ),
+          label: Text('Дутуу ${missing.length} орцыг сагсанд нэмэх'),
         ),
         const SizedBox(height: 18),
         const Text('Хийх дараалал', style: MogoTypography.h3),

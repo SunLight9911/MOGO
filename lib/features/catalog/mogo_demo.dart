@@ -1,94 +1,8 @@
+import '../../core/state/mogo_user_state.dart';
 import '../../shared/widgets/chrome/mogo_chrome.dart';
+import 'mogo_recipe.dart';
 
-/// One ingredient line on a recipe.
-///
-/// [name] is the canonical matching key: lowercase, trimmed, single spaces,
-/// no amounts or preparation. The same real ingredient uses the same [name]
-/// on every recipe so a later pantry match can compare keys directly.
-/// [label], [amount], and [unit] are what the cook sees.
-class MogoIngredient {
-  const MogoIngredient({
-    required this.name,
-    required this.label,
-    required this.note,
-    required this.amount,
-    required this.unit,
-  });
-
-  final String name;
-  final String label;
-  final String note;
-  final double amount;
-  final String unit;
-}
-
-/// One cooking step. [timerSeconds] is omitted when the step has no countdown.
-class MogoRecipeStep {
-  const MogoRecipeStep({
-    required this.title,
-    required this.body,
-    required this.timeLabel,
-    this.timerSeconds,
-    this.tip,
-  });
-
-  final String title;
-  final String body;
-  final String timeLabel;
-  final int? timerSeconds;
-  final String? tip;
-}
-
-class MogoRecipe {
-  const MogoRecipe({
-    required this.id,
-    required this.title,
-    required this.blurb,
-    required this.cuisine,
-    required this.meal,
-    required this.level,
-    required this.kcal,
-    required this.rating,
-    required this.image,
-    required this.portions,
-    required this.baseServings,
-    required this.ingredients,
-    required this.steps,
-    required this.tags,
-    this.favorite = false,
-  }) : assert(baseServings > 0);
-
-  final String id;
-  final String title;
-  final String blurb;
-  final String cuisine;
-  final String meal;
-  final String level;
-  final int kcal;
-  final double rating;
-  final String image;
-  final String portions;
-
-  /// Portion count the [ingredients] amounts are written for.
-  final int baseServings;
-  final List<MogoIngredient> ingredients;
-  final List<MogoRecipeStep> steps;
-
-  /// Active minutes: step timers added together, nearest minute.
-  /// A plating step with no timer does not add time.
-  int get minutes {
-    final seconds = steps.fold<int>(
-      0,
-      (total, step) => total + (step.timerSeconds ?? 0),
-    );
-    return (seconds / 60).round();
-  }
-
-  /// Lowercase filter tags. See [MogoDemo.tagVocabulary].
-  /// `хурдан` is only valid when [minutes] is at most [MogoDemo.quickMinutes].
-  final List<String> tags;
-  final bool favorite;
-}
+export 'mogo_recipe.dart';
 
 abstract final class MogoDemo {
   /// `хурдан` means the recipe's active time is at most this many minutes.
@@ -1310,4 +1224,60 @@ abstract final class MogoDemo {
           group: 'Үр тариа, амтлагч',
         ),
       ];
+
+  /// Eight pantry rows: three expiring, five in stock.
+  /// `name` matches the recipe ingredient key. Screens read the store copy.
+  static const List<MogoPantryItem> pantry = <MogoPantryItem>[
+    MogoPantryItem(
+      id: 'cream',
+      name: 'цөцгий',
+      label: '33% Шингэн цөцгий',
+      detail: '250 мл үлдсэн',
+      expiryLabel: 'Маргааш',
+    ),
+    MogoPantryItem(
+      id: 'spinach',
+      name: 'бууцай',
+      label: 'Шинэхэн бууцай',
+      detail: 'Багц (200 г)',
+      expiryLabel: '2 хоногийн дараа',
+    ),
+    MogoPantryItem(
+      id: 'beef',
+      name: 'үхрийн татсан мах',
+      label: 'Үхрийн шинэ татсан мах',
+      detail: '400 г',
+      expiryLabel: '3 хоногийн дараа',
+    ),
+    MogoPantryItem(
+      id: 'chicken',
+      name: 'тахианы цээж',
+      label: 'Тахианы цээж мах',
+      detail: '500 грамм · 45 хоногийн нөөц',
+    ),
+    MogoPantryItem(
+      id: 'eggs',
+      name: 'өндөг',
+      label: 'Өндөг',
+      detail: '8 ширхэг · 5 хоног үлдсэн',
+    ),
+    MogoPantryItem(
+      id: 'parmesan',
+      name: 'пармезан',
+      label: 'Пармезан бяслаг',
+      detail: '150 грамм · 12 хоног үлдсэн',
+    ),
+    MogoPantryItem(
+      id: 'onion',
+      name: 'сонгино',
+      label: 'Бөөрөнхий сонгино',
+      detail: '1.2 кг · Хуурай сэрүүн газар',
+    ),
+    MogoPantryItem(
+      id: 'garlic',
+      name: 'сармис',
+      label: 'Сармис',
+      detail: '4 хумс · 18 хоног хадгалагдана',
+    ),
+  ];
 }
