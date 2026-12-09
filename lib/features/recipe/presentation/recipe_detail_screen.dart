@@ -159,7 +159,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             title: Text(ingredients[i].label, style: MogoTypography.label),
             subtitle: Text(ingredients[i].note, style: MogoTypography.caption),
             secondary: Text(
-              '${MogoAmountLabel.format(ingredients[i].amount * factor)} ${ingredients[i].unit}',
+              MogoAmountLabel.line(
+                ingredients[i].amount * factor,
+                ingredients[i].unit,
+              ),
               style: MogoTypography.caption,
             ),
           ),

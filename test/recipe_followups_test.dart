@@ -40,7 +40,10 @@ void main() {
     final khuushuur = MogoDemo.byId('khuushuur');
     final buuz = MogoDemo.byId('buuz');
     expect(khuushuur.minutes, 29);
-    expect(buuz.minutes, 61);
+    expect(buuz.minutes, 63);
+    expect(buuz.steps.last.title, 'Амрааж өгөх');
+    expect(buuz.steps.last.timerSeconds, 120);
+    expect(buuz.steps.last.timeLabel, '2 мин');
     expect(khuushuur.tags, isNot(contains('хурдан')));
     expect(khuushuur.steps.first.body, contains('10 минут'));
     expect(khuushuur.steps.first.timerSeconds, 600);
@@ -73,6 +76,10 @@ void main() {
     expect(MogoAmountLabel.format(0.25), '0.25');
     expect(MogoAmountLabel.format(0.004), '<1');
     expect(MogoAmountLabel.format(0), '0');
+    expect(MogoAmountLabel.line(0.004, 'халбага'), 'чимх');
+    expect(MogoAmountLabel.line(0.004, 'чимх'), 'чимх');
+    expect(MogoAmountLabel.line(0.004, 'г'), '<1 г');
+    expect(MogoAmountLabel.line(0.25, 'халбага'), '0.25 халбага');
 
     for (final recipe in MogoDemo.recipes) {
       for (var servings = 1; servings <= 8; servings++) {

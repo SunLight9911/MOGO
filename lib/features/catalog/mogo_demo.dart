@@ -946,7 +946,8 @@ abstract final class MogoDemo {
         MogoRecipeStep(
           title: 'Амрааж өгөх',
           body: 'Жигнүүрээс аваад 2 минут амраасны дараа халуун өгнө.',
-          timeLabel: 'Бэлэн',
+          timeLabel: '2 мин',
+          timerSeconds: 120,
         ),
       ],
     ),
