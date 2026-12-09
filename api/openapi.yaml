@@ -11,11 +11,14 @@ info:
     writing does not have ingredients, steps, tags, or `baseServings`.
     See `docs/backend-audit.md`.
 
-    `minutes` is always sent. Its value is the PR #5 getter: the sum of
-    each step's `timerSeconds` (a missing timer counts as 0), divided by
-    60, rounded to the nearest integer. A step with no timer does not add
-    time. The tag `хурдан` is valid only when that value is at most 20
-    (`MogoDemo.quickMinutes`).
+    `minutes` is read-only (`readOnly: true`). Servers compute it and no
+    request schema in this file accepts it. The value is the PR #5 getter:
+    add each step's `timerSeconds` (a missing or null timer counts as 0),
+    divide by 60, then round to the nearest integer the way Dart
+    `num.round()` does. Halfway cases round away from zero. The sum is
+    never negative, so a 30-second remainder rounds up (30 seconds → 1,
+    90 seconds → 2). A step with no timer adds no time. The tag `хурдан`
+    is valid only when that value is at most 20 (`MogoDemo.quickMinutes`).
 
     Ingredient `name` is the canonical match key from the Dart comment:
     lowercase, trimmed, single spaces, no amount and no preparation.
@@ -1177,10 +1180,10 @@ components:
       type: object
       additionalProperties: false
       description: |
-        JSON shape of `MogoRecipe` after PR #5. `minutes` is included so a
-        `main` client can read the field it stores today, and so a list
-        tile does not have to recompute it. A PR #5 client that rebuilds
-        `minutes` from `steps` must get the same integer.
+        JSON shape of `MogoRecipe` after PR #5. `minutes` is sent on every
+        recipe so a list tile can read it, and a client that recomputes it
+        from `steps` gets the same integer. The property is `readOnly`.
+        This contract has no request body that includes `minutes`.
       required:
         - id
         - title
@@ -1225,9 +1228,15 @@ components:
           example: Оройн хоол
         minutes:
           type: integer
+          readOnly: true
           minimum: 0
           maximum: 1440
-          description: Rounded sum of step timers, in minutes.
+          description: |
+            Read-only. Not accepted on any request body. Computed as the
+            PR #5 getter: sum of `timerSeconds` (null or omitted counts as
+            0), divided by 60, then rounded with Dart `num.round()` (half
+            away from zero). 30 seconds rounds to 1. 90 seconds rounds to
+            2. Pasta's timers 60+480+420+240 = 1200 seconds round to 20.
           example: 20
         level:
           type: string

@@ -146,7 +146,7 @@ Pasta's first ingredient on this branch is `name: 'тахианы цээж'`, `l
 
 ### PR #5 `fix/recipe-data-followups` — derived minutes, one flour key
 
-Stacked on #4 (GitHub stack position 2). Head `f1fcd0f`. `minutes` is no longer a constructor argument. It is a getter: sum of `timerSeconds` (null counts as 0), divided by 60, rounded to the nearest minute. A step with no timer, such as pasta's "Нэгтгэх" (`timeLabel: 'Бэлэн'`), adds nothing. `MogoDemo.quickMinutes` is `20`. The source comment says the tag `хурдан` is valid only when `minutes` is at most that value. #5 also points both flour lines at `name: 'гурил'` while `label` stays `Хуушуурын гурил` / `Буузны гурил`. `MogoAmountLabel.format` changes how a scaled quantity is drawn (short decimals under 1, `<1` when two decimals would still show 0). That formatter is client display, not a stored field.
+Stacked on #4 (GitHub stack position 2). Head `f1fcd0f`. `minutes` is no longer a constructor argument. It is a getter: sum of `timerSeconds` (null counts as 0), divided by 60, then `num.round()`. Dart rounds halfway cases away from zero, so 30 seconds becomes 1 and 90 seconds becomes 2. A step with no timer, such as pasta's "Нэгтгэх" (`timeLabel: 'Бэлэн'`), adds nothing. `MogoDemo.quickMinutes` is `20`. The source comment says the tag `хурдан` is valid only when `minutes` is at most that value. #5 also points both flour lines at `name: 'гурил'` while `label` stays `Хуушуурын гурил` / `Буузны гурил`. `MogoAmountLabel.format` changes how a scaled quantity is drawn (short decimals under 1, `<1` when two decimals would still show 0). That formatter is client display, not a stored field.
 
 Derived minutes from the followups file, next to the stored `minutes` on `origin/main`:
 
@@ -187,7 +187,7 @@ Tests and a 60% line-coverage gate, written against the pre-#4 client: `MogoReci
 | Topic | `origin/main` | In flight | Contract v0.1 |
 | --- | --- | --- | --- |
 | Ingredients and steps | Pasta literals on the detail screen. Cooking ignores the open recipe. | #4/#5 put `name`, `label`, `note`, `amount` (`double`), `unit` on each recipe, and steps with `timerSeconds`. | Detail and list both return that object so a #5 `MogoRecipe` can be constructed. `amount` is a number. |
-| `minutes` | Stored int. | #4 stores it. #5 derives it from timers. The two numbers disagree for every current id (table above). | JSON always includes `minutes`, equal to the #5 rounding of `timerSeconds`. A #5 client that recomputes from steps gets the same number. A `main` client that displays the JSON field shows the derived number, not the old stored number. |
+| `minutes` | Stored int. | #4 stores it. #5 derives it from timers. Apex confirmed #4 will merge and the stored field will be replaced by the derived value. The two numbers disagree for every current id (table above). | Response-only. `readOnly: true`. No request schema accepts it. Value is the #5 getter: sum of `timerSeconds` (null counts as 0) / 60, then Dart `num.round()` (half away from zero). |
 | Flour key | Absent. | #4: `хуушуурын гурил` and `буузны гурил`. #5: both `гурил`. | Canonical `name` follows the #5 rule. Seed data should use `гурил`. |
 | `favorite` | Const on the shared recipe. | Unchanged (still a flag on the demo recipe). | Per-user join. The response field is still `favorite` so it maps onto `MogoRecipe.favorite`. Anonymous reads send `false`. The seven demo flags are not a global column. |
 | Unknown recipe id | `byId` returns pasta. | Same helper. | `404` `recipe_not_found`. |
@@ -268,7 +268,7 @@ CI and process
 
 `api/openapi.yaml` is OpenAPI 3.0.3, version `0.1.0`. It has no server implementation. Base URL in the file is `http://localhost:3000` for a later Nest process. Paths are under `/v1`.
 
-Recipe JSON uses the Dart names: `id`, `title`, `blurb`, `cuisine`, `meal`, `minutes`, `level`, `kcal`, `rating`, `image`, `portions`, `baseServings`, `favorite`, `tags`, `ingredients[]` (`name`, `label`, `note`, `amount`, `unit`), `steps[]` (`title`, `body`, `timeLabel`, `timerSeconds`, `tip`).
+Recipe JSON uses the Dart names: `id`, `title`, `blurb`, `cuisine`, `meal`, `minutes`, `level`, `kcal`, `rating`, `image`, `portions`, `baseServings`, `favorite`, `tags`, `ingredients[]` (`name`, `label`, `note`, `amount`, `unit`), `steps[]` (`title`, `body`, `timeLabel`, `timerSeconds`, `tip`). `minutes` is `readOnly` and is computed from `timerSeconds`. It is not a column a client can write.
 
 User-owned ids are UUIDs. Recipe ids stay the slug strings the router already uses (`pasta`, `khuushuur`, and the rest).
 
@@ -276,12 +276,14 @@ User-owned ids are UUIDs. Recipe ids stay the slug strings the router already us
 
 Run from the repository root on 2026-12-09, after the YAML in this change was written. No ignore file was added.
 
+Re-run on 2026-12-09 after `minutes` was marked `readOnly`.
+
 `npx --yes @redocly/cli@1.34.5 lint api/openapi.yaml --format=stylish`
 
 Exit code 0. Redocly's recommended ruleset reported the file valid, with two warnings:
 
 - `info-license` at `api/openapi.yaml:2:1`. The repository has no `LICENSE` file, so the spec does not invent one.
-- `no-server-example.com` at `api/openapi.yaml:39:10`. The only server URL is `http://localhost:3000`, because this PR does not deploy a host.
+- `no-server-example.com` at `api/openapi.yaml:42:10`. The only server URL is `http://localhost:3000`, because this PR does not deploy a host.
 
 `npx --yes @apidevtools/swagger-cli@4.0.4 validate api/openapi.yaml`
 
