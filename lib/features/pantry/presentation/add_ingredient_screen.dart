@@ -1,0 +1,205 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/navigation/mogo_router.dart';
+import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/typography/mogo_typography.dart';
+import '../../../shared/widgets/chrome/mogo_chrome.dart';
+
+class AddIngredientScreen extends StatefulWidget {
+  const AddIngredientScreen({super.key});
+
+  @override
+  State<AddIngredientScreen> createState() => _AddIngredientScreenState();
+}
+
+class _AddIngredientScreenState extends State<AddIngredientScreen> {
+  static const _suggestions = <String>[
+    'Сүү',
+    'Өндөг',
+    'Тахианы мах',
+    'Лууван',
+    'Төмс',
+    'Бяслаг',
+  ];
+  static const _categories = <String>[
+    'Мах, уураг',
+    'Ногоо, жимс',
+    'Сүү, өндөг',
+    'Үр тариа',
+  ];
+  static const _units = <String>['г', 'кг', 'мл', 'л', 'ш', 'боодол'];
+  static const _places = <String>['Хөргөгч', 'Хөлдөөгч', 'Шүүгээ'];
+  static const _expiry = <String>['+3 хоног', '+7 хоног', '+1 сар'];
+
+  final TextEditingController _name = TextEditingController(
+    text: 'Тахианы цээж мах',
+  );
+  int _amount = 500;
+  int _category = 0;
+  int _unit = 0;
+  int _place = 0;
+  int _expiryIndex = 1;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MogoScreenScroll(
+      bottom: 24,
+      header: const MogoBackBar(title: 'Орц нэмэх'),
+      children: [
+        const Text('Орц нэмэх', style: MogoTypography.h1),
+        Text(
+          'Хөргөгч эсвэл шүүгээндээ шинэ хүнс, амтлагч нэмэх.',
+          style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
+        ),
+        const SizedBox(height: 12),
+        const MogoSoftCard(
+          color: MogoColors.mint,
+          child: Row(
+            children: [
+              MogoIconDisc(
+                icon: Icons.auto_awesome_rounded,
+                background: MogoColors.white,
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Ухаалаг таних AI', style: MogoTypography.label),
+                    Text(
+                      'Баримт эсвэл баркод уншуулахад орц, хэмжээ автоматаар бөглөгдөнө.',
+                      style: MogoTypography.caption,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _name,
+          decoration: const InputDecoration(
+            labelText: 'Орцын нэр',
+            prefixIcon: Icon(Icons.restaurant_rounded),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final item in _suggestions)
+              ActionChip(
+                label: Text(item),
+                onPressed: () => setState(() => _name.text = item),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const Text('Ангилал сонгох', style: MogoTypography.h3),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (var i = 0; i < _categories.length; i++)
+              ChoiceChip(
+                label: Text(_categories[i]),
+                selected: _category == i,
+                onSelected: (_) => setState(() => _category = i),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const Text('Тоо хэмжээ ба нэгж', style: MogoTypography.h3),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton.filledTonal(
+              onPressed: () =>
+                  setState(() => _amount = (_amount - 50).clamp(0, 5000)),
+              icon: const Icon(Icons.remove_rounded),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Text('$_amount', style: MogoTypography.display),
+            ),
+            IconButton.filledTonal(
+              onPressed: () =>
+                  setState(() => _amount = (_amount + 50).clamp(0, 5000)),
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ],
+        ),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (var i = 0; i < _units.length; i++)
+              ChoiceChip(
+                label: Text(_units[i]),
+                selected: _unit == i,
+                showCheckmark: false,
+                onSelected: (_) => setState(() => _unit = i),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const Text('Хадгалах байршил', style: MogoTypography.h3),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (var i = 0; i < _places.length; i++)
+              ChoiceChip(
+                label: Text(_places[i]),
+                selected: _place == i,
+                onSelected: (_) => setState(() => _place = i),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const Text('Дуусах хугацаа', style: MogoTypography.h3),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (var i = 0; i < _expiry.length; i++)
+              ChoiceChip(
+                label: Text(_expiry[i]),
+                selected: _expiryIndex == i,
+                onSelected: (_) => setState(() => _expiryIndex = i),
+              ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        MogoWideButton(
+          label: 'Гал тогоонд нэмэх',
+          icon: Icons.add_circle_outline_rounded,
+          onPressed: () {
+            final name = _name.text.trim();
+            if (name.isEmpty) {
+              mogoToast(context, 'Орцын нэрээ оруулна уу.');
+              return;
+            }
+            mogoToast(
+              context,
+              '$name · $_amount ${_units[_unit]} · ${_places[_place]} нэмэгдлээ.',
+            );
+            MogoScope.of(context).pop();
+          },
+        ),
+        TextButton(
+          onPressed: () => MogoScope.of(context).pop(),
+          child: const Text('Цуцлах'),
+        ),
+      ],
+    );
+  }
+}

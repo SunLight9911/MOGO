@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+
+<html lang="mn"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&amp;family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "tertiary-fixed": "#f2e0c5", "error": "#ba1a1a", "outline": "#89726d", "surface-container-low": "#f6f3ec", "tertiary-container": "#a5977e", "on-surface-variant": "#56423e", "secondary": "#546348", "on-tertiary-fixed-variant": "#504531", "primary-container": "#e77961", "background": "#fcf9f2", "tertiary": "#695d47", "surface-tint": "#9e412e", "primary-fixed-dim": "#ffb4a4", "tertiary-fixed-dim": "#d5c4aa", "error-container": "#ffdad6", "on-secondary-fixed": "#121f0a", "on-error": "#ffffff", "on-secondary-container": "#58674c", "surface-container": "#f0eee7", "secondary-container": "#d4e5c4", "on-tertiary-container": "#39301d", "on-surface": "#1c1c18", "surface-container-high": "#ebe8e1", "on-background": "#1c1c18", "on-error-container": "#93000a", "on-secondary-fixed-variant": "#3c4b32", "inverse-on-surface": "#f3f0ea", "on-tertiary-fixed": "#231a0a", "on-primary": "#ffffff", "inverse-primary": "#ffb4a4", "primary": "#9e412e", "on-primary-container": "#601405", "surface-container-lowest": "#ffffff", "surface": "#fcf9f2", "on-primary-fixed": "#3e0500", "surface-bright": "#fcf9f2", "secondary-fixed": "#d7e8c6", "on-tertiary": "#ffffff", "primary-fixed": "#ffdad3", "secondary-fixed-dim": "#bbccab", "surface-variant": "#e5e2db", "on-primary-fixed-variant": "#7f2b19", "surface-dim": "#dcdad3", "outline-variant": "#dcc0bb", "surface-container-highest": "#e5e2db", "on-secondary": "#ffffff", "inverse-surface": "#31312c" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-xs": "0.25rem", "space-sm": "0.5rem", "gutter": "1rem", "space-lg": "1.5rem", "space-md": "1rem", "gutter-mobile": "0.75rem", "margin-mobile": "1.25rem", "space-xl": "2.5rem", "margin": "1.5rem" }, fontFamily: { "label-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-sm": ["Nunito Sans"], "display-mobile": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "body-md": ["Nunito Sans"], "label-md": ["Plus Jakarta Sans"], "body-lg": ["Nunito Sans"], "headline-md": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"] }, fontSize: { "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["13px", { "fontWeight": "400", "lineHeight": "20px" }], "display-mobile": ["34px", { "lineHeight": "42px", "letterSpacing": "-0.025em", "fontWeight": "700" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }], "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-lg": ["17px", { "lineHeight": "27px", "fontWeight": "400" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "display": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }] } } } };</script><style>@layer base { html, body { width: 100vw; min-height: 100%; margin: 0; padding: 0; } body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; min-height: max(884px, 100dvh); } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style></head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen selection:bg-primary-fixed"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_12px_rgba(41,40,33,0.03)]"><div class="h-16 px-gutter-mobile flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="Буцах" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high/60 active:scale-95 transition-all" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back_ios_new</span></button><div class="flex items-center gap-space-xs"><img alt="MOGO Brand Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAB6uFzH6OSB_aIIuYkuyrYq-BCYYQEoOuoPJwANoWKLl8-ugQwiWo6GZPGz251C-SBwJWe5QWFWYWppMabwCmz-7ctotb-Zbf4mXyctlN9qJ25CyjK36DqiAw1olgo0fwakHh1_02hQdAld7Wu06v042J4OxqwAc58MNegOXTLwuGSjowC_m5Ak3MXtdlgex55SBGs0FDVAyICO3EYbeVrP6JD8Fsak1YIr8SZZpk"/><h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Mogo   Хоолны Сонголт (Food Preferences)</h1></div></div><div class="flex items-center gap-1"><button aria-label="Хадгалах" class="h-9 px-space-md flex items-center justify-center rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-[0_4px_12px_-2px_rgba(231,121,97,0.25)] hover:bg-primary/95 active:scale-95 transition-transform"><span class="material-symbols-outlined text-[18px] mr-1">check</span>Хадгалах</button></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface"><div class="flex flex-col w-full pb-28">
+<!-- Visual Header Narrative Block -->
+<section class="px-margin-mobile pt-space-md pb-space-sm flex flex-col gap-space-xs">
+<div class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">temp_preferences_custom</span>
+<span class="font-label-sm text-label-sm">Ухаалаг тохируулга</span>
+</div>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface tracking-tight mt-1">
+      Таны амтлах мэдрэмж, бидний ухаалаг зөвлөмж
+    </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+      Таны өдөр тутмын хоолны сонирхолд нийцүүлэн MOGO төгс жор, цэсийг санал болгоно.
+    </p>
+</section>
+<!-- Section 1: Дуртай гал тогоо (Favorite Cuisines) -->
+<section class="px-margin-mobile pt-space-lg">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Дуртай гал тогоо</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded-full">3 сонгосон</span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs" id="cuisine-grid">
+<!-- Item 1 (Selected) -->
+<button class="selectable-pill text-left p-space-md rounded-xl transition-all duration-200 flex items-center justify-between bg-primary-fixed text-on-primary-fixed shadow-sm active:scale-[0.98]" onclick="toggleCard(this)" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="text-2xl select-none">🇲🇳</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg truncate">Монгол уламжлалт</span>
+<span class="font-body-sm text-body-sm text-on-primary-fixed-variant truncate">Шөл, мах, гурил</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<!-- Item 2 (Selected) -->
+<button class="selectable-pill text-left p-space-md rounded-xl transition-all duration-200 flex items-center justify-between bg-primary-fixed text-on-primary-fixed shadow-sm active:scale-[0.98]" onclick="toggleCard(this)" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="text-2xl select-none">🍝</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg truncate">Итали &amp; Газар дунд</span>
+<span class="font-body-sm text-body-sm text-on-primary-fixed-variant truncate">Паста, бяслаг</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<!-- Item 3 (Selected) -->
+<button class="selectable-pill text-left p-space-md rounded-xl transition-all duration-200 flex items-center justify-between bg-primary-fixed text-on-primary-fixed shadow-sm active:scale-[0.98]" onclick="toggleCard(this)" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="text-2xl select-none">🍱</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg truncate">Ази (Япон, Солонгос)</span>
+<span class="font-body-sm text-body-sm text-on-primary-fixed-variant truncate">Рамэн, кимчи</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<!-- Item 4 (Unselected) -->
+<button class="selectable-pill text-left p-space-md rounded-xl transition-all duration-200 flex items-center justify-between bg-surface-container-low text-on-surface shadow-sm active:scale-[0.98]" onclick="toggleCard(this)" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="text-2xl select-none">🥐</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg truncate">Франц &amp; Европ</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Нарийн боов, соус</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-outline-variant">radio_button_unchecked</span>
+</button>
+<!-- Item 5 (Unselected) -->
+<button class="selectable-pill text-left p-space-md rounded-xl transition-all duration-200 flex items-center justify-between bg-surface-container-low text-on-surface shadow-sm active:scale-[0.98]" onclick="toggleCard(this)" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="text-2xl select-none">🌮</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg truncate">Мексик &amp; Латин</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Тако, хурц халуун</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-outline-variant">radio_button_unchecked</span>
+</button>
+<!-- Item 6 (Unselected) -->
+<button class="selectable-pill text-left p-space-md rounded-xl transition-all duration-200 flex items-center justify-between bg-surface-container-low text-on-surface shadow-sm active:scale-[0.98]" onclick="toggleCard(this)" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="text-2xl select-none">🍛</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg truncate">Энэтхэг &amp; Амтлагчит</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Карри, тандури</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-outline-variant">radio_button_unchecked</span>
+</button>
+</div>
+</section>
+<!-- Section 2: Хооллолтын дэглэм & Чиглэл (Dietary Preferences) -->
+<section class="px-margin-mobile pt-space-lg">
+<div class="flex items-center gap-2 mb-space-sm">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Хооллолтын дэглэм &amp; Чиглэл</h3>
+</div>
+<div class="flex flex-wrap gap-2" id="diet-tags">
+<!-- Diet 1 (Selected) -->
+<button class="diet-tag px-4 py-2.5 rounded-full flex items-center gap-2 bg-secondary-container text-on-secondary-container shadow-sm active:scale-95 transition-all" onclick="toggleDietTag(this)" type="button">
+<span class="text-lg">🥗</span>
+<span class="font-label-md text-label-md">Тэнцвэртэй эрүүл хоол</span>
+<span class="material-symbols-outlined text-[16px] text-secondary" style="font-variation-settings: 'FILL' 1;">check</span>
+</button>
+<!-- Diet 2 -->
+<button class="diet-tag px-4 py-2.5 rounded-full flex items-center gap-2 bg-surface-container-low text-on-surface shadow-sm active:scale-95 transition-all" onclick="toggleDietTag(this)" type="button">
+<span class="text-lg">💪</span>
+<span class="font-label-md text-label-md">Өндөр уураг (High Protein)</span>
+<span class="material-symbols-outlined text-[16px] text-outline-variant">add</span>
+</button>
+<!-- Diet 3 -->
+<button class="diet-tag px-4 py-2.5 rounded-full flex items-center gap-2 bg-surface-container-low text-on-surface shadow-sm active:scale-95 transition-all" onclick="toggleDietTag(this)" type="button">
+<span class="text-lg">🥑</span>
+<span class="font-label-md text-label-md">Бага нүүрс ус (Low Carb)</span>
+<span class="material-symbols-outlined text-[16px] text-outline-variant">add</span>
+</button>
+<!-- Diet 4 -->
+<button class="diet-tag px-4 py-2.5 rounded-full flex items-center gap-2 bg-surface-container-low text-on-surface shadow-sm active:scale-95 transition-all" onclick="toggleDietTag(this)" type="button">
+<span class="text-lg">🥦</span>
+<span class="font-label-md text-label-md">Цагаан хоолтон (Vegetarian)</span>
+<span class="material-symbols-outlined text-[16px] text-outline-variant">add</span>
+</button>
+<!-- Diet 5 -->
+<button class="diet-tag px-4 py-2.5 rounded-full flex items-center gap-2 bg-surface-container-low text-on-surface shadow-sm active:scale-95 transition-all" onclick="toggleDietTag(this)" type="button">
+<span class="text-lg">🥩</span>
+<span class="font-label-md text-label-md">Кето (Keto)</span>
+<span class="material-symbols-outlined text-[16px] text-outline-variant">add</span>
+</button>
+</div>
+</section>
+<!-- Section 3: Үл зохих & Харшилтай орцууд (Allergies & Disliked) -->
+<section class="px-margin-mobile pt-space-lg">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Үл зохих &amp; Харшилтай орцууд</h3>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Цэснээс хасагдана</span>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container-low shadow-sm flex flex-col gap-3">
+<!-- Tag list -->
+<div class="flex flex-wrap gap-2" id="allergy-tags">
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-error-container text-on-error-container font-label-md text-label-md">
+<span>🥜 Самар</span>
+<button aria-label="Устгах" class="w-4 h-4 flex items-center justify-center rounded-full hover:bg-on-error-container/10 active:scale-90" onclick="this.parentElement.remove()" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-error-container text-on-error-container font-label-md text-label-md">
+<span>🧄 Хатуу сармис</span>
+<button aria-label="Устгах" class="w-4 h-4 flex items-center justify-center rounded-full hover:bg-on-error-container/10 active:scale-90" onclick="this.parentElement.remove()" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-error-container text-on-error-container font-label-md text-label-md">
+<span>🦐 Далайн сам хорхой</span>
+<button aria-label="Устгах" class="w-4 h-4 flex items-center justify-center rounded-full hover:bg-on-error-container/10 active:scale-90" onclick="this.parentElement.remove()" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+</div>
+<!-- Add ingredient input -->
+<div class="relative flex items-center mt-1">
+<span class="material-symbols-outlined absolute left-3 text-[20px] text-outline">add_circle</span>
+<input class="w-full pl-10 pr-20 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant focus:outline-none focus:ring-0 shadow-inner" id="allergy-input" onkeydown="handleAllergyKey(event)" placeholder="Орц эсвэл амтлагч бичих..." type="text"/>
+<button class="absolute right-1.5 px-3 py-1 rounded-lg bg-surface-container-high text-on-surface font-label-sm text-label-sm hover:bg-surface-variant active:scale-95 transition-all" onclick="addAllergyTag()" type="button">
+          Нэмэх
+        </button>
+</div>
+</div>
+</section>
+<!-- Section 4: Хоол хийх дундаж хугацаа (Cooking Time Preference) -->
+<section class="px-margin-mobile pt-space-lg">
+<div class="flex items-center gap-2 mb-space-sm">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Хоол хийх дундаж хугацаа</h3>
+</div>
+<div class="flex flex-col gap-2" id="time-tabs">
+<!-- Option 1 (Selected) -->
+<button class="time-option w-full p-space-md rounded-2xl flex items-center justify-between text-left transition-all duration-200 bg-tertiary-fixed text-on-tertiary-fixed shadow-sm active:scale-[0.99]" onclick="selectTimeTab(this)" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container-lowest flex items-center justify-center text-xl shadow-xs">
+            ⚡
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm leading-tight">15–20 мин</span>
+<span class="font-body-sm text-body-sm text-on-tertiary-fixed-variant">Хурдан, хялбар, ажлын өдрийн шийдэл</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[22px] text-tertiary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<!-- Option 2 -->
+<button class="time-option w-full p-space-md rounded-2xl flex items-center justify-between text-left transition-all duration-200 bg-surface-container-low text-on-surface shadow-sm active:scale-[0.99]" onclick="selectTimeTab(this)" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-xl">
+            🍲
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm leading-tight">30–45 мин</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Өдөр тутмын, тэнцвэртэй халуун хоол</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[22px] text-outline-variant">radio_button_unchecked</span>
+</button>
+<!-- Option 3 -->
+<button class="time-option w-full p-space-md rounded-2xl flex items-center justify-between text-left transition-all duration-200 bg-surface-container-low text-on-surface shadow-sm active:scale-[0.99]" onclick="selectTimeTab(this)" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-xl">
+            🧑‍🍳
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm leading-tight">60+ мин</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Амралтын өдрийн онцгой зоог, шарах шүүгээ</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[22px] text-outline-variant">radio_button_unchecked</span>
+</button>
+</div>
+</section>
+<!-- Section 5: Өрхийн гишүүдийн тоо (Serving size default) -->
+<section class="px-margin-mobile pt-space-lg mb-space-md">
+<div class="p-space-md rounded-2xl bg-surface-container-low shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-11 h-11 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">group</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Порцын үндсэн хэмжээ</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Жор автоматаар тохируулагдана</span>
+</div>
+</div>
+<!-- Stepper Component -->
+<div class="flex items-center gap-2 bg-surface-container-lowest px-2 py-1.5 rounded-full shadow-xs">
+<button aria-label="Хасах" class="w-8 h-8 rounded-full flex items-center justify-center bg-surface-container text-on-surface hover:bg-surface-variant active:scale-90 transition-all" onclick="adjustPortion(-1)" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="font-headline-sm text-headline-sm text-on-surface w-14 text-center select-none font-bold" id="portion-count">2 хүн</span>
+<button aria-label="Нэмэх" class="w-8 h-8 rounded-full flex items-center justify-center bg-surface-container text-on-surface hover:bg-surface-variant active:scale-90 transition-all" onclick="adjustPortion(1)" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Sticky Bottom CTA -->
+<div class="fixed bottom-0 left-0 right-0 p-margin-mobile pb-safe bg-surface/90 backdrop-blur-md z-40">
+<button class="w-full h-[52px] rounded-full bg-primary text-on-primary font-headline-sm text-headline-sm flex items-center justify-center gap-2 shadow-[0_10px_30px_-4px_rgba(41,40,33,0.12),0_4px_12px_-2px_rgba(231,121,97,0.35)] active:scale-[0.98] transition-transform" onclick="savePreferences()" type="button">
+<span>Сонголтыг хадгалах</span>
+<span class="material-symbols-outlined text-[22px]">check</span>
+</button>
+</div>
+</div>
+<script>
+  let portion = 2;
+
+  function adjustPortion(delta) {
+    portion = Math.max(1, Math.min(12, portion + delta));
+    const label = document.getElementById('portion-count');
+    if (label) {
+      label.textContent = portion + ' хүн';
+    }
+  }
+
+  function toggleCard(btn) {
+    const isSelected = btn.classList.contains('bg-primary-fixed');
+    const icon = btn.querySelector('.material-symbols-outlined');
+    const subText = btn.querySelector('.font-body-sm');
+    
+    if (isSelected) {
+      btn.classList.remove('bg-primary-fixed', 'text-on-primary-fixed');
+      btn.classList.add('bg-surface-container-low', 'text-on-surface');
+      if (subText) {
+        subText.classList.remove('text-on-primary-fixed-variant');
+        subText.classList.add('text-on-surface-variant');
+      }
+      if (icon) {
+        icon.textContent = 'radio_button_unchecked';
+        icon.classList.remove('text-primary');
+        icon.classList.add('text-outline-variant');
+        icon.style.fontVariationSettings = "'FILL' 0";
+      }
+    } else {
+      btn.classList.remove('bg-surface-container-low', 'text-on-surface');
+      btn.classList.add('bg-primary-fixed', 'text-on-primary-fixed');
+      if (subText) {
+        subText.classList.remove('text-on-surface-variant');
+        subText.classList.add('text-on-primary-fixed-variant');
+      }
+      if (icon) {
+        icon.textContent = 'check_circle';
+        icon.classList.remove('text-outline-variant');
+        icon.classList.add('text-primary');
+        icon.style.fontVariationSettings = "'FILL' 1";
+      }
+    }
+  }
+
+  function toggleDietTag(btn) {
+    const isSelected = btn.classList.contains('bg-secondary-container');
+    const icon = btn.querySelector('.material-symbols-outlined');
+    
+    if (isSelected) {
+      btn.classList.remove('bg-secondary-container', 'text-on-secondary-container');
+      btn.classList.add('bg-surface-container-low', 'text-on-surface');
+      if (icon) {
+        icon.textContent = 'add';
+        icon.classList.remove('text-secondary');
+        icon.classList.add('text-outline-variant');
+        icon.style.fontVariationSettings = "'FILL' 0";
+      }
+    } else {
+      btn.classList.remove('bg-surface-container-low', 'text-on-surface');
+      btn.classList.add('bg-secondary-container', 'text-on-secondary-container');
+      if (icon) {
+        icon.textContent = 'check';
+        icon.classList.remove('text-outline-variant');
+        icon.classList.add('text-secondary');
+        icon.style.fontVariationSettings = "'FILL' 1";
+      }
+    }
+  }
+
+  function selectTimeTab(selectedBtn) {
+    const allTabs = document.querySelectorAll('.time-option');
+    allTabs.forEach(btn => {
+      btn.classList.remove('bg-tertiary-fixed', 'text-on-tertiary-fixed');
+      btn.classList.add('bg-surface-container-low', 'text-on-surface');
+      
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (icon) {
+        icon.textContent = 'radio_button_unchecked';
+        icon.classList.remove('text-tertiary');
+        icon.classList.add('text-outline-variant');
+        icon.style.fontVariationSettings = "'FILL' 0";
+      }
+      
+      const desc = btn.querySelector('.font-body-sm');
+      if (desc) {
+        desc.classList.remove('text-on-tertiary-fixed-variant');
+        desc.classList.add('text-on-surface-variant');
+      }
+    });
+
+    selectedBtn.classList.remove('bg-surface-container-low', 'text-on-surface');
+    selectedBtn.classList.add('bg-tertiary-fixed', 'text-on-tertiary-fixed');
+    
+    const activeIcon = selectedBtn.querySelector('.material-symbols-outlined');
+    if (activeIcon) {
+      activeIcon.textContent = 'check_circle';
+      activeIcon.classList.remove('text-outline-variant');
+      activeIcon.classList.add('text-tertiary');
+      activeIcon.style.fontVariationSettings = "'FILL' 1";
+    }
+
+    const activeDesc = selectedBtn.querySelector('.font-body-sm');
+    if (activeDesc) {
+      activeDesc.classList.remove('text-on-surface-variant');
+      activeDesc.classList.add('text-on-tertiary-fixed-variant');
+    }
+  }
+
+  function handleAllergyKey(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addAllergyTag();
+    }
+  }
+
+  function addAllergyTag() {
+    const input = document.getElementById('allergy-input');
+    const val = input.value.trim();
+    if (!val) return;
+
+    const container = document.getElementById('allergy-tags');
+    const tag = document.createElement('div');
+    tag.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-error-container text-on-error-container font-label-md text-label-md animate-fade-in';
+    tag.innerHTML = `<span>⚠️ ${val}</span><button type="button" onclick="this.parentElement.remove()" class="w-4 h-4 flex items-center justify-center rounded-full hover:bg-on-error-container/10 active:scale-90" aria-label="Устгах"><span class="material-symbols-outlined text-[14px]">close</span></button>`;
+    
+    container.appendChild(tag);
+    input.value = '';
+  }
+
+  function savePreferences() {
+    const toast = document.createElement('div');
+    toast.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-inverse-surface text-inverse-on-surface shadow-xl flex items-center gap-2 text-label-md font-label-md transition-all duration-300';
+    toast.innerHTML = `<span class="material-symbols-outlined text-[18px] text-secondary-fixed">check_circle</span> Хоолны сонголт амжилттай хадгалагдлаа!`;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      setTimeout(() => toast.remove(), 300);
+    }, 2200);
+  }
+</script></main></body></html>

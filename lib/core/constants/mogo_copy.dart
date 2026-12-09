@@ -1,0 +1,56 @@
+/// Mongolian UI copy for the shell and placeholders.
+///
+/// Kept in one place so localization can replace it later.
+abstract final class MogoCopy {
+  static const String appName = 'MOGO';
+  static const String tagline = 'Smart Food Life';
+
+  static const String navHome = 'Нүүр';
+  static const String navDiscover = 'Нээх';
+  static const String navPlan = 'Төлөвлөгөө';
+  static const String navMogo = 'MOGO';
+  static const String navMogoHint = 'Юу хооллох вэ';
+  static const String navGrocery = 'Сагс';
+  static const String navProfile = 'Профайл';
+
+  static const String homeGreeting = 'Сайн уу!';
+  static const String homeQuestion = 'Өнөөдөр юу\nидсэн бэ?';
+  static const String homeNextTitle = 'Нүүр хуудас дараагийн шатанд';
+  static const String homeNextMessage =
+      'Өдрийн хоол, сэтгэл санааны сонголт, долоо хоногийн тойм энд гарна.';
+
+  static const String planTitle = 'Төлөвлөгөө';
+  static const String planEmptyTitle = 'Төлөвлөгөө энд гарна';
+  static const String planEmptyMessage =
+      '3 эсвэл 7 өдрийн хоолоо харах, солих боломж удахгүй нээгдэнэ.';
+
+  static const String aiTitle = 'MOGO';
+  static const String aiHeadline = 'Юу идмээр байна?';
+  static const String aiIntro =
+      'Цаг, төсөв, орцоо сонгоход MOGO танд тохирох хоол санал болгоно.';
+  static const String aiTimeTitle = 'Цаг';
+  static const String aiTimeDetail = '10, 20, 30 эсвэл 45+ минут';
+  static const String aiBudgetTitle = 'Төсөв';
+  static const String aiBudgetDetail = 'Хүсвэл төсвөө сонгоно';
+  static const String aiIngredientTitle = 'Орц';
+  static const String aiIngredientDetail = 'Гэрт байгаа зүйлээ нэмж болно';
+  static const String aiNext = 'Сонголтын урсгал дараагийн шатанд бэлэн болно.';
+
+  static const String groceryTitle = 'Хүнсний жагсаалт';
+  static const String groceryEmptyTitle = 'Жагсаалт хоосон байна';
+  static const String groceryEmptyMessage =
+      'Төлөвлөсөн хоолны орц энд нэгтгэгдэж, тэмдэглэж болно.';
+
+  static const String profileTitle = 'Профайл';
+  static const String profileEmptyTitle = 'Тохиргоо удахгүй';
+  static const String profileEmptyMessage =
+      'Амт, хэмжээ, төсөв, хэлний тохиргоо энд байрлана.';
+
+  static const String retry = 'Дахин оролдох';
+  static const String loading = 'Ачаалж байна';
+  static const String clear = 'Арилгах';
+  static const String searchHint = 'Хайх';
+  static const String addFavorite = 'Дуртайд нэмэх';
+  static const String removeFavorite = 'Дуртайгаас хасах';
+  static const String premiumBadge = 'MOGO Premium';
+}

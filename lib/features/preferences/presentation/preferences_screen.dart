@@ -1,0 +1,228 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/navigation/mogo_router.dart';
+import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/typography/mogo_typography.dart';
+import '../../../shared/widgets/chrome/mogo_chrome.dart';
+
+class PreferencesScreen extends StatefulWidget {
+  const PreferencesScreen({super.key});
+
+  @override
+  State<PreferencesScreen> createState() => _PreferencesScreenState();
+}
+
+class _PreferencesScreenState extends State<PreferencesScreen> {
+  static const _cuisines = <(String, String)>[
+    ('Монгол уламжлалт', 'Шөл, мах, гурил'),
+    ('Итали & Газар дундын', 'Паста, бяслаг'),
+    ('Ази', 'Рамэн, кимчи'),
+    ('Франц & Европ', 'Нарийн боов, соус'),
+    ('Мексик & Латин', 'Тако, хурц халуун'),
+    ('Энэтхэг', 'Карри, тандури'),
+  ];
+  static const _diets = <String>[
+    'Тэнцвэртэй эрүүл хоол',
+    'Өндөр уураг',
+    'Бага нүүрс ус',
+    'Цагаан хоолтон',
+    'Кето',
+  ];
+  static const _times = <(String, String)>[
+    ('15–20 мин', 'Хурдан, хялбар'),
+    ('30–45 мин', 'Өдөр тутмын халуун хоол'),
+    ('60+ мин', 'Амралтын өдрийн зоог'),
+  ];
+
+  final Set<int> _cuisine = <int>{0, 1};
+  final Set<int> _diet = <int>{0};
+  final List<String> _avoid = <String>[
+    'Самар',
+    'Хатуу сармис',
+    'Далайн сам хорхой',
+  ];
+  int _time = 0;
+  int _people = 2;
+  final TextEditingController _avoidInput = TextEditingController();
+
+  @override
+  void dispose() {
+    _avoidInput.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MogoScreenScroll(
+      bottom: 24,
+      header: const MogoBackBar(title: 'Хоолны сонголт'),
+      children: [
+        Text(
+          'УХААЛАГ ТОХИРУУЛГА',
+          style: MogoTypography.caption.copyWith(
+            color: MogoColors.coral,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const Text(
+          'Таны амтлах мэдрэмж, бидний ухаалаг зөвлөмж',
+          style: MogoTypography.h1,
+        ),
+        Text(
+          'Таны өдөр тутмын хоолны сонирхолд нийцүүлэн MOGO төгс жор, цэсийг санал болгоно.',
+          style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Дуртай гал тогоо · ${_cuisine.length} сонгосон',
+          style: MogoTypography.h3,
+        ),
+        const SizedBox(height: 8),
+        for (var i = 0; i < _cuisines.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: MogoSoftCard(
+              color: _cuisine.contains(i)
+                  ? MogoColors.coralSoft
+                  : MogoColors.white,
+              onTap: () => setState(() {
+                if (!_cuisine.add(i)) {
+                  _cuisine.remove(i);
+                }
+              }),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(_cuisines[i].$1, style: MogoTypography.label),
+                        Text(_cuisines[i].$2, style: MogoTypography.caption),
+                      ],
+                    ),
+                  ),
+                  if (_cuisine.contains(i))
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: MogoColors.coral,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 8),
+        const Text('Хооллолтын дэглэм', style: MogoTypography.h3),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (var i = 0; i < _diets.length; i++)
+              FilterChip(
+                label: Text(_diets[i]),
+                selected: _diet.contains(i),
+                onSelected: (selected) => setState(() {
+                  if (selected) {
+                    _diet.add(i);
+                  } else {
+                    _diet.remove(i);
+                  }
+                }),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const Text('Үл зохих & харшилтай орцууд', style: MogoTypography.h3),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final item in _avoid)
+              InputChip(
+                label: Text(item),
+                onDeleted: () => setState(() => _avoid.remove(item)),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _avoidInput,
+                decoration: const InputDecoration(
+                  hintText: 'Орц эсвэл амтлагч бичих...',
+                ),
+                onSubmitted: _addAvoid,
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton.filledTonal(
+              tooltip: 'Нэмэх',
+              onPressed: () => _addAvoid(_avoidInput.text),
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const Text('Хоол хийх дундаж хугацаа', style: MogoTypography.h3),
+        const SizedBox(height: 8),
+        for (var i = 0; i < _times.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: MogoSoftCard(
+              color: _time == i ? MogoColors.oat : MogoColors.white,
+              onTap: () => setState(() => _time = i),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_times[i].$1, style: MogoTypography.label),
+                  Text(_times[i].$2, style: MogoTypography.caption),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            const Expanded(
+              child: Text('Порцын үндсэн хэмжээ', style: MogoTypography.h3),
+            ),
+            IconButton(
+              onPressed: () =>
+                  setState(() => _people = (_people - 1).clamp(1, 10)),
+              icon: const Icon(Icons.remove_rounded),
+            ),
+            Text('$_people хүн', style: MogoTypography.h3),
+            IconButton(
+              onPressed: () =>
+                  setState(() => _people = (_people + 1).clamp(1, 10)),
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        MogoWideButton(
+          label: 'Сонголтыг хадгалах',
+          onPressed: () {
+            mogoToast(context, 'Хоолны сонголт хадгалагдлаа.');
+            MogoScope.of(context).pop();
+          },
+        ),
+      ],
+    );
+  }
+
+  void _addAvoid(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) {
+      return;
+    }
+    setState(() {
+      if (!_avoid.contains(trimmed)) {
+        _avoid.add(trimmed);
+      }
+      _avoidInput.clear();
+    });
+  }
+}

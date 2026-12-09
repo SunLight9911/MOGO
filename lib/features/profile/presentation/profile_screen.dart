@@ -1,0 +1,265 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/navigation/mogo_router.dart';
+import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/radius/mogo_radius.dart';
+import '../../../core/theme/typography/mogo_typography.dart';
+import '../../../shared/widgets/chrome/mogo_chrome.dart';
+import '../../../shared/widgets/media/mogo_photo.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final router = MogoScope.of(context);
+    return MogoScreenScroll(
+      header: const MogoTopBar(pill: 'Discover'),
+      children: [
+        Center(
+          child: CircleAvatar(
+            radius: 64,
+            backgroundColor: MogoColors.sand,
+            child: const ClipOval(
+              child: SizedBox(
+                width: 128,
+                height: 128,
+                child: MogoPhoto(url: MogoImages.profile),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Center(child: Text('Анударь Батбаяр', style: MogoTypography.h2)),
+        Center(
+          child: Text(
+            '@anudari.b · Гэрийн тогооч · 142 жор туршсан',
+            textAlign: TextAlign.center,
+            style: MogoTypography.caption,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: OutlinedButton.icon(
+            onPressed: () => router.open(MogoPlace.preferences),
+            icon: const Icon(Icons.edit_note_rounded),
+            label: const Text('Профайл засах'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Row(
+          children: [
+            Expanded(
+              child: _Stat(value: '12', label: 'Хадгалсан'),
+            ),
+            Expanded(
+              child: _Stat(value: '35', label: 'Хийсэн хоол'),
+            ),
+            Expanded(
+              child: _Stat(value: '8', label: 'Цуглуулга'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => router.open(MogoPlace.premium),
+            borderRadius: MogoRadius.cardAll,
+            child: Ink(
+              decoration: BoxDecoration(
+                borderRadius: MogoRadius.cardAll,
+                gradient: const LinearGradient(
+                  colors: <Color>[Color(0xFFE77961), Color(0xFF9E412E)],
+                ),
+              ),
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'MOGO Premium',
+                          style: TextStyle(
+                            color: MogoColors.white,
+                            fontFamily: 'Nunito Sans',
+                            fontWeight: FontWeight.w800,
+                            fontSize: 18,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Хязгааргүй AI туслах, 7 хоногийн ухаалаг цэс, мастер тогоочийн жорууд.',
+                          style: TextStyle(
+                            color: MogoColors.white,
+                            fontFamily: 'Nunito Sans',
+                            fontSize: 13,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.arrow_forward_rounded,
+                    color: MogoColors.white,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Text('Энэ сарын тойм', style: MogoTypography.h3),
+        const SizedBox(height: 8),
+        const MogoSoftCard(
+          child: Row(
+            children: [
+              MogoIconDisc(icon: Icons.local_fire_department_rounded),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('12 өдөр дараалсан', style: MogoTypography.label),
+                    Text(
+                      'Энэ сард нийт 24 өдөр эрүүл хооллосон',
+                      style: MogoTypography.caption,
+                    ),
+                  ],
+                ),
+              ),
+              Text('80%', style: MogoTypography.h3),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Text('Миний гал тогоо & хооллолт', style: MogoTypography.h3),
+        const SizedBox(height: 8),
+        _Link(
+          icon: Icons.tune_rounded,
+          title: 'Хоолны сонголт & хориглох орц',
+          subtitle: 'Цавуулаггүй, 20 мин түргэн хоол',
+          onTap: () => router.open(MogoPlace.preferences),
+        ),
+        _Link(
+          icon: Icons.favorite_rounded,
+          title: 'Миний дуртай жорууд',
+          subtitle: '12 хадгалсан жор',
+          onTap: () => router.selectTab(MogoTabIndex.discover),
+        ),
+        _Link(
+          icon: Icons.calendar_month_rounded,
+          title: 'Долоо хоногийн хоолны төлөвлөгөө',
+          subtitle: 'Энэ 7 хоног бүрэн төлөвлөгдсөн',
+          onTap: () => router.selectTab(MogoTabIndex.plan),
+        ),
+        _Link(
+          icon: Icons.checklist_rounded,
+          title: 'Худалдан авах жагсаалт',
+          subtitle: '3 дутуу орц байна',
+          onTap: () => router.selectTab(MogoTabIndex.grocery),
+        ),
+        _Link(
+          icon: Icons.kitchen_rounded,
+          title: 'Миний гал тогооны нөөц',
+          subtitle: '18 бэлэн орц бүртгэлтэй',
+          onTap: () => router.open(MogoPlace.pantry, showNav: true),
+        ),
+        const SizedBox(height: 8),
+        const Text('Тохиргоо & систем', style: MogoTypography.h3),
+        _Link(
+          icon: Icons.notifications_none_rounded,
+          title: 'Мэдэгдэл тохируулах',
+          onTap: () => mogoToast(context, 'Мэдэгдлийн тохиргоо хадгалагдана.'),
+        ),
+        _Link(
+          icon: Icons.language_rounded,
+          title: 'Хэлний сонголт',
+          subtitle: 'Монгол хэл',
+          onTap: () => mogoToast(context, 'Одоогоор монгол хэл идэвхтэй.'),
+        ),
+        _Link(
+          icon: Icons.shield_outlined,
+          title: 'Нууцлал & аюулгүй байдал',
+          onTap: () => mogoToast(context, 'Нууцлалын хуудас дараа нээгдэнэ.'),
+        ),
+        _Link(
+          icon: Icons.logout_rounded,
+          title: 'Системээс гарах',
+          onTap: () => mogoToast(context, 'Зочин горимд үлдлээ.'),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'MOGO Cooking Companion · Made with care for Mongolian home cooks',
+          textAlign: TextAlign.center,
+          style: MogoTypography.caption,
+        ),
+      ],
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(value, style: MogoTypography.h2),
+        Text(label, style: MogoTypography.caption),
+      ],
+    );
+  }
+}
+
+class _Link extends StatelessWidget {
+  const _Link({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: MogoSoftCard(
+        onTap: onTap,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Row(
+          children: [
+            MogoIconDisc(icon: icon, size: 36, iconSize: 18),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: MogoTypography.label),
+                  if (subtitle != null)
+                    Text(subtitle!, style: MogoTypography.caption),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: MogoColors.textMuted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

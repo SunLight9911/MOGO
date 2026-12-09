@@ -1,0 +1,84 @@
+import 'package:flutter/material.dart';
+
+import '../../features/assistant/presentation/assistant_screen.dart';
+import '../../features/cooking/presentation/cooking_screen.dart';
+import '../../features/discover/presentation/discover_screen.dart';
+import '../../features/grocery/presentation/grocery_screen.dart';
+import '../../features/home/presentation/home_screen.dart';
+import '../../features/meal_planner/presentation/meal_plan_screen.dart';
+import '../../features/pantry/presentation/add_ingredient_screen.dart';
+import '../../features/pantry/presentation/pantry_screen.dart';
+import '../../features/preferences/presentation/preferences_screen.dart';
+import '../../features/premium/presentation/premium_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/recipe/presentation/recipe_detail_screen.dart';
+import '../../features/search/presentation/search_screen.dart';
+import '../../shared/widgets/chrome/mogo_chrome.dart';
+import '../../shared/widgets/navigation/mogo_bottom_navigation.dart';
+import 'mogo_router.dart';
+
+/// Keeps each tab alive and opens Stitch screens above them.
+class MogoShell extends StatelessWidget {
+  const MogoShell({super.key});
+
+  static const List<Widget> _pages = <Widget>[
+    HomeScreen(),
+    DiscoverScreen(),
+    MealPlanScreen(),
+    GroceryScreen(),
+    ProfileScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final router = MogoScope.of(context);
+    return PopScope(
+      canPop: router.stack.isEmpty,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          router.pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            IndexedStack(
+              index: router.tabIndex,
+              sizing: StackFit.expand,
+              children: _pages,
+            ),
+            for (final layer in router.stack)
+              ColoredBox(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: _layerPage(layer.place),
+              ),
+          ],
+        ),
+        floatingActionButton: router.showAssistantButton
+            ? const MogoAiButton()
+            : null,
+        bottomNavigationBar: router.showNav
+            ? MogoBottomNavigation(
+                currentIndex: router.tabIndex,
+                onChanged: router.selectTab,
+              )
+            : null,
+      ),
+    );
+  }
+
+  Widget _layerPage(MogoPlace place) {
+    return switch (place) {
+      MogoPlace.recipe => const RecipeDetailScreen(),
+      MogoPlace.cooking => const CookingScreen(),
+      MogoPlace.search => const SearchScreen(),
+      MogoPlace.pantry => const PantryScreen(),
+      MogoPlace.addIngredient => const AddIngredientScreen(),
+      MogoPlace.assistant => const AssistantScreen(),
+      MogoPlace.preferences => const PreferencesScreen(),
+      MogoPlace.premium => const PremiumScreen(),
+    };
+  }
+}

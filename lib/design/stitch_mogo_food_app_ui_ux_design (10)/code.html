@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+
+<html lang="mn"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&amp;family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "tertiary-fixed": "#f2e0c5", "error": "#ba1a1a", "outline": "#89726d", "surface-container-low": "#f6f3ec", "tertiary-container": "#a5977e", "on-surface-variant": "#56423e", "secondary": "#546348", "on-tertiary-fixed-variant": "#504531", "primary-container": "#e77961", "background": "#fcf9f2", "tertiary": "#695d47", "surface-tint": "#9e412e", "primary-fixed-dim": "#ffb4a4", "tertiary-fixed-dim": "#d5c4aa", "error-container": "#ffdad6", "on-secondary-fixed": "#121f0a", "on-error": "#ffffff", "on-secondary-container": "#58674c", "surface-container": "#f0eee7", "secondary-container": "#d4e5c4", "on-tertiary-container": "#39301d", "on-surface": "#1c1c18", "surface-container-high": "#ebe8e1", "on-background": "#1c1c18", "on-error-container": "#93000a", "on-secondary-fixed-variant": "#3c4b32", "inverse-on-surface": "#f3f0ea", "on-tertiary-fixed": "#231a0a", "on-primary": "#ffffff", "inverse-primary": "#ffb4a4", "primary": "#9e412e", "on-primary-container": "#601405", "surface-container-lowest": "#ffffff", "surface": "#fcf9f2", "on-primary-fixed": "#3e0500", "surface-bright": "#fcf9f2", "secondary-fixed": "#d7e8c6", "on-tertiary": "#ffffff", "primary-fixed": "#ffdad3", "secondary-fixed-dim": "#bbccab", "surface-variant": "#e5e2db", "on-primary-fixed-variant": "#7f2b19", "surface-dim": "#dcdad3", "outline-variant": "#dcc0bb", "surface-container-highest": "#e5e2db", "on-secondary": "#ffffff", "inverse-surface": "#31312c" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-xs": "0.25rem", "space-sm": "0.5rem", "gutter": "1rem", "space-lg": "1.5rem", "space-md": "1rem", "gutter-mobile": "0.75rem", "margin-mobile": "1.25rem", "space-xl": "2.5rem", "margin": "1.5rem" }, fontFamily: { "label-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-sm": ["Nunito Sans"], "display-mobile": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "body-md": ["Nunito Sans"], "label-md": ["Plus Jakarta Sans"], "body-lg": ["Nunito Sans"], "headline-md": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"] }, fontSize: { "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["13px", { "fontWeight": "400", "lineHeight": "20px" }], "display-mobile": ["34px", { "lineHeight": "42px", "letterSpacing": "-0.025em", "fontWeight": "700" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }], "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-lg": ["17px", { "lineHeight": "27px", "fontWeight": "400" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "display": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" }] } } } };</script><style>@layer base { html, body { width: 100vw; min-height: 100%; margin: 0; padding: 0; } body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen selection:bg-primary-fixed"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_12px_rgba(41,40,33,0.03)]"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="MOGO Brand Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAB6uFzH6OSB_aIIuYkuyrYq-BCYYQEoOuoPJwANoWKLl8-ugQwiWo6GZPGz251C-SBwJWe5QWFWYWppMabwCmz-7ctotb-Zbf4mXyctlN9qJ25CyjK36DqiAw1olgo0fwakHh1_02hQdAld7Wu06v042J4OxqwAc58MNegOXTLwuGSjowC_m5Ak3MXtdlgex55SBGs0FDVAyICO3EYbeVrP6JD8Fsak1YIr8SZZpk"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">MOGO</span><span class="font-label-sm text-label-sm text-primary uppercase px-space-xs py-0.5 rounded-full bg-primary-fixed/40 ml-1">Discover</span></div><div class="flex items-center gap-space-sm"><button aria-label="Search" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high/60 transition-colors"><span class="material-symbols-outlined text-[22px]">search</span></button><a class="w-11 h-11 flex items-center justify-center rounded-full" data-path="profile" href="#"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAV2dlKisRxQK2VJQ4WFsxLr3gYxeINmJpIqKaBXPi2zCKCX_ypM7SYaCV6y4QG1NuSH7RFDD3sNG5lj2IHi1jKqLyN4P5iRvpXPDGbgr9-tjpwjOw1JD9AFHDaiZnX5ydQsH7EfpBvBn4ejXEJsEADjhTacPXhUg-vOf24o5gjIZ4UWuBybN73bH2AAz7rS83xm7A2GjDlZkzlPZSrWR05WfgdVrkqfSKzxKS98A0"/></a></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface"><div class="flex flex-col w-full">
+<!-- Editorial Screen Intro (No duplicate shell header, calm archival styling) -->
+<section class="px-margin-mobile pt-space-md pb-space-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container/60 text-on-secondary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Хадгалсан жорууд</span>
+</div>
+<button aria-label="Шүүлтүүр" class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-semibold tracking-tight">
+        Миний дуртай
+      </h1>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">
+        12 нандин жор
+      </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+      Сэтгэл шингээн бэлтгэдэг өдөр тутмын болон баярын ширээний амтат тэмдэглэлүүд.
+    </p>
+</section>
+<!-- Search & Instant Filter Bar -->
+<section class="px-margin-mobile pt-space-xs pb-space-sm flex flex-col gap-space-sm">
+<!-- Tactile Minimal Search Input -->
+<div class="relative flex items-center w-full">
+<span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">search</span>
+<input class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest text-on-surface placeholder:text-outline/80 rounded-xl font-body-sm text-body-sm shadow-[0_2px_8px_rgba(41,40,33,0.04)] focus:outline-none focus:ring-1 focus:ring-primary transition-all" id="recipe-search" placeholder="Дуртай жороо хайх..." type="search"/>
+</div>
+<!-- Scrollable Filter Chips -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1.5 pt-0.5 no-scrollbar -mx-margin-mobile px-margin-mobile">
+<button class="filter-pill shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-sm transition-all active:scale-95" data-filter="all">
+<span>Бүгд</span>
+<span class="px-1.5 py-0.2 rounded-full bg-primary-container text-on-primary text-[10px] font-bold">12</span>
+</button>
+<button class="filter-pill shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-[0_1px_4px_rgba(41,40,33,0.04)] transition-all active:scale-95" data-filter="breakfast">
+<span>Өглөөний цай</span>
+<span class="text-on-surface-variant font-medium text-[11px]">3</span>
+</button>
+<button class="filter-pill shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-[0_1px_4px_rgba(41,40,33,0.04)] transition-all active:scale-95" data-filter="lunch">
+<span>Өдрийн хоол</span>
+<span class="text-on-surface-variant font-medium text-[11px]">4</span>
+</button>
+<button class="filter-pill shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-[0_1px_4px_rgba(41,40,33,0.04)] transition-all active:scale-95" data-filter="dinner">
+<span>Оройн хоол</span>
+<span class="text-on-surface-variant font-medium text-[11px]">5</span>
+</button>
+<button class="filter-pill shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-[0_1px_4px_rgba(41,40,33,0.04)] transition-all active:scale-95" data-filter="dessert">
+<span>Амттан</span>
+<span class="text-on-surface-variant font-medium text-[11px]">2</span>
+</button>
+<button class="filter-pill shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-[0_1px_4px_rgba(41,40,33,0.04)] transition-all active:scale-95" data-filter="quick">
+<span class="material-symbols-outlined text-[14px] text-primary">bolt</span>
+<span>20 минутын</span>
+<span class="text-on-surface-variant font-medium text-[11px]">4</span>
+</button>
+</div>
+</section>
+<!-- 2-Column Editorial Grid (Kinfolk Food Journal aesthetic) -->
+<section class="px-margin-mobile pt-space-xs pb-space-lg">
+<div class="grid grid-cols-2 gap-gutter-mobile" id="recipe-cards-container">
+<!-- Recipe Card 1 -->
+<article class="group recipe-card flex flex-col bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0_2px_12px_rgba(41,40,33,0.04)] transition-all duration-300 hover:shadow-md" data-category="dinner lunch">
+<div class="relative w-full aspect-[4/5] bg-surface-container overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Editorial overhead photograph of artisan creamy tagliatelle pasta with pan-seared sliced chicken breast, shaved parmesan flakes, and crushed black pepper in a shallow rustic ceramic bowl, soft morning kitchen window lighting, linen cloth texture, warm neutral terracotta and sage tones, quiet Japanese minimalist food styling." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhep6wJUurEYWmczb2dkqr_MvWcbk2dLDv8ATt0-xLQy4rqfbMz98CUboFp2Bpt851dN4k2LRPu9MrjBSsvhfYK4Zvx0wUnnBb0JTyO80w3G8_svwa4KqTXdzNdN_HJPPbC4AV2tvDGi8S0oleXLUOoq9jZLl_8F2tpFYUwBI2iWMkXcGGNyTVa4vG3M8GorNbxYjnOjUovbLYn0nqHqatTczBDSiXp1h7UrmLEME"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10"></div>
+<!-- Category Chip Overlay -->
+<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md font-label-sm text-label-sm text-on-surface font-medium">
+            Итали зоог
+          </span>
+<!-- Active Favorite Button -->
+<button aria-label="Хасах" class="fav-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center text-primary transition-transform active:scale-75 shadow-sm" onclick="toggleFavorite(this, event)" type="button">
+<span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+<!-- Quick Cook Badge -->
+<div class="absolute bottom-2 left-2.5 flex items-center gap-1 text-surface font-label-sm text-[11px] drop-shadow">
+<span class="material-symbols-outlined text-[13px] text-primary-fixed">schedule</span>
+<span>25 мин</span>
+</div>
+</div>
+<div class="p-3 flex flex-col flex-1 justify-between gap-1.5">
+<div>
+<h2 class="font-headline-sm text-[15px] leading-tight text-on-surface font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+              Тахиатай creamy pasta
+            </h2>
+<div class="flex items-center gap-1.5 mt-1 text-on-surface-variant font-body-sm text-[12px]">
+<span>2 порц</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<div class="flex items-center gap-0.5 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[13px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.9</span>
+</div>
+</div>
+</div>
+</div>
+</article>
+<!-- Recipe Card 2 -->
+<article class="group recipe-card flex flex-col bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0_2px_12px_rgba(41,40,33,0.04)] transition-all duration-300 hover:shadow-md" data-category="dinner quick">
+<div class="relative w-full aspect-[4/5] bg-surface-container overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Gently seared wild salmon fillet with crispy golden skin on a bed of roasted baby potatoes, fresh dill sprigs, sea salt crystals, and lemon wedges resting on matte stoneware pottery, warm ivory and olive sage atmospheric lighting, high-end food magazine editorial composition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPhY1roEOCWiudxVK8notqqux9_eJ5yKpnmwKzp_oADSrHFquexWwrUX7TIUw10JYjygJWgg_HAHzUo1tmKTFu-MxvZQIJfJXtQ4ML7o1HSGdkakK4EgpkhpyITonHue59CoNDyajvZSjPyTmDKn3Xog2h6WQBQmD0BK_6HreXxbIJY1226WGNRnqHT1EBPc0_EnXr8mOBlb0341fz3qZ4XbfrsD9CgXj90GdkY2U"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10"></div>
+<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md font-label-sm text-label-sm text-secondary font-semibold">
+            Эрүүл хоол
+          </span>
+<button aria-label="Хасах" class="fav-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center text-primary transition-transform active:scale-75 shadow-sm" onclick="toggleFavorite(this, event)" type="button">
+<span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+<div class="absolute bottom-2 left-2.5 flex items-center gap-1 text-surface font-label-sm text-[11px] drop-shadow">
+<span class="material-symbols-outlined text-[13px] text-primary-fixed">schedule</span>
+<span>20 мин</span>
+</div>
+</div>
+<div class="p-3 flex flex-col flex-1 justify-between gap-1.5">
+<div>
+<h2 class="font-headline-sm text-[15px] leading-tight text-on-surface font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+              Шарсан салмон загас
+            </h2>
+<div class="flex items-center gap-1.5 mt-1 text-on-surface-variant font-body-sm text-[12px]">
+<span>1 порц</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<div class="flex items-center gap-0.5 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[13px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.8</span>
+</div>
+</div>
+</div>
+</div>
+</article>
+<!-- Recipe Card 3 -->
+<article class="group recipe-card flex flex-col bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0_2px_12px_rgba(41,40,33,0.04)] transition-all duration-300 hover:shadow-md" data-category="dinner lunch">
+<div class="relative w-full aspect-[4/5] bg-surface-container overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Traditional handmade Mongolian buuz steamed meat dumplings piled in a traditional wooden bamboo and pine steamer, translucent pleated dough revealing hot savory rich broth, wisps of atmospheric steam, raw linen cloth background, warm earth tones, artisan tactile photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwXiCqfJvpSEQgX8Y14S3bZEaCRoJHfeO_oGcXZoMKM0K0sdZQpbtNmf4Q5b9_n-raD3npOH-IiwmIqTaXfN5FwN8oBdMz5FaBKKTbeUbXGaHwQIfh1Wr_BAPdBlQlyFg-FZouxksFyJ1UoeTIlyUAR3WeekdSnNe6F2UXu61wqALHJ0R3-nyMWFfeAP49zmiDeRNqLV9sgGBV38P-6ZJcrEMp3Sg6YOlTziWyHmc"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10"></div>
+<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md font-label-sm text-label-sm text-primary font-semibold">
+            Монгол амт
+          </span>
+<button aria-label="Хасах" class="fav-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center text-primary transition-transform active:scale-75 shadow-sm" onclick="toggleFavorite(this, event)" type="button">
+<span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+<div class="absolute bottom-2 left-2.5 flex items-center gap-1 text-surface font-label-sm text-[11px] drop-shadow">
+<span class="material-symbols-outlined text-[13px] text-primary-fixed">schedule</span>
+<span>45 мин</span>
+</div>
+</div>
+<div class="p-3 flex flex-col flex-1 justify-between gap-1.5">
+<div>
+<h2 class="font-headline-sm text-[15px] leading-tight text-on-surface font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+              Шүүслэг гар бууз
+            </h2>
+<div class="flex items-center gap-1.5 mt-1 text-on-surface-variant font-body-sm text-[12px]">
+<span>4 порц</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<div class="flex items-center gap-0.5 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[13px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>5.0</span>
+</div>
+</div>
+</div>
+</div>
+</article>
+<!-- Recipe Card 4 -->
+<article class="group recipe-card flex flex-col bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0_2px_12px_rgba(41,40,33,0.04)] transition-all duration-300 hover:shadow-md" data-category="breakfast quick">
+<div class="relative w-full aspect-[4/5] bg-surface-container overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Artisanal sourdough toast topped with mashed ripe avocado, perfectly soft poached free-range egg with dripping golden yolk, fresh pea tendrils, red chili flakes, and black sesame on an unglazed beige ceramic dish, warm morning sun streaming through kitchen blinds, soft scandinavian aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0BlT-eKJo2Th1fF80cVcXxzTecHXtiLGQtMSNJybRF1NuKPloKsDD97L_M8lksJNQCXghhoVotPh_658ek1XJdX4SPsYydYLJzAXTBOS9_0hGQIpRkbp6oeLCve0D5PN9FCTTsokJsmiJhWbyJH8Fhcy76ZaciIE7Dgnz9pD6VKBmujuFvG1fk7vJwxEqUrZpjySZvirZ82e9n397PwyiGlx57jh7rNu0ZpDZCgo"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10"></div>
+<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md font-label-sm text-label-sm text-secondary font-semibold">
+            Өглөөний цай
+          </span>
+<button aria-label="Хасах" class="fav-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center text-primary transition-transform active:scale-75 shadow-sm" onclick="toggleFavorite(this, event)" type="button">
+<span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+<div class="absolute bottom-2 left-2.5 flex items-center gap-1 text-surface font-label-sm text-[11px] drop-shadow">
+<span class="material-symbols-outlined text-[13px] text-primary-fixed">schedule</span>
+<span>10 мин</span>
+</div>
+</div>
+<div class="p-3 flex flex-col flex-1 justify-between gap-1.5">
+<div>
+<h2 class="font-headline-sm text-[15px] leading-tight text-on-surface font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+              Авокадо, өндөгтэй тост
+            </h2>
+<div class="flex items-center gap-1.5 mt-1 text-on-surface-variant font-body-sm text-[12px]">
+<span>1 порц</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<div class="flex items-center gap-0.5 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[13px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.7</span>
+</div>
+</div>
+</div>
+</div>
+</article>
+<!-- Recipe Card 5 -->
+<article class="group recipe-card flex flex-col bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0_2px_12px_rgba(41,40,33,0.04)] transition-all duration-300 hover:shadow-md" data-category="lunch dinner quick">
+<div class="relative w-full aspect-[4/5] bg-surface-container overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Glistening dark glossy soy teriyaki glazed chicken thighs over steamed short grain jasmine rice, steamed broccoli florets, and sliced scallions in an earthen clay donburi bowl, wooden chopsticks resting on side, moody atmospheric natural culinary lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBq1FVTAIUVMfEQzEZCQTVC98OeYTIzkAY6GC51tobkELfEkLcYERxNMT_uoNfbIvZ1f4DhbwQ03q1-9L72OMDzFrQcwGlaNInSjDIwuDdAQe62fvmla8Y_h7XzCGz7IwkkSUhMeIotiLUmYD_LWZ2kL6pMKn_KF055dC3EHwbrbcLdV6HlSh9QZiX7KAJ1WZsYqxn_Sb4CseH0VGeixAJHQnpWptRzf-tRuUL5Pzw"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10"></div>
+<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md font-label-sm text-label-sm text-on-surface font-medium">
+            Хурдан хоол
+          </span>
+<button aria-label="Хасах" class="fav-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center text-primary transition-transform active:scale-75 shadow-sm" onclick="toggleFavorite(this, event)" type="button">
+<span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+<div class="absolute bottom-2 left-2.5 flex items-center gap-1 text-surface font-label-sm text-[11px] drop-shadow">
+<span class="material-symbols-outlined text-[13px] text-primary-fixed">schedule</span>
+<span>25 мин</span>
+</div>
+</div>
+<div class="p-3 flex flex-col flex-1 justify-between gap-1.5">
+<div>
+<h2 class="font-headline-sm text-[15px] leading-tight text-on-surface font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+              Teriyaki тахиатай будаа
+            </h2>
+<div class="flex items-center gap-1.5 mt-1 text-on-surface-variant font-body-sm text-[12px]">
+<span>2 порц</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<div class="flex items-center gap-0.5 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[13px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.9</span>
+</div>
+</div>
+</div>
+</div>
+</article>
+<!-- Recipe Card 6 -->
+<article class="group recipe-card flex flex-col bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0_2px_12px_rgba(41,40,33,0.04)] transition-all duration-300 hover:shadow-md" data-category="dessert">
+<div class="relative w-full aspect-[4/5] bg-surface-container overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Rustic freshly baked rustic blackberry and raspberry galette tart with golden fluted flaky crust, dusted powdered sugar, and a sprig of fresh mint resting on dark baking paper, deep rich berry juices bubbling, warm moody studio lighting, Kinfolk aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWv82Fpto3CSD_SILjUvfii4ZcHsEfx-3B6qxOCFM9FGR-iziG1UvvmsqdvakWxyGOD168xjTNEy53nB7OvBgSUIlnkHLYnMnPOpk1gfRvj3EK_pyelS-7o8VSup4qw3DjW25D5MgwJfwNhrN6VQfCoHbymUGeplFOyEFhGn5iGLoH3tANBYHvHX9kVaef1kXz9y7JWdYSvueCybFca4HmT4YdD3GwuTBo7Yr_wYs"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10"></div>
+<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md font-label-sm text-label-sm text-tertiary font-semibold">
+            Амттан
+          </span>
+<button aria-label="Хасах" class="fav-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center text-primary transition-transform active:scale-75 shadow-sm" onclick="toggleFavorite(this, event)" type="button">
+<span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+<div class="absolute bottom-2 left-2.5 flex items-center gap-1 text-surface font-label-sm text-[11px] drop-shadow">
+<span class="material-symbols-outlined text-[13px] text-primary-fixed">schedule</span>
+<span>35 мин</span>
+</div>
+</div>
+<div class="p-3 flex flex-col flex-1 justify-between gap-1.5">
+<div>
+<h2 class="font-headline-sm text-[15px] leading-tight text-on-surface font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+              Жимстэй зөөлөн бялуу
+            </h2>
+<div class="flex items-center gap-1.5 mt-1 text-on-surface-variant font-body-sm text-[12px]">
+<span>4 порц</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<div class="flex items-center gap-0.5 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[13px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.8</span>
+</div>
+</div>
+</div>
+</div>
+</article>
+</div>
+<!-- Empty State Container (Hidden initially) -->
+<div class="hidden flex-col items-center justify-center text-center py-12 px-6" id="empty-state">
+<div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-primary mb-3">
+<span class="material-symbols-outlined text-[32px]">favorite_border</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Жор олдсонгүй</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 max-w-[240px]">
+        Таны хайсан үгэнд тохирох хадгалсан жор одоогоор байхгүй байна.
+      </p>
+</div>
+</section>
+<!-- Interactive Culinary Collection Hint Banner -->
+<section class="px-margin-mobile pb-6">
+<div class="relative overflow-hidden rounded-xl bg-surface-container p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_2px_12px_rgba(41,40,33,0.03)]">
+<!-- Decorative subtle leaf outline watermark -->
+<div class="absolute -right-4 -bottom-6 pointer-events-none opacity-10 text-secondary">
+<svg fill="currentColor" height="120" viewbox="0 0 24 24" width="120">
+<path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"></path>
+</svg>
+</div>
+<div class="flex items-start gap-3.5 z-10">
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[22px]">folder_special</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-[16px] text-on-surface font-semibold tracking-tight">
+            Шинэ цуглуулга үүсгэх
+          </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 leading-snug">
+            Бямба гарагийн зоог, баярын амттан зэргээр ангилан цэгцлээрэй.
+          </p>
+</div>
+</div>
+<button class="z-10 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-[0_4px_12px_rgba(231,121,97,0.2)] active:scale-95 transition-all self-start sm:self-auto" id="create-collection-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Цуглуулга нэмэх</span>
+</button>
+</div>
+</section>
+<!-- Collection Modal (Hidden by default) -->
+<div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200" id="collection-modal">
+<div class="w-full max-w-sm bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl flex flex-col gap-4 transform translate-y-4 transition-transform duration-200">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Шинэ цуглуулга</h4>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface" id="close-modal-btn">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="collection-name">Цуглуулгын нэр</label>
+<input class="w-full h-11 px-3.5 bg-surface-container rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" id="collection-name" placeholder="Жишээ: Амралтын өдрийн зоог" type="text"/>
+</div>
+<div class="flex items-center justify-end gap-2 pt-2">
+<button class="px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant hover:bg-surface-container" id="cancel-collection-btn">
+          Болих
+        </button>
+<button class="px-5 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm active:scale-95" id="save-collection-btn">
+          Үүсгэх
+        </button>
+</div>
+</div>
+</div>
+<!-- Toast Notification -->
+<div class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-2 flex items-center gap-2 px-4 py-2 rounded-full bg-on-surface text-inverse-on-surface shadow-lg font-label-sm text-label-sm" id="toast">
+<span class="material-symbols-outlined text-[16px] text-primary-fixed">check_circle</span>
+<span id="toast-text">Жор хадгалагдлаа</span>
+</div>
+</div>
+<script>
+  // Simple, delightful micro-interactions
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toast-text');
+    if (!toast || !toastText) return;
+    toastText.innerText = message;
+    toast.classList.remove('opacity-0', 'translate-y-2');
+    toast.classList.add('opacity-100', 'translate-y-0');
+    setTimeout(() => {
+      toast.classList.add('opacity-0', 'translate-y-2');
+      toast.classList.remove('opacity-100', 'translate-y-0');
+    }, 2200);
+  }
+
+  function toggleFavorite(button, event) {
+    event.stopPropagation();
+    const icon = button.querySelector('.material-symbols-outlined');
+    const isFilled = icon.style.fontVariationSettings && icon.style.fontVariationSettings.includes("'FILL' 1");
+
+    if (isFilled) {
+      icon.style.fontVariationSettings = "'FILL' 0";
+      button.classList.remove('text-primary');
+      button.classList.add('text-outline');
+      showToast("Цуглуулгаас хасагдлаа");
+    } else {
+      icon.style.fontVariationSettings = "'FILL' 1";
+      button.classList.remove('text-outline');
+      button.classList.add('text-primary');
+      showToast("Дуртай жороор тэмдэглэлээ");
+    }
+  }
+
+  // Filter Pills Handling
+  const filterPills = document.querySelectorAll('.filter-pill');
+  const recipeCards = document.querySelectorAll('.recipe-card');
+  const emptyState = document.getElementById('empty-state');
+  const searchInput = document.getElementById('recipe-search');
+
+  function filterCards() {
+    const activeFilterBtn = document.querySelector('.filter-pill.bg-primary');
+    const activeCategory = activeFilterBtn ? activeFilterBtn.getAttribute('data-filter') : 'all';
+    const searchQuery = searchInput.value.toLowerCase().trim();
+
+    let visibleCount = 0;
+
+    recipeCards.forEach(card => {
+      const categoryData = card.getAttribute('data-category') || '';
+      const title = card.querySelector('h2').innerText.toLowerCase();
+      
+      const matchesCategory = (activeCategory === 'all' || categoryData.includes(activeCategory));
+      const matchesSearch = (!searchQuery || title.includes(searchQuery));
+
+      if (matchesCategory && matchesSearch) {
+        card.style.display = 'flex';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    if (emptyState) {
+      if (visibleCount === 0) {
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+      } else {
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+      }
+    }
+  }
+
+  filterPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      filterPills.forEach(p => {
+        p.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
+        p.classList.add('bg-surface-container-lowest', 'text-on-surface');
+      });
+      pill.classList.remove('bg-surface-container-lowest', 'text-on-surface');
+      pill.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
+      filterCards();
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener('input', filterCards);
+  }
+
+  // Modal handlers
+  const createCollectionBtn = document.getElementById('create-collection-btn');
+  const collectionModal = document.getElementById('collection-modal');
+  const closeModalBtn = document.getElementById('close-modal-btn');
+  const cancelCollectionBtn = document.getElementById('cancel-collection-btn');
+  const saveCollectionBtn = document.getElementById('save-collection-btn');
+  const collectionInput = document.getElementById('collection-name');
+
+  function openModal() {
+    if (!collectionModal) return;
+    collectionModal.classList.remove('hidden');
+    setTimeout(() => {
+      collectionModal.classList.remove('opacity-0');
+      const dialog = collectionModal.querySelector('div');
+      dialog.classList.remove('translate-y-4');
+    }, 10);
+    if (collectionInput) collectionInput.focus();
+  }
+
+  function closeModal() {
+    if (!collectionModal) return;
+    const dialog = collectionModal.querySelector('div');
+    dialog.classList.add('translate-y-4');
+    collectionModal.classList.add('opacity-0');
+    setTimeout(() => {
+      collectionModal.classList.add('hidden');
+      if (collectionInput) collectionInput.value = '';
+    }, 200);
+  }
+
+  if (createCollectionBtn) createCollectionBtn.addEventListener('click', openModal);
+  if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+  if (cancelCollectionBtn) cancelCollectionBtn.addEventListener('click', closeModal);
+  if (saveCollectionBtn) {
+    saveCollectionBtn.addEventListener('click', () => {
+      const name = collectionInput.value.trim();
+      if (name) {
+        showToast(`"${name}" цуглуулга амжилттай үүслээ`);
+      } else {
+        showToast("Шинэ цуглуулга амжилттай үүслээ");
+      }
+      closeModal();
+    });
+  }
+</script></main><div class="fixed bottom-24 right-margin-mobile z-40"><button aria-label="MOGO AI Assistant" class="flex items-center gap-2 h-12 px-space-md rounded-full bg-primary text-on-primary shadow-[0_10px_30px_-4px_rgba(41,40,33,0.08),0_4px_12px_-2px_rgba(231,121,97,0.25)] active:scale-95 transition-transform"><span class="material-symbols-outlined text-[20px]">auto_awesome</span><span class="font-label-md text-label-md tracking-wide">MOGO AI</span></button></div><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_20px_rgba(41,40,33,0.04)]" data-active-classes="text-primary font-semibold"><div class="flex items-center justify-around h-16 px-gutter-mobile"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="home" href="#"><span class="material-symbols-outlined text-[24px]">cottage</span><span class="font-label-sm text-label-sm">Нүүр</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="discover" href="#"><span class="material-symbols-outlined text-[24px]">explore</span><span class="font-label-sm text-label-sm">Нээх</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="plan" href="#"><span class="material-symbols-outlined text-[24px]">calendar_month</span><span class="font-label-sm text-label-sm">Төлөвлөгөө</span></a><a class="relative flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="shopping" href="#"><div class="relative flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">shopping_basket</span><span class="absolute -top-1 -right-2 px-1.5 py-0.2 rounded-full bg-primary text-on-primary font-label-sm text-[10px] leading-3 min-w-[16px] text-center">3</span></div><span class="font-label-sm text-label-sm">Сагс</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="profile" href="#"><span class="material-symbols-outlined text-[24px]">account_circle</span><span class="font-label-sm text-label-sm">Профайл</span></a></div></nav></body></html>
