@@ -5,6 +5,9 @@ import 'mogo_recipe.dart';
 export 'mogo_recipe.dart';
 
 abstract final class MogoDemo {
+  /// `хурдан` means the recipe's active time is at most this many minutes.
+  static const int quickMinutes = 20;
+
   /// Stable tag vocabulary for later filters. Keep new tags in this list.
   static const List<String> tagVocabulary = <String>[
     'эрүүл',
@@ -26,7 +29,6 @@ abstract final class MogoDemo {
       blurb: 'Өдөр тутамдаа хийхэд хялбар, өтгөн сармистай пармезан цөцгий, анхилуун базилик.',
       cuisine: 'Итали зоог',
       meal: 'Оройн хоол',
-      minutes: 25,
       level: 'Хялбар',
       kcal: 580,
       rating: 4.9,
@@ -45,7 +47,7 @@ abstract final class MogoDemo {
         ),
         MogoIngredient(
           name: 'феттучини',
-          label: 'Pasta (Fettuccine)',
+          label: 'Феттучини гоймон',
           note: 'өндөгтэй паста байвал сайн',
           amount: 200,
           unit: 'г',
@@ -81,8 +83,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Гоймон чанах',
-          body:
-              'Буцалж буй давстай усанд пастагаа al dente болтол чанаж шүүнэ.',
+          body: 'Буцалж буй давстай усанд пастагаа шүдэнд бага зэрэг хатуувтар болтол чанаж шүүнэ.',
           timeLabel: '8 мин',
           timerSeconds: 480,
         ),
@@ -112,17 +113,16 @@ abstract final class MogoDemo {
       blurb: 'Шүүслэг мах, шаргал нимгэн гурил.',
       cuisine: 'Уламжлалт',
       meal: 'Өдрийн хоол',
-      minutes: 15,
       level: 'Хялбар',
       kcal: 640,
       rating: 4.8,
       image: MogoImages.khuushuur,
       portions: '4 порц',
       baseServings: 4,
-      tags: <String>['монгол', 'махтай', 'хурдан'],
+      tags: <String>['монгол', 'махтай'],
       ingredients: <MogoIngredient>[
         MogoIngredient(
-          name: 'хуушуурын гурил',
+          name: 'гурил',
           label: 'Хуушуурын гурил',
           note: 'дээд зэргийн улаан буудайн гурил',
           amount: 400,
@@ -138,7 +138,7 @@ abstract final class MogoDemo {
         MogoIngredient(
           name: 'сонгино',
           label: 'Бөөрөнхий сонгино',
-          note: 'нилээд хэрчсэн',
+          note: 'жижиглэн хэрчсэн',
           amount: 2,
           unit: 'ш',
         ),
@@ -168,8 +168,8 @@ abstract final class MogoDemo {
         MogoRecipeStep(
           title: 'Гурилаа зуурах',
           body: 'Гурил, давс, хүйтэн усаар зөөлөн зуурмаг зуураад 10 минут амраана.',
-          timeLabel: '3 мин',
-          timerSeconds: 180,
+          timeLabel: '10 мин',
+          timerSeconds: 600,
         ),
         MogoRecipeStep(
           title: 'Махыг амтлах',
@@ -179,7 +179,8 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Хуушуур барих',
-          body: 'Зуурмагаа нимгэн зулгааж, махаа хийгээд ирмэгийг нь нягт хавчина.',
+          body:
+              'Зуурмагаа нимгэн элдэж, махаа хийгээд ирмэгийг нь нягт хавчина.',
           timeLabel: '8 мин',
           timerSeconds: 480,
         ),
@@ -204,7 +205,6 @@ abstract final class MogoDemo {
       blurb: 'Шаржигнуур ногоо, өтгөн соус.',
       cuisine: 'Хурдан хоол',
       meal: 'Оройн хоол',
-      minutes: 20,
       level: 'Хялбар',
       kcal: 520,
       rating: 4.9,
@@ -290,7 +290,6 @@ abstract final class MogoDemo {
       blurb: 'Өглөөний хөнгөн, уурагтай талх.',
       cuisine: 'Өглөөний цай',
       meal: 'Өглөөний цай',
-      minutes: 10,
       level: 'Хялбар',
       kcal: 320,
       rating: 4.7,
@@ -316,7 +315,7 @@ abstract final class MogoDemo {
         ),
         MogoIngredient(
           name: 'талх',
-          label: 'Дарсан талх',
+          label: 'Шарсан талх',
           note: 'зузаан зүсэм',
           amount: 2,
           unit: 'зүсэм',
@@ -350,9 +349,9 @@ abstract final class MogoDemo {
           timerSeconds: 420,
         ),
         MogoRecipeStep(
-          title: 'Авокадог нэрэх',
+          title: 'Авокадог нухах',
           body:
-              'Авокадог сэрээтэй нэрж, нимбэг, давс хийж талхан дээр түрхэнэ.',
+              'Авокадог сэрээтэй нухаж, нимбэг, давс хийж талхан дээр түрхэнэ.',
           timeLabel: '2 мин',
           timerSeconds: 120,
           tip: 'Нимбэгийг түрхсэний дараа шууд идвэл өнгө нь ногоон хэвээр байна.',
@@ -366,11 +365,10 @@ abstract final class MogoDemo {
     ),
     MogoRecipe(
       id: 'teriyaki',
-      title: 'Ази маягийн teriyaki тахиатай будаа',
+      title: 'Ази маягийн терияки тахиатай будаа',
       blurb: 'Гялалзсан соус, зөөлөн тахиа, будаа.',
       cuisine: 'Хурдан хоол',
       meal: 'Өдрийн хоол',
-      minutes: 25,
       level: 'Хялбар',
       kcal: 540,
       rating: 4.9,
@@ -445,7 +443,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Таваглах',
-          body: 'Будаан дээр тахиагаа өргөж, ногоон сонгино, кунжутаар чимнэ.',
+          body: 'Будаан дээр тахиагаа тавьж, ногоон сонгино, кунжутаар чимнэ.',
           timeLabel: 'Бэлэн',
         ),
       ],
@@ -456,7 +454,6 @@ abstract final class MogoDemo {
       blurb: 'Шарсан ногоо, зөөлөн салмон.',
       cuisine: 'Эрүүл хоол',
       meal: 'Оройн хоол',
-      minutes: 20,
       level: 'Хялбар',
       kcal: 480,
       rating: 4.8,
@@ -536,7 +533,6 @@ abstract final class MogoDemo {
       blurb: 'Базилик песто, улирлын ногоо.',
       cuisine: 'Итали зоог',
       meal: 'Өдрийн хоол',
-      minutes: 15,
       level: 'Хурдан',
       kcal: 430,
       rating: 4.7,
@@ -615,7 +611,6 @@ abstract final class MogoDemo {
       blurb: 'Улаан лоолийн соус, далайн амт.',
       cuisine: 'Итали зоог',
       meal: 'Оройн хоол',
-      minutes: 30,
       level: 'Дунд',
       kcal: 610,
       rating: 4.8,
@@ -670,7 +665,7 @@ abstract final class MogoDemo {
       steps: <MogoRecipeStep>[
         MogoRecipeStep(
           title: 'Спагетти чанах',
-          body: 'Их усанд давс хийж, спагеттийг al dente болтол чанана.',
+          body: 'Их усанд давс хийж, спагеттийг шүдэнд бага зэрэг хатуувтар болтол чанана.',
           timeLabel: '9 мин',
           timerSeconds: 540,
         ),
@@ -700,7 +695,6 @@ abstract final class MogoDemo {
       blurb: 'Зөөлөн мөөг, өтгөн цөцгий.',
       cuisine: 'Итали зоог',
       meal: 'Оройн хоол',
-      minutes: 20,
       level: 'Хялбар',
       kcal: 560,
       rating: 4.9,
@@ -774,7 +768,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Хольж өгөх',
-          body: 'Гоймоныг соустай нэгтгэж, хар перцээр амтална.',
+          body: 'Гоймоныг соустай нэгтгэж, хар перецээр амтална.',
           timeLabel: 'Бэлэн',
         ),
       ],
@@ -785,7 +779,6 @@ abstract final class MogoDemo {
       blurb: 'Гар хийцийн зуурмаг, шүүслэг мах.',
       cuisine: 'Монгол амт',
       meal: 'Өдрийн хоол',
-      minutes: 45,
       level: 'Дунд',
       kcal: 700,
       rating: 5.0,
@@ -796,7 +789,7 @@ abstract final class MogoDemo {
       tags: <String>['монгол', 'махтай'],
       ingredients: <MogoIngredient>[
         MogoIngredient(
-          name: 'буузны гурил',
+          name: 'гурил',
           label: 'Буузны гурил',
           note: 'дээд зэргийн',
           amount: 500,
@@ -812,7 +805,7 @@ abstract final class MogoDemo {
         MogoIngredient(
           name: 'сонгино',
           label: 'Бөөрөнхий сонгино',
-          note: 'нилээд хэрчсэн',
+          note: 'жижиглэн хэрчсэн',
           amount: 2,
           unit: 'ш',
         ),
@@ -842,8 +835,8 @@ abstract final class MogoDemo {
         MogoRecipeStep(
           title: 'Зуурмаг бэлдэх',
           body: 'Гурил, давс, бүлээн усаар зөөлөн зуурмаг зуураад 20 минут амраана.',
-          timeLabel: '8 мин',
-          timerSeconds: 480,
+          timeLabel: '20 мин',
+          timerSeconds: 1200,
         ),
         MogoRecipeStep(
           title: 'Махаа зуурах',
@@ -867,7 +860,8 @@ abstract final class MogoDemo {
         MogoRecipeStep(
           title: 'Амрааж өгөх',
           body: 'Жигнүүрээс аваад 2 минут амраасны дараа халуун өгнө.',
-          timeLabel: 'Бэлэн',
+          timeLabel: '2 мин',
+          timerSeconds: 120,
         ),
       ],
     ),
@@ -877,7 +871,6 @@ abstract final class MogoDemo {
       blurb: 'Бяслаг, жимс, зөөлөн ёроол.',
       cuisine: 'Амттан',
       meal: 'Амттан',
-      minutes: 35,
       level: 'Дунд',
       kcal: 390,
       rating: 4.8,
@@ -963,7 +956,6 @@ abstract final class MogoDemo {
       blurb: 'Гэрийн сонгино, өндөг, улаан лоолийн хурдан амталгаа.',
       cuisine: 'Өглөөний цай',
       meal: 'Өглөөний цай',
-      minutes: 15,
       level: 'Хялбар',
       kcal: 280,
       rating: 4.6,
@@ -1023,7 +1015,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Амталж өгөх',
-          body: 'Давс, перцээр амталж, халуун талхтай өгнө.',
+          body: 'Давс, перецээр амталж, халуун талхтай өгнө.',
           timeLabel: 'Бэлэн',
         ),
       ],
@@ -1034,7 +1026,6 @@ abstract final class MogoDemo {
       blurb: 'Хугацаа нь дөхөж буй цөцгий, бууцайгаа шингээх шөл.',
       cuisine: 'Оройн хоол',
       meal: 'Оройн хоол',
-      minutes: 25,
       level: 'Дунд зэрэг',
       kcal: 410,
       rating: 4.7,
@@ -1108,7 +1099,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Амтлах',
-          body: 'Давс, перцээр амталж, тахиагаа утаслан аяганд хийж өгнө.',
+          body: 'Давс, перецээр амталж, тахиагаа утаслан аяганд хийж өгнө.',
           timeLabel: 'Бэлэн',
         ),
       ],

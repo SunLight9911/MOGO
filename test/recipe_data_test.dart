@@ -90,7 +90,7 @@ void main() {
     expect(find.text('Хуушуурын гурил'), findsOneWidget);
     await _reveal(tester, find.textContaining('Гурилаа зуурах'), detail);
     expect(find.textContaining('Гурилаа зуурах'), findsOneWidget);
-    expect(find.text('Pasta (Fettuccine)'), findsNothing);
+    expect(find.text('Феттучини гоймон'), findsNothing);
     expect(find.textContaining('Гоймон чанах'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -108,7 +108,7 @@ void main() {
 
     expect(find.text('Хуушуурын гурил'), findsOneWidget);
     expect(find.text('Салмон загасны филе'), findsOneWidget);
-    expect(find.text('Pasta (Fettuccine)'), findsNothing);
+    expect(find.text('Феттучини гоймон'), findsNothing);
 
     router.pop();
     await tester.pumpAndSettle();

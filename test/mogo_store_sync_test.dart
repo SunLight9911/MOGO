@@ -5,7 +5,9 @@ import 'package:mogo/app/navigation/mogo_router.dart';
 import 'package:mogo/app/navigation/mogo_shell.dart';
 import 'package:mogo/app/navigation/mogo_tab.dart';
 import 'package:mogo/core/constants/mogo_copy.dart';
+import 'package:mogo/core/state/mogo_memory_repository.dart';
 import 'package:mogo/core/state/mogo_store.dart';
+import 'package:mogo/features/catalog/mogo_demo.dart';
 import 'package:mogo/features/catalog/recipe_tile.dart';
 import 'package:mogo/features/discover/presentation/discover_screen.dart';
 import 'package:mogo/features/grocery/presentation/grocery_screen.dart';
@@ -207,13 +209,44 @@ void main() {
   testWidgets('recipe ready marks come from the pantry', (tester) async {
     await pumpApp(tester);
     final router = MogoScope.of(tester.element(find.byType(MogoShell)));
+    final store = MogoStoreScope.of(tester.element(find.byType(MogoShell)));
     router.open(MogoPlace.recipe, recipeId: 'eggs');
     await tester.pumpAndSettle();
 
     Future<bool?> valueOf(String label) async {
-      final tile = find.widgetWithText(CheckboxListTile, label);
-      await scrollTo(tester, tile, find.byType(RecipeDetailScreen));
-      return tester.widget<CheckboxListTile>(tile).value;
+      final scrollables = tester.widgetList<Scrollable>(
+        find.descendant(
+          of: find.byType(RecipeDetailScreen),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Scrollable &&
+                widget.axisDirection == AxisDirection.down,
+          ),
+        ),
+      );
+      for (final widget in scrollables) {
+        final position = tester
+            .state<ScrollableState>(find.byWidget(widget))
+            .position;
+        for (
+          var offset = 0.0;
+          offset <= position.maxScrollExtent;
+          offset += 240
+        ) {
+          position.jumpTo(offset);
+          await tester.pump();
+          final matches = tester
+              .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
+              .where(
+                (tile) =>
+                    tile.title is Text && (tile.title! as Text).data == label,
+              );
+          if (matches.isNotEmpty) {
+            return matches.first.value;
+          }
+        }
+      }
+      fail('No checkbox labeled $label');
     }
 
     expect(await valueOf('Өндөг'), isTrue);
@@ -232,7 +265,42 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('3 / 4 бэлэн'), findsOneWidget);
-    expect(find.text('9 орц бэлэн · 12 жор хийх боломжтой'), findsOneWidget);
+    expect(find.text('8 орц бэлэн · 2 жор хийх боломжтой'), findsOneWidget);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    router.open(MogoPlace.recipe, recipeId: 'soup');
+    await tester.pumpAndSettle();
+    expect(find.text('Тахиа, бууцайтай өтгөн шөл'), findsOneWidget);
+    expect(await valueOf('Төмс'), isFalse);
+    expect(await valueOf('Тахианы цээж мах'), isTrue);
+    expect(store.pantry, hasLength(8));
+
+    router.pop();
+    await tester.pumpAndSettle();
+    router.open(MogoPlace.recipe, recipeId: 'eggs');
+    await tester.pumpAndSettle();
+    expect(await valueOf('Болсон улаан лооль'), isFalse);
+    expect(find.text('2 / 4 бэлэн'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Өндөг'));
+    await tester.pumpAndSettle();
+    final add = find.text('Дутуу 3 орцыг сагсанд нэмэх');
+    await scrollTo(tester, add, find.byType(RecipeDetailScreen));
+    await tester.tap(add);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Дутуу 2 орцыг сагсанд нэмлээ.'), findsOneWidget);
+    expect(store.pantryHas('өндөг'), isTrue);
+    expect(store.pantry, hasLength(8));
+    expect(
+      store.grocery.any((item) => item.ingredientName == 'улаан лооль'),
+      isTrue,
+    );
+    expect(
+      store.grocery.where((item) => item.ingredientName == 'өндөг'),
+      hasLength(1),
+    );
   });
 
   testWidgets('grocery toast appears only after a row is added', (
@@ -275,7 +343,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    expect(find.text('8 орц бэлэн · 12 жор хийх боломжтой'), findsOneWidget);
+    expect(find.text('8 орц бэлэн · 2 жор хийх боломжтой'), findsOneWidget);
 
     await tester.tap(find.text('Миний гал тогоо'));
     await tester.pumpAndSettle();
@@ -317,7 +385,7 @@ void main() {
     }
     await tester.pump();
     expect(find.text('9'), findsWidgets);
-    expect(find.text('9 орц бэлэн · 12 жор хийх боломжтой'), findsOneWidget);
+    expect(find.text('9 орц бэлэн · 2 жор хийх боломжтой'), findsOneWidget);
 
     await tester.tap(find.byKey(MogoTab.profile.navKey));
     await tester.pumpAndSettle();
@@ -387,5 +455,46 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(store.preferences.people, 3);
     expect(find.text('Хоолны сонголт хадгалагдлаа.'), findsOneWidget);
+  });
+
+  testWidgets('favorite hit targets are at least 48 dp', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = await MogoStore.open(
+      repository: MogoMemoryRepository.seeded(),
+      recipes: MogoDemo.recipes,
+    );
+    addTearDown(store.dispose);
+
+    await tester.pumpWidget(
+      MogoStoreScope(
+        store: store,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ListView(
+              children: [
+                RecipeTile(recipe: store.recipeById('khuushuur')),
+                RecipeFavoriteButton(
+                  recipeId: 'pasta',
+                  iconSize: 24,
+                  padding: 8,
+                  background: const Color(0xFFFFFFFF),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    void expectTarget(String label) {
+      final size = tester.getSize(find.bySemanticsLabel(label));
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+    }
+
+    expectTarget(MogoCopy.addFavorite);
+    expectTarget(MogoCopy.removeFavorite);
   });
 }

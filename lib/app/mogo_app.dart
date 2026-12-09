@@ -20,25 +20,49 @@ class MogoApp extends StatefulWidget {
 
 class _MogoAppState extends State<MogoApp> {
   final MogoRouter _router = MogoRouter();
-  final MogoStore _store = _openStore();
+  MogoStore? _store;
   late bool _showHome = widget.skipOnboarding;
 
-  static MogoStore _openStore() {
+  @override
+  void initState() {
+    super.initState();
+    _loadStore();
+  }
+
+  Future<void> _loadStore() async {
     final repository = MogoMemoryRepository.seeded();
-    return MogoStore(repository: repository, recipes: repository.catalog);
+    final store = await MogoStore.open(
+      repository: repository,
+      recipes: repository.catalog,
+    );
+    if (!mounted) {
+      store.dispose();
+      return;
+    }
+    setState(() => _store = store);
   }
 
   @override
   void dispose() {
-    _store.dispose();
+    _store?.dispose();
     _router.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final store = _store;
+    if (store == null) {
+      return MaterialApp(
+        title: MogoCopy.appName,
+        debugShowCheckedModeBanner: false,
+        theme: MogoTheme.light,
+        color: MogoColors.cream,
+        home: const Scaffold(body: SizedBox.shrink()),
+      );
+    }
     return MogoStoreScope(
-      store: _store,
+      store: store,
       child: MaterialApp(
         title: MogoCopy.appName,
         debugShowCheckedModeBanner: false,

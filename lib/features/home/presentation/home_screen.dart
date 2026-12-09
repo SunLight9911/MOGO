@@ -182,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     const Text('Миний гал тогоо', style: MogoTypography.h3),
                     Text(
-                      '${store.pantry.length} орц бэлэн · 12 жор хийх боломжтой',
+                      '${store.pantry.length} орц бэлэн · ${store.readyRecipes().length} жор хийх боломжтой',
                       style: MogoTypography.caption,
                     ),
                   ],

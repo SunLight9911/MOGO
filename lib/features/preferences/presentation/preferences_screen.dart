@@ -218,8 +218,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         const SizedBox(height: 12),
         MogoWideButton(
           label: 'Сонголтыг хадгалах',
-          onPressed: () {
-            MogoStoreScope.read(context).replacePreferences(
+          onPressed: () async {
+            await MogoStoreScope.read(context).replacePreferences(
               MogoPreferences(
                 cuisineIndexes: (_cuisine.toList()..sort()),
                 dietIndexes: (_diet.toList()..sort()),
@@ -228,6 +228,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 people: _people,
               ),
             );
+            if (!context.mounted) {
+              return;
+            }
             mogoToast(context, 'Хоолны сонголт хадгалагдлаа.');
             MogoScope.of(context).pop();
           },

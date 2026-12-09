@@ -161,17 +161,25 @@ class RecipeFavoriteButton extends StatelessWidget {
         excludeChildSemantics: true,
         borderRadius: BorderRadius.circular(99),
         onPressed: () => store.toggleFavorite(recipeId),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: background ?? MogoColors.white.withValues(alpha: 0.9),
-            shape: BoxShape.circle,
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(padding),
-            child: Icon(
-              saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-              size: iconSize,
-              color: saved ? MogoColors.coral : MogoColors.textMuted,
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: background ?? MogoColors.white.withValues(alpha: 0.9),
+                shape: BoxShape.circle,
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(padding),
+                child: Icon(
+                  saved
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  size: iconSize,
+                  color: saved ? MogoColors.coral : MogoColors.textMuted,
+                ),
+              ),
             ),
           ),
         ),

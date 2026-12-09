@@ -9,26 +9,27 @@ import 'mogo_user_state.dart';
 /// interface does not describe HTTP endpoints; those wait for a published
 /// contract.
 ///
-/// Methods are synchronous so the store can build immediately. An async
-/// backend preloads, then hands the repository to the store.
+/// Load and save return futures so a shared_preferences or HTTP
+/// implementation can do real I/O. The in-memory repository completes
+/// immediately.
 abstract class MogoRepository {
-  Set<String> loadFavorites();
+  Future<Set<String>> loadFavorites();
 
-  void saveFavorites(Set<String> ids);
+  Future<void> saveFavorites(Set<String> ids);
 
-  List<MogoGroceryItem> loadGrocery();
+  Future<List<MogoGroceryItem>> loadGrocery();
 
-  void saveGrocery(List<MogoGroceryItem> items);
+  Future<void> saveGrocery(List<MogoGroceryItem> items);
 
-  List<MogoPantryItem> loadPantry();
+  Future<List<MogoPantryItem>> loadPantry();
 
-  void savePantry(List<MogoPantryItem> items);
+  Future<void> savePantry(List<MogoPantryItem> items);
 
-  MogoPreferences loadPreferences();
+  Future<MogoPreferences> loadPreferences();
 
-  void savePreferences(MogoPreferences preferences);
+  Future<void> savePreferences(MogoPreferences preferences);
 
-  bool loadOnboardingSeen();
+  Future<bool> loadOnboardingSeen();
 
-  void saveOnboardingSeen({required bool seen});
+  Future<void> saveOnboardingSeen({required bool seen});
 }

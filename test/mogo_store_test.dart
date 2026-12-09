@@ -6,77 +6,98 @@ import 'package:mogo/core/state/mogo_user_state.dart';
 import 'package:mogo/features/catalog/mogo_demo.dart';
 
 void main() {
-  test('seeded repository round-trips user state through a new store', () {
-    final repository = MogoMemoryRepository.seeded();
-    final store = MogoStore(
-      repository: repository,
-      recipes: repository.catalog,
-    );
+  test(
+    'seeded repository round-trips user state through a new store',
+    () async {
+      final repository = MogoMemoryRepository.seeded();
+      final store = await MogoStore.open(
+        repository: repository,
+        recipes: repository.catalog,
+      );
 
-    expect(store.recipes, hasLength(MogoDemo.recipes.length));
-    expect(store.favorites, <String>{
-      'pasta',
-      'noodles',
-      'avocado',
-      'teriyaki',
-      'salmon',
-      'buuz',
-      'cake',
-    });
-    expect(store.grocery, hasLength(15));
-    expect(store.pantry, hasLength(8));
-    expect(store.pantry.where((item) => item.expiring), hasLength(3));
-    expect(store.onboardingSeen, isFalse);
-    expect(store.preferences, MogoPreferences.defaults);
-    expect(store.pantryHas('сармис'), isTrue);
-    expect(store.pantryHas('феттучини'), isFalse);
-    expect(store.recipeById('missing').id, MogoDemo.recipes.first.id);
+      expect(store.recipes, hasLength(MogoDemo.recipes.length));
+      expect(store.favorites, <String>{
+        'pasta',
+        'noodles',
+        'avocado',
+        'teriyaki',
+        'salmon',
+        'buuz',
+        'cake',
+      });
+      expect(store.grocery, hasLength(15));
+      expect(store.pantry, hasLength(8));
+      expect(store.pantry.where((item) => item.expiring), hasLength(3));
+      expect(store.onboardingSeen, isFalse);
+      expect(store.preferences, MogoPreferences.defaults);
+      expect(store.pantryHas('сармис'), isTrue);
+      expect(store.pantryHas('феттучини'), isFalse);
+      expect(store.recipeById('missing').id, MogoDemo.recipes.first.id);
 
-    final garlic = store.grocery.firstWhere((item) => item.name == 'Сармис');
-    expect(garlic.checked, isFalse);
-    expect(garlic.ingredientName, 'сармис');
-    expect(
-      store.grocery
-          .firstWhere((item) => item.name == 'Тахианы цээж мах')
-          .ingredientName,
-      'тахианы цээж',
-    );
+      final garlic = store.grocery.firstWhere((item) => item.name == 'Сармис');
+      expect(garlic.checked, isFalse);
+      expect(garlic.ingredientName, 'сармис');
+      expect(
+        store.grocery
+            .firstWhere((item) => item.name == 'Тахианы цээж мах')
+            .ingredientName,
+        'тахианы цээж',
+      );
 
-    store.toggleFavorite('khuushuur');
-    store.toggleFavorite('deleted-id');
-    final garlicIndex = store.grocery.indexWhere(
-      (item) => item.name == 'Сармис',
-    );
-    store.setGroceryChecked(garlicIndex, checked: true);
-    store.addPantryItem(name: '  Лууван ', label: 'Лууван', detail: '1 ш');
-    store.replacePreferences(MogoPreferences(people: 4));
-    store.markOnboardingSeen();
+      await store.toggleFavorite('khuushuur');
+      await store.toggleFavorite('deleted-id');
+      final garlicIndex = store.grocery.indexWhere(
+        (item) => item.name == 'Сармис',
+      );
+      await store.setGroceryChecked(garlicIndex, checked: true);
+      expect(
+        await store.addPantryItem(
+          name: '  Лууван ',
+          label: 'Лууван',
+          detail: '1 ш',
+        ),
+        isTrue,
+      );
+      expect(
+        await store.addPantryItem(
+          name: 'лууван',
+          label: 'Лууван',
+          detail: 'дахин',
+        ),
+        isFalse,
+      );
+      await store.replacePreferences(MogoPreferences(people: 4));
+      await store.markOnboardingSeen();
 
-    final again = MogoStore(
-      repository: repository,
-      recipes: repository.catalog,
-    );
-    expect(again.isFavorite('khuushuur'), isTrue);
-    expect(again.favorites, hasLength(8));
-    expect(again.isFavorite('deleted-id'), isFalse);
-    expect(
-      again.grocery.firstWhere((item) => item.name == 'Сармис').checked,
-      isTrue,
-    );
-    expect(again.pantry, hasLength(9));
-    expect(again.pantryHas('лууван'), isTrue);
-    expect(again.preferences.people, 4);
-    expect(again.onboardingSeen, isTrue);
+      final again = await MogoStore.open(
+        repository: repository,
+        recipes: repository.catalog,
+      );
+      expect(again.isFavorite('khuushuur'), isTrue);
+      expect(again.favorites, hasLength(8));
+      expect(again.isFavorite('deleted-id'), isFalse);
+      expect(
+        again.grocery.firstWhere((item) => item.name == 'Сармис').checked,
+        isTrue,
+      );
+      expect(again.pantry, hasLength(9));
+      expect(again.pantryHas('лууван'), isTrue);
+      expect(again.preferences.people, 4);
+      expect(again.onboardingSeen, isTrue);
 
-    again.toggleFavorite('khuushuur');
-    expect(again.favorites, isNot(contains('khuushuur')));
-    expect(repository.loadFavorites(), isNot(contains('khuushuur')));
-    expect(repository.loadFavorites(), isNot(contains('deleted-id')));
-  });
+      await again.toggleFavorite('khuushuur');
+      expect(again.favorites, isNot(contains('khuushuur')));
+      expect(repository.loadFavorites(), isNot(contains('khuushuur')));
+      expect(repository.loadFavorites(), isNot(contains('deleted-id')));
+    },
+  );
 
-  test('store ignores unknown favorite ids and does not duplicate', () {
+  test('store ignores unknown favorite ids and does not duplicate', () async {
     final repository = _FakeRepository(favorites: <String>{'pasta', 'ghost'});
-    final store = MogoStore(repository: repository, recipes: MogoDemo.recipes);
+    final store = await MogoStore.open(
+      repository: repository,
+      recipes: MogoDemo.recipes,
+    );
     var notices = 0;
     store.addListener(() => notices++);
 
@@ -84,25 +105,25 @@ void main() {
     expect(store.isFavorite('ghost'), isFalse);
     expect(repository.favoriteSaves, 0);
 
-    store.toggleFavorite('ghost');
-    store.toggleFavorite('');
+    await store.toggleFavorite('ghost');
+    await store.toggleFavorite('');
     expect(notices, 0);
     expect(repository.favoriteSaves, 0);
     expect(repository.favoriteIds, contains('ghost'));
 
-    store.toggleFavorite('noodles');
+    await store.toggleFavorite('noodles');
     expect(store.favorites, <String>{'pasta', 'noodles'});
     expect(repository.favoriteIds, <String>{'pasta', 'noodles'});
-    store.toggleFavorite('noodles');
-    store.toggleFavorite('pasta');
-    store.toggleFavorite('pasta');
+    await store.toggleFavorite('noodles');
+    await store.toggleFavorite('pasta');
+    await store.toggleFavorite('pasta');
     expect(store.favorites, <String>{'pasta'});
     expect(repository.favoriteIds, <String>{'pasta'});
     expect(repository.favoriteSaves, 4);
     expect(notices, 4);
   });
 
-  test('grocery, pantry, and preferences save only when they change', () {
+  test('grocery, pantry, and preferences save only when they change', () async {
     final repository = _FakeRepository(
       grocery: <MogoGroceryItem>[
         const MogoGroceryItem(
@@ -117,23 +138,26 @@ void main() {
       ],
       pantry: MogoDemo.pantry,
     );
-    final store = MogoStore(repository: repository, recipes: MogoDemo.recipes);
+    final store = await MogoStore.open(
+      repository: repository,
+      recipes: MogoDemo.recipes,
+    );
 
-    store.setGroceryChecked(-1, checked: true);
-    store.setGroceryChecked(4, checked: true);
-    store.setGroceryChecked(0, checked: false);
+    await store.setGroceryChecked(-1, checked: true);
+    await store.setGroceryChecked(4, checked: true);
+    await store.setGroceryChecked(0, checked: false);
     expect(repository.grocerySaves, 0);
 
-    store.setGroceryChecked(0, checked: true);
+    await store.setGroceryChecked(0, checked: true);
     expect(repository.grocery.first.checked, isTrue);
     expect(repository.grocerySaves, 1);
-    store.uncheckAllGrocery();
+    await store.uncheckAllGrocery();
     expect(repository.grocery.single.checked, isFalse);
     expect(repository.grocerySaves, 2);
-    store.uncheckAllGrocery();
+    await store.uncheckAllGrocery();
     expect(repository.grocerySaves, 2);
 
-    final duplicate = store.addIngredientsToGrocery(<MogoIngredient>[
+    final duplicate = await store.addIngredientsToGrocery(<MogoIngredient>[
       const MogoIngredient(
         name: 'сармис',
         label: 'Сармис',
@@ -145,7 +169,7 @@ void main() {
     expect(duplicate, 0);
     expect(repository.grocerySaves, 2);
 
-    final added = store.addIngredientsToGrocery(<MogoIngredient>[
+    final added = await store.addIngredientsToGrocery(<MogoIngredient>[
       const MogoIngredient(
         name: 'улаан лооль',
         label: 'Болсон улаан лооль',
@@ -158,7 +182,7 @@ void main() {
     expect(store.grocery.last.amount, '2 ш');
     expect(store.grocery.last.group, 'Жороос');
     expect(
-      store.addIngredientsToGrocery(<MogoIngredient>[
+      await store.addIngredientsToGrocery(<MogoIngredient>[
         const MogoIngredient(
           name: 'улаан лооль',
           label: 'Болсон улаан лооль',
@@ -171,31 +195,70 @@ void main() {
     );
     expect(store.grocery, hasLength(2));
 
-    store.addPantryItem(name: '   ', label: 'хоосон', detail: '0');
-    store.removePantryIngredient('байхгүй');
+    expect(
+      await store.addPantryItem(name: '   ', label: 'хоосон', detail: '0'),
+      isFalse,
+    );
+    expect(
+      await store.addPantryItem(
+        name: 'Сармис',
+        label: 'Сармис',
+        detail: 'дахин',
+      ),
+      isFalse,
+    );
+    await store.removePantryIngredient('байхгүй');
     expect(repository.pantrySaves, 0);
     expect(store.pantry, hasLength(8));
 
-    store.removePantryIngredient('Сармис');
+    await store.removePantryIngredient('Сармис');
     expect(store.pantryHas('сармис'), isFalse);
     expect(repository.pantrySaves, 1);
     expect(repository.pantry, hasLength(7));
 
-    store.replacePreferences(MogoPreferences());
+    await store.replacePreferences(MogoPreferences());
     expect(repository.preferenceSaves, 0);
-    store.replacePreferences(MogoPreferences(people: 3));
+    await store.replacePreferences(MogoPreferences(people: 3));
     expect(repository.preferenceSaves, 1);
     expect(repository.preferences.people, 3);
 
-    store.markOnboardingSeen();
-    store.markOnboardingSeen();
+    await store.markOnboardingSeen();
+    await store.markOnboardingSeen();
     expect(repository.onboardingSaves, 1);
     expect(repository.onboardingSeen, isTrue);
 
-    expect(
-      () => MogoStore(repository: repository, recipes: const <MogoRecipe>[]),
+    await expectLater(
+      MogoStore.open(repository: repository, recipes: const <MogoRecipe>[]),
       throwsArgumentError,
     );
+  });
+
+  test('75% pantry rule ignores salt, water, and oil', () async {
+    final store = await MogoStore.open(
+      repository: MogoMemoryRepository.seeded(),
+      recipes: MogoDemo.recipes,
+    );
+
+    final eggs = store.pantryCoverage('eggs');
+    expect(eggs.matched, 2);
+    expect(eggs.considered, 3);
+    expect(eggs.isReady, isFalse);
+    expect(store.isReady('eggs'), isFalse);
+
+    final soup = store.pantryCoverage('soup');
+    expect(soup.matched, 5);
+    expect(soup.considered, 6);
+    expect(soup.isReady, isTrue);
+
+    final pasta = store.pantryCoverage('pasta');
+    expect(pasta.matched, 4);
+    expect(pasta.considered, 5);
+    expect(pasta.isReady, isTrue);
+
+    expect(store.readyRecipes().map((recipe) => recipe.id), <String>[
+      'soup',
+      'pasta',
+    ]);
   });
 }
 
@@ -222,46 +285,48 @@ class _FakeRepository implements MogoRepository {
   int onboardingSaves = 0;
 
   @override
-  Set<String> loadFavorites() => Set<String>.of(favoriteIds);
+  Future<Set<String>> loadFavorites() async => Set<String>.of(favoriteIds);
 
   @override
-  void saveFavorites(Set<String> ids) {
+  Future<void> saveFavorites(Set<String> ids) async {
     favoriteIds = Set<String>.of(ids);
     favoriteSaves++;
   }
 
   @override
-  List<MogoGroceryItem> loadGrocery() => List<MogoGroceryItem>.of(grocery);
+  Future<List<MogoGroceryItem>> loadGrocery() async =>
+      List<MogoGroceryItem>.of(grocery);
 
   @override
-  void saveGrocery(List<MogoGroceryItem> items) {
+  Future<void> saveGrocery(List<MogoGroceryItem> items) async {
     grocery = List<MogoGroceryItem>.of(items);
     grocerySaves++;
   }
 
   @override
-  List<MogoPantryItem> loadPantry() => List<MogoPantryItem>.of(pantry);
+  Future<List<MogoPantryItem>> loadPantry() async =>
+      List<MogoPantryItem>.of(pantry);
 
   @override
-  void savePantry(List<MogoPantryItem> items) {
+  Future<void> savePantry(List<MogoPantryItem> items) async {
     pantry = List<MogoPantryItem>.of(items);
     pantrySaves++;
   }
 
   @override
-  MogoPreferences loadPreferences() => preferences;
+  Future<MogoPreferences> loadPreferences() async => preferences;
 
   @override
-  void savePreferences(MogoPreferences value) {
+  Future<void> savePreferences(MogoPreferences value) async {
     preferences = value;
     preferenceSaves++;
   }
 
   @override
-  bool loadOnboardingSeen() => onboardingSeen;
+  Future<bool> loadOnboardingSeen() async => onboardingSeen;
 
   @override
-  void saveOnboardingSeen({required bool seen}) {
+  Future<void> saveOnboardingSeen({required bool seen}) async {
     onboardingSeen = seen;
     onboardingSaves++;
   }

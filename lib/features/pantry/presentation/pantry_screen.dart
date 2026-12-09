@@ -7,6 +7,15 @@ import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
 
+String _readyBadge(MogoPantryCoverage coverage) {
+  final missing = coverage.considered - coverage.matched;
+  return missing == 0 ? 'Бүх орц бэлэн' : '$missing орц дутуу';
+}
+
+String _readyLine(MogoPantryCoverage coverage) {
+  return '${coverage.matched}/${coverage.considered} орц бэлэн';
+}
+
 class PantryScreen extends StatelessWidget {
   const PantryScreen({super.key});
 
@@ -56,8 +65,11 @@ class PantryScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Expanded(
-              child: _Count(value: '14', label: 'жор боломжтой'),
+            Expanded(
+              child: _Count(
+                value: '${store.readyRecipes().length}',
+                label: 'жор боломжтой',
+              ),
             ),
           ],
         ),
@@ -102,17 +114,14 @@ class PantryScreen extends StatelessWidget {
         const SizedBox(height: 16),
         const Text('Орцоор хийж болох хоол', style: MogoTypography.h3),
         const SizedBox(height: 8),
-        _Cookable(
-          recipeId: 'eggs',
-          badge: '100% орц бүрдсэн',
-          ready: '4/4 орц бэлэн',
-        ),
-        const SizedBox(height: 8),
-        _Cookable(
-          recipeId: 'soup',
-          badge: '1 орц дутуу',
-          ready: '5/6 орц бэлэн',
-        ),
+        for (final recipe in store.readyRecipes()) ...[
+          _Cookable(
+            recipeId: recipe.id,
+            badge: _readyBadge(store.pantryCoverage(recipe.id)),
+            ready: _readyLine(store.pantryCoverage(recipe.id)),
+          ),
+          const SizedBox(height: 8),
+        ],
         const SizedBox(height: 16),
         const Text('Орцын жагсаалт', style: MogoTypography.h3),
         const SizedBox(height: 8),

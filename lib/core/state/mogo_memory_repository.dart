@@ -44,42 +44,44 @@ class MogoMemoryRepository implements MogoRepository {
   bool _onboardingSeen;
 
   @override
-  Set<String> loadFavorites() => Set<String>.of(_favorites);
+  Future<Set<String>> loadFavorites() async => Set<String>.of(_favorites);
 
   @override
-  void saveFavorites(Set<String> ids) {
+  Future<void> saveFavorites(Set<String> ids) async {
     _favorites = Set<String>.of(ids);
   }
 
   @override
-  List<MogoGroceryItem> loadGrocery() => List<MogoGroceryItem>.of(_grocery);
+  Future<List<MogoGroceryItem>> loadGrocery() async =>
+      List<MogoGroceryItem>.of(_grocery);
 
   @override
-  void saveGrocery(List<MogoGroceryItem> items) {
+  Future<void> saveGrocery(List<MogoGroceryItem> items) async {
     _grocery = List<MogoGroceryItem>.of(items);
   }
 
   @override
-  List<MogoPantryItem> loadPantry() => List<MogoPantryItem>.of(_pantry);
+  Future<List<MogoPantryItem>> loadPantry() async =>
+      List<MogoPantryItem>.of(_pantry);
 
   @override
-  void savePantry(List<MogoPantryItem> items) {
+  Future<void> savePantry(List<MogoPantryItem> items) async {
     _pantry = List<MogoPantryItem>.of(items);
   }
 
   @override
-  MogoPreferences loadPreferences() => _preferences;
+  Future<MogoPreferences> loadPreferences() async => _preferences;
 
   @override
-  void savePreferences(MogoPreferences preferences) {
+  Future<void> savePreferences(MogoPreferences preferences) async {
     _preferences = preferences;
   }
 
   @override
-  bool loadOnboardingSeen() => _onboardingSeen;
+  Future<bool> loadOnboardingSeen() async => _onboardingSeen;
 
   @override
-  void saveOnboardingSeen({required bool seen}) {
+  Future<void> saveOnboardingSeen({required bool seen}) async {
     _onboardingSeen = seen;
   }
 }

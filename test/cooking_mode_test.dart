@@ -35,7 +35,7 @@ void main() {
     final recipe = MogoDemo.byId('khuushuur');
     final first = recipe.steps.first;
     final second = recipe.steps[1];
-    expect(first.timerSeconds, 180);
+    expect(first.timerSeconds, 600);
     expect(second.timerSeconds, 300);
 
     expect(
@@ -43,7 +43,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(first.title), findsWidgets);
-    expect(find.text('03:00'), findsOneWidget);
+    expect(find.text('10:00'), findsOneWidget);
     expect(find.text('${first.title} · таймер'), findsOneWidget);
     expect(find.text('Сармисны таймер'), findsNothing);
     expect(find.text(recipe.title), findsWidgets);
@@ -63,7 +63,7 @@ void main() {
     expect(find.text(second.title), findsOneWidget);
     expect(find.text('05:00'), findsOneWidget);
     expect(find.text('${second.title} · таймер'), findsOneWidget);
-    expect(find.text('03:00'), findsNothing);
+    expect(find.text('10:00'), findsNothing);
 
     for (var guard = 0; guard < recipe.steps.length; guard++) {
       if (find.text('Дуусгах').evaluate().isNotEmpty) {
@@ -129,7 +129,35 @@ void main() {
     expect(find.text('02:00'), findsOneWidget);
     expect(find.text('Салмон загасны филе'), findsOneWidget);
     expect(find.text('Гоймон чанах'), findsNothing);
-    expect(find.text('Pasta (Fettuccine)'), findsNothing);
+    expect(find.text('Феттучини гоймон'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a finished timer is announced and cannot be started again', (
+    tester,
+  ) async {
+    await usePhone(tester);
+    await tester.pumpWidget(const MogoApp(skipOnboarding: true));
+    await tester.pumpAndSettle();
+
+    final router = MogoScope.of(tester.element(find.byType(MogoShell)));
+    router.open(MogoPlace.cooking, recipeId: 'pasta');
+    await tester.pumpAndSettle();
+
+    expect(find.text('01:00'), findsOneWidget);
+    await tester.ensureVisible(find.text('Эхлүүлэх'));
+    await tester.tap(find.text('Эхлүүлэх'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 60));
+
+    expect(find.text('00:00'), findsOneWidget);
+    expect(find.text('Хугацаа дууслаа.'), findsOneWidget);
+    expect(find.text('Дууссан'), findsOneWidget);
+    expect(find.text('Эхлүүлэх'), findsNothing);
+
+    await tester.tap(find.text('Дууссан'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('00:00'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

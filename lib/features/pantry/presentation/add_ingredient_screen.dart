@@ -183,18 +183,25 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
         MogoWideButton(
           label: 'Гал тогоонд нэмэх',
           icon: Icons.add_circle_outline_rounded,
-          onPressed: () {
+          onPressed: () async {
             final name = _name.text.trim();
             if (name.isEmpty) {
               mogoToast(context, 'Орцын нэрээ оруулна уу.');
               return;
             }
-            MogoStoreScope.read(context).addPantryItem(
+            final added = await MogoStoreScope.read(context).addPantryItem(
               name: name,
               label: name,
               detail:
                   '$_amount ${_units[_unit]} · ${_places[_place]} · ${_expiry[_expiryIndex]}',
             );
+            if (!context.mounted) {
+              return;
+            }
+            if (!added) {
+              mogoToast(context, 'Энэ орц аль хэдийн бүртгэлтэй');
+              return;
+            }
             mogoToast(
               context,
               '$name · $_amount ${_units[_unit]} · ${_places[_place]} нэмэгдлээ.',

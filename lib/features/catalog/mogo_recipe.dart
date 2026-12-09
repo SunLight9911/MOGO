@@ -44,7 +44,6 @@ class MogoRecipe {
     required this.blurb,
     required this.cuisine,
     required this.meal,
-    required this.minutes,
     required this.level,
     required this.kcal,
     required this.rating,
@@ -62,7 +61,6 @@ class MogoRecipe {
   final String blurb;
   final String cuisine;
   final String meal;
-  final int minutes;
   final String level;
   final int kcal;
   final double rating;
@@ -74,7 +72,17 @@ class MogoRecipe {
   final List<MogoIngredient> ingredients;
   final List<MogoRecipeStep> steps;
 
-  /// Lowercase filter tags, such as эрүүл or хурдан.
+  /// Active minutes: step timers added together, nearest minute.
+  /// A plating step with no timer does not add time.
+  int get minutes {
+    final seconds = steps.fold<int>(
+      0,
+      (total, step) => total + (step.timerSeconds ?? 0),
+    );
+    return (seconds / 60).round();
+  }
+
+  /// Lowercase filter tags. `хурдан` is only for a short active time.
   final List<String> tags;
   final bool favorite;
 }

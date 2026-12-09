@@ -7,7 +7,8 @@ import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
-import '../../catalog/mogo_recipe.dart';
+import '../../catalog/mogo_demo.dart';
+import '../mogo_amount_label.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({super.key, required this.recipeId});
@@ -20,6 +21,7 @@ class RecipeDetailScreen extends StatefulWidget {
 
 class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   late int _servings;
+  late Set<int> _checked;
 
   @override
   void initState() {
@@ -35,9 +37,15 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     }
   }
 
+  /// Checks start from the pantry. Later toggles stay on this screen.
   void _loadRecipe() {
-    final recipe = MogoStoreScope.read(context).recipeById(widget.recipeId);
+    final store = MogoStoreScope.read(context);
+    final recipe = store.recipeById(widget.recipeId);
     _servings = recipe.baseServings;
+    _checked = <int>{
+      for (var i = 0; i < recipe.ingredients.length; i++)
+        if (store.pantryHas(recipe.ingredients[i].name)) i,
+    };
   }
 
   @override
@@ -47,13 +55,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final ingredients = recipe.ingredients;
     final factor = _servings / recipe.baseServings;
     final saved = store.isFavorite(widget.recipeId);
-    final ready = <int>{
-      for (var i = 0; i < ingredients.length; i++)
-        if (store.pantryHas(ingredients[i].name)) i,
-    };
     final missing = <MogoIngredient>[
       for (var i = 0; i < ingredients.length; i++)
-        if (!ready.contains(i)) ingredients[i],
+        if (!_checked.contains(i)) ingredients[i],
     ];
     return MogoScreenScroll(
       bottom: 28,
@@ -125,6 +129,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           children: [
             _RoundIcon(
               icon: Icons.remove_rounded,
+              tooltip: 'Порц хасах',
               onTap: () =>
                   setState(() => _servings = (_servings - 1).clamp(1, 8)),
             ),
@@ -134,12 +139,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
             _RoundIcon(
               icon: Icons.add_rounded,
+              tooltip: 'Порц нэмэх',
               onTap: () =>
                   setState(() => _servings = (_servings + 1).clamp(1, 8)),
             ),
             const Spacer(),
             Text(
-              '${ready.length} / ${ingredients.length} бэлэн',
+              '${_checked.length} / ${ingredients.length} бэлэн',
               style: MogoTypography.caption.copyWith(
                 color: MogoColors.sageDark,
               ),
@@ -149,28 +155,24 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         const SizedBox(height: 8),
         for (var i = 0; i < ingredients.length; i++)
           CheckboxListTile(
-            value: ready.contains(i),
-            onChanged: (value) {
-              final ingredient = ingredients[i];
+            value: _checked.contains(i),
+            onChanged: (value) => setState(() {
               if (value ?? false) {
-                if (!store.pantryHas(ingredient.name)) {
-                  store.addPantryItem(
-                    name: ingredient.name,
-                    label: ingredient.label,
-                    detail: 'Жороос тэмдэглэсэн',
-                  );
-                }
+                _checked.add(i);
               } else {
-                store.removePantryIngredient(ingredient.name);
+                _checked.remove(i);
               }
-            },
+            }),
             activeColor: MogoColors.sageDark,
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(ingredients[i].label, style: MogoTypography.label),
             subtitle: Text(ingredients[i].note, style: MogoTypography.caption),
             secondary: Text(
-              '${(ingredients[i].amount * factor).round()} ${ingredients[i].unit}',
+              MogoAmountLabel.line(
+                ingredients[i].amount * factor,
+                ingredients[i].unit,
+              ),
               style: MogoTypography.caption,
             ),
           ),
@@ -178,11 +180,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         OutlinedButton.icon(
           onPressed: missing.isEmpty
               ? null
-              : () {
-                  final added = store.addIngredientsToGrocery(
+              : () async {
+                  final added = await store.addIngredientsToGrocery(
                     missing,
                     factor: factor,
                   );
+                  if (!context.mounted) {
+                    return;
+                  }
                   if (added > 0) {
                     mogoToast(context, 'Дутуу $added орцыг сагсанд нэмлээ.');
                   } else {
@@ -243,23 +248,28 @@ class _Fact extends StatelessWidget {
 }
 
 class _RoundIcon extends StatelessWidget {
-  const _RoundIcon({required this.icon, required this.onTap});
+  const _RoundIcon({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
 
   final IconData icon;
+  final String tooltip;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: MogoColors.sand,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Icon(icon, size: 18),
-        ),
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onTap,
+      icon: Icon(icon, size: 22),
+      style: IconButton.styleFrom(
+        backgroundColor: MogoColors.sand,
+        foregroundColor: MogoColors.text,
+        minimumSize: const Size(48, 48),
+        fixedSize: const Size(48, 48),
+        tapTargetSize: MaterialTapTargetSize.padded,
       ),
     );
   }
