@@ -1,0 +1,728 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mogo/features/catalog/mogo_demo.dart';
+
+// Content rules for content/recipes/recipes.json.
+//
+// main's MogoDemo has no tagVocabulary and no quickMinutes yet. Those live on
+// fix/recipe-data (PR #4, 27c272d), so the vocabulary and the 20 minute
+// «хурдан» limit are copied here. Demo recipe ids come from the catalog this
+// test actually compiles against.
+//
+// «хурдан» on a recipe whose timers add up to more than [quickSeconds] is an
+// error. A recipe that is short enough but omits the tag is only a warning in
+// the generator checks, and does not fail this test.
+//
+// The JSON is read from the package root. `flutter test` uses that directory
+// as the working directory, including in CI, so the file does not need to be
+// a Flutter asset.
+
+const tagVocabulary = <String>[
+  'эрүүл',
+  'цагаан хоол',
+  'хурдан',
+  'өглөө',
+  'орой',
+  'амттан',
+  'монгол',
+  'итали',
+  'ази',
+  'махтай',
+];
+
+const quickSeconds = 20 * 60;
+
+const expectedRecipeCount = 50;
+const expectedMongolCount = 20;
+const mongolCuisine = 'Монгол амт';
+
+const meals = <String>{'Өглөөний цай', 'Өдрийн хоол', 'Оройн хоол', 'Амттан'};
+
+const levels = <String>{'Хялбар', 'Дунд', 'Дунд зэрэг', 'Хурдан'};
+
+const units = <String>{'г', 'мл', 'ш', 'хумс', 'чимх', 'халбага', 'зүсэм'};
+
+const countUnits = <String>{'ш', 'хумс', 'зүсэм'};
+
+const minPerServingCount = 0.25;
+
+const cuisineTag = <String, String>{
+  'Монгол амт': 'монгол',
+  'Итали зоог': 'итали',
+  'Ази хоол': 'ази',
+};
+
+const mealTag = <String, String>{
+  'Өглөөний цай': 'өглөө',
+  'Оройн хоол': 'орой',
+  'Амттан': 'амттан',
+};
+
+const requiredKeys = <String>{
+  'id',
+  'title',
+  'blurb',
+  'cuisine',
+  'meal',
+  'level',
+  'kcal',
+  'baseServings',
+  'tags',
+  'ingredients',
+  'steps',
+  'source',
+};
+
+const forbiddenKeys = <String>{
+  'minutes',
+  'rating',
+  'image',
+  'favorite',
+  'portions',
+};
+
+const ingredientKeys = <String>{'name', 'label', 'note', 'amount', 'unit'};
+
+const stepKeys = <String>{'title', 'body', 'timeLabel', 'timerSeconds'};
+
+const stepOptionalKeys = <String>{'tip'};
+
+final idPattern = RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$');
+final ingredientNamePattern = RegExp(r'^[а-яёөү]+(?: [а-яёөү]+)*$');
+final latinPattern = RegExp(r'[A-Za-z]');
+final sourcePattern = RegExp(r'^https?://\S+$');
+final rangePattern = RegExp(r'\d+\s*[–—-]\s*\d+');
+final durationPattern = RegExp(r'(\d+(?:[.,]\d+)?)\s*(цаг|минут|мин|секунд)');
+
+const recipeFilePath = 'content/recipes/recipes.json';
+
+void main() {
+  final demoIds = MogoDemo.recipes.map((recipe) => recipe.id).toSet();
+
+  test('batch 1 recipes satisfy the content schema', () {
+    expect(demoIds, isNotEmpty);
+    final file = File(recipeFilePath);
+    expect(
+      file.existsSync(),
+      isTrue,
+      reason:
+          'Missing $recipeFilePath. Run flutter test from the package root '
+          '(cwd: ${Directory.current.path}).',
+    );
+
+    final decoded = jsonDecode(file.readAsStringSync());
+    expect(
+      decoded,
+      isA<List<dynamic>>(),
+      reason: 'top level must be a JSON array',
+    );
+    final errors = validateRecipes(decoded as List<dynamic>, demoIds);
+    expect(errors, isEmpty, reason: errors.join('\n'));
+  });
+
+  test('duration phrases sum to whole seconds', () {
+    expect(bodySeconds('хучиж 20 минут амраана.').seconds, 20 * 60);
+    expect(bodySeconds('бага галд 1 цаг 30 минут чанана.').seconds, 90 * 60);
+    expect(bodySeconds('Хөргөгчинд 4 цаг тогтооно.').seconds, 4 * 3600);
+    expect(bodySeconds('2 мин байлгана.').seconds, 120);
+    expect(bodySeconds('2 мин.').seconds, 120);
+    expect(bodySeconds('Таваглаад өгнө.').seconds, isNull);
+    expect(bodySeconds('Таваглаад өгнө.').found, isFalse);
+  });
+
+  test('ingredient names are lowercase Mongolian words', () {
+    expect(ingredientNamePattern.hasMatch('байцаа'), isTrue);
+    expect(ingredientNamePattern.hasMatch('үхрийн татсан мах'), isTrue);
+    expect(ingredientNamePattern.hasMatch('өндөг'), isTrue);
+    expect(ingredientNamePattern.hasMatch('ёотон'), isTrue);
+    expect(ingredientNamePattern.hasMatch('Байцаа'), isFalse);
+    expect(ingredientNamePattern.hasMatch('soy sauce'), isFalse);
+    expect(ingredientNamePattern.hasMatch('байцаа '), isFalse);
+  });
+
+  test('schema rules reject broken recipes and allow a well formed one', () {
+    expect(schemaErrors([validRecipe()], const {}), isEmpty);
+
+    final collision = validRecipe()..['id'] = 'pasta';
+    expect(
+      schemaErrors([collision], {'pasta'}),
+      contains('id collides with existing demo recipe: pasta'),
+    );
+
+    final duplicate = validRecipe();
+    expect(
+      schemaErrors([duplicate, validRecipe()], const {}),
+      contains('duplicate id: sample-dish'),
+    );
+
+    final latin = validRecipe()..['title'] = 'Pasta хоол';
+    expect(
+      schemaErrors([latin], const {}).join('\n'),
+      contains('latin letters in title'),
+    );
+
+    final missingSource = validRecipe()..remove('source');
+    expect(
+      schemaErrors([missingSource], const {}),
+      contains(contains('missing source')),
+    );
+
+    final blankSource = validRecipe()..['source'] = '  ';
+    expect(
+      schemaErrors([blankSource], const {}).join('\n'),
+      contains('source must be a non-empty URL'),
+    );
+
+    final storedMinutes = validRecipe()..['minutes'] = 5;
+    expect(
+      schemaErrors([storedMinutes], const {}),
+      contains(contains('forbidden field minutes')),
+    );
+
+    final unknownTag = validRecipe()..['tags'] = ['монгол', 'орой', 'шинэ'];
+    expect(
+      schemaErrors([unknownTag], const {}).join('\n'),
+      contains('not in tagVocabulary'),
+    );
+
+    final europe = validRecipe()
+      ..['cuisine'] = 'Европ хоол'
+      ..['tags'] = <String>['махтай', 'орой'];
+    expect(schemaErrors([europe], const {}), isEmpty);
+
+    final italyTagOnEurope = validRecipe()
+      ..['cuisine'] = 'Европ хоол'
+      ..['tags'] = <String>['итали', 'махтай', 'орой'];
+    expect(
+      schemaErrors([italyTagOnEurope], const {}).join('\n'),
+      contains('cuisine Европ хоол and tag итали disagree'),
+    );
+
+    final zeroTimer = validRecipe();
+    (zeroTimer['steps'] as List<dynamic>)[0] = <String, Object?>{
+      'title': 'Холих',
+      'body': 'Гурилаа хутгана.',
+      'timeLabel': '0 мин',
+      'timerSeconds': 0,
+    };
+    expect(
+      schemaErrors([zeroTimer], const {}).join('\n'),
+      contains('timerSeconds must be null or a positive int'),
+    );
+
+    final quickEnough = validRecipe();
+    (quickEnough['steps'] as List<dynamic>)[0] = <String, Object?>{
+      'title': 'Холих',
+      'body': 'Гурилаа 20 минут зуурна.',
+      'timeLabel': '20 мин',
+      'timerSeconds': quickSeconds,
+    };
+    (quickEnough['tags'] as List<dynamic>).add('хурдан');
+    expect(schemaErrors([quickEnough], const {}), isEmpty);
+
+    final tooLongForQuick = validRecipe();
+    (tooLongForQuick['steps'] as List<dynamic>)[0] = <String, Object?>{
+      'title': 'Холих',
+      'body': 'Гурилаа 21 минут зуурна.',
+      'timeLabel': '21 мин',
+      'timerSeconds': quickSeconds + 60,
+    };
+    (tooLongForQuick['tags'] as List<dynamic>).add('хурдан');
+    expect(
+      schemaErrors([tooLongForQuick], const {}).join('\n'),
+      contains('tagged хурдан'),
+    );
+
+    final shortWithoutTag = validRecipe();
+    expect(schemaErrors([shortWithoutTag], const {}), isEmpty);
+
+    final mismatchedLabel = validRecipe();
+    (mismatchedLabel['steps'] as List<dynamic>)[0] = <String, Object?>{
+      'title': 'Холих',
+      'body': 'Гурилаа 5 минут зуурна.',
+      'timeLabel': '5 минут',
+      'timerSeconds': 300,
+    };
+    expect(
+      schemaErrors([mismatchedLabel], const {}).join('\n'),
+      contains('timeLabel'),
+    );
+
+    final ranged = validRecipe();
+    (ranged['steps'] as List<dynamic>)[0] = <String, Object?>{
+      'title': 'Холих',
+      'body': 'Гурилаа 5–7 минут зуурна.',
+      'timeLabel': '5 мин',
+      'timerSeconds': 300,
+    };
+    expect(
+      schemaErrors([ranged], const {}).join('\n'),
+      contains('number range in body'),
+    );
+
+    final tinyClove = validRecipe();
+    (tinyClove['ingredients'] as List<dynamic>)[0] = <String, Object?>{
+      'name': 'сармис',
+      'label': 'Сармис',
+      'note': 'жингийн',
+      'amount': 1,
+      'unit': 'хумс',
+    };
+    tinyClove['baseServings'] = 8;
+    expect(
+      schemaErrors([tinyClove], const {}).join('\n'),
+      contains('per serving'),
+    );
+  });
+}
+
+List<String> schemaErrors(List<dynamic> data, Set<String> demoIds) {
+  return validateRecipes(
+    data,
+    demoIds,
+  ).where((error) => !error.startsWith('expected ')).toList();
+}
+
+Map<String, dynamic> validRecipe() {
+  return <String, dynamic>{
+    'id': 'sample-dish',
+    'title': 'Жишээ хоол',
+    'blurb': 'Богино тайлбар.',
+    'cuisine': 'Монгол амт',
+    'meal': 'Оройн хоол',
+    'level': 'Хялбар',
+    'kcal': 400,
+    'baseServings': 2,
+    'tags': <String>['монгол', 'махтай', 'орой'],
+    'ingredients': <Map<String, Object?>>[
+      <String, Object?>{
+        'name': 'гурил',
+        'label': 'Гурил',
+        'note': 'улаан буудайн',
+        'amount': 200,
+        'unit': 'г',
+      },
+    ],
+    'steps': <Map<String, Object?>>[
+      <String, Object?>{
+        'title': 'Холих',
+        'body': 'Гурилаа 5 минут зуурна.',
+        'timeLabel': '5 мин',
+        'timerSeconds': 300,
+      },
+      <String, Object?>{
+        'title': 'Таваглах',
+        'body': 'Халуун өгнө.',
+        'timeLabel': 'Бэлэн',
+        'timerSeconds': null,
+      },
+    ],
+    'source': 'https://example.com/sample',
+  };
+}
+
+List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
+  final errors = <String>[];
+
+  void err(String message) => errors.add(message);
+
+  if (data.length != expectedRecipeCount) {
+    err('expected $expectedRecipeCount recipes, found ${data.length}');
+  }
+
+  final idCounts = <Object?, int>{};
+  for (final item in data) {
+    if (item is! Map<String, dynamic>) continue;
+    final id = item['id'];
+    idCounts[id] = (idCounts[id] ?? 0) + 1;
+  }
+  for (final entry in idCounts.entries) {
+    if (entry.value > 1) {
+      err('duplicate id: ${entry.key}');
+    }
+    if (entry.key is String && demoIds.contains(entry.key)) {
+      err('id collides with existing demo recipe: ${entry.key}');
+    }
+  }
+
+  final ingredientSignatures = <String, int>{};
+  final stepSignatures = <String, int>{};
+  var mongol = 0;
+  final vocabulary = tagVocabulary.toSet();
+
+  for (var index = 0; index < data.length; index++) {
+    final item = data[index];
+    final idLabel = item is Map ? item['id'] ?? '?' : '?';
+    final where = '[$index] $idLabel';
+    if (item is! Map<String, dynamic>) {
+      err('$where: recipe is not an object');
+      continue;
+    }
+    final recipe = item;
+
+    var typesOk = true;
+    for (final key in requiredKeys) {
+      if (!recipe.containsKey(key)) {
+        err('$where: missing $key');
+        typesOk = false;
+      } else if (!_matchesRequiredType(key, recipe[key])) {
+        err('$where: $key has the wrong type');
+        typesOk = false;
+      }
+    }
+    final forbidden = recipe.keys.where(forbiddenKeys.contains).toList()
+      ..sort();
+    for (final key in forbidden) {
+      err('$where: forbidden field $key');
+    }
+    final extra =
+        recipe.keys
+            .where(
+              (key) =>
+                  !requiredKeys.contains(key) && !forbiddenKeys.contains(key),
+            )
+            .toList()
+          ..sort();
+    if (extra.isNotEmpty) {
+      err('$where: unknown fields $extra');
+    }
+    if (!typesOk) continue;
+
+    final id = recipe['id'] as String;
+    final title = recipe['title'] as String;
+    final blurb = recipe['blurb'] as String;
+    final cuisine = recipe['cuisine'] as String;
+    final meal = recipe['meal'] as String;
+    final level = recipe['level'] as String;
+    final kcal = recipe['kcal'] as int;
+    final baseServings = recipe['baseServings'] as int;
+    final tags = recipe['tags'] as List<dynamic>;
+    final ingredients = recipe['ingredients'] as List<dynamic>;
+    final steps = recipe['steps'] as List<dynamic>;
+    final source = recipe['source'] as String;
+
+    if (!idPattern.hasMatch(id)) {
+      err('$where: id must be kebab-case ascii');
+    }
+    for (final entry in <String, String>{
+      'title': title,
+      'blurb': blurb,
+      'cuisine': cuisine,
+      'meal': meal,
+      'level': level,
+    }.entries) {
+      if (entry.value.trim().isEmpty) {
+        err('$where: empty ${entry.key}');
+      }
+      if (latinPattern.hasMatch(entry.value)) {
+        err('$where: latin letters in ${entry.key}: ${entry.value}');
+      }
+    }
+    if (!meals.contains(meal)) {
+      err('$where: meal $meal is not a known meal');
+    }
+    if (!levels.contains(level)) {
+      err('$where: level $level is not a known level');
+    }
+    if (kcal < 30 || kcal > 1500) {
+      err('$where: kcal $kcal out of range 30..1500');
+    }
+    if (baseServings < 1) {
+      err('$where: baseServings must be >= 1');
+    }
+    final sourceText = source.trim();
+    if (sourceText.isEmpty || !sourcePattern.hasMatch(sourceText)) {
+      err('$where: source must be a non-empty URL');
+    }
+    if (cuisine == mongolCuisine) mongol++;
+
+    if (tags.isEmpty) {
+      err('$where: tags empty');
+    }
+    final tagStrings = <String>[];
+    for (final tag in tags) {
+      if (tag is! String || !vocabulary.contains(tag)) {
+        err('$where: tag $tag not in tagVocabulary');
+      } else {
+        tagStrings.add(tag);
+        if (tag != canonical(tag)) {
+          err('$where: tag $tag not canonical');
+        }
+      }
+    }
+    if (tagStrings.length == tags.length &&
+        tagStrings.toSet().length != tagStrings.length) {
+      err('$where: duplicate tags');
+    }
+    for (final entry in cuisineTag.entries) {
+      final matchesCuisine = cuisine == entry.key;
+      final hasTag = tags.contains(entry.value);
+      if (matchesCuisine != hasTag) {
+        err('$where: cuisine $cuisine and tag ${entry.value} disagree');
+      }
+    }
+    for (final entry in mealTag.entries) {
+      final matchesMeal = meal == entry.key;
+      final hasTag = tags.contains(entry.value);
+      if (matchesMeal != hasTag) {
+        err('$where: meal $meal and tag ${entry.value} disagree');
+      }
+    }
+    if (tags.contains('махтай') && tags.contains('цагаан хоол')) {
+      err('$where: both махтай and цагаан хоол');
+    }
+
+    final names = <String>[];
+    if (ingredients.isEmpty) {
+      err('$where: ingredients empty');
+    }
+    for (var j = 0; j < ingredients.length; j++) {
+      final w = '$where ingredient $j';
+      final ing = ingredients[j];
+      if (ing is! Map<String, dynamic>) {
+        err('$w: not an object');
+        continue;
+      }
+      final keys = ing.keys.toSet();
+      if (keys.length != ingredientKeys.length ||
+          !keys.containsAll(ingredientKeys)) {
+        final got = keys.toList()..sort();
+        err('$w: keys must be ${ingredientKeys.toList()..sort()}, got $got');
+        continue;
+      }
+      final name = ing['name'];
+      final label = ing['label'];
+      final note = ing['note'];
+      final amount = ing['amount'];
+      final unit = ing['unit'];
+      if (name is! String ||
+          label is! String ||
+          note is! String ||
+          amount is! num ||
+          unit is! String) {
+        err('$w: wrong types');
+        continue;
+      }
+      names.add(name);
+      if (name != canonical(name)) {
+        err(
+          '$w: name $name not normalized (lowercase, trimmed, single spaces)',
+        );
+      }
+      if (!ingredientNamePattern.hasMatch(name)) {
+        err('$w: name $name must be lowercase Mongolian Cyrillic words');
+      }
+      for (final entry in <String, String>{
+        'label': label,
+        'note': note,
+        'unit': unit,
+      }.entries) {
+        if (entry.value.trim().isEmpty) {
+          err('$w: empty ${entry.key}');
+        }
+        if (latinPattern.hasMatch(entry.value)) {
+          err('$w: latin letters in ${entry.key}: ${entry.value}');
+        }
+      }
+      if (amount <= 0) {
+        err('$w: amount must be > 0');
+      }
+      if (!units.contains(unit)) {
+        err('$w: unit $unit not in $units');
+      }
+      if (countUnits.contains(unit) && baseServings > 0) {
+        final perServing = amount / baseServings;
+        if (perServing < minPerServingCount) {
+          err(
+            '$w: $amount $unit / $baseServings servings < $minPerServingCount per serving',
+          );
+        }
+      }
+    }
+    final nameCounts = <String, int>{};
+    for (final name in names) {
+      nameCounts[name] = (nameCounts[name] ?? 0) + 1;
+    }
+    final duplicateNames = nameCounts.entries
+        .where((entry) => entry.value > 1)
+        .map((entry) => entry.key)
+        .toList();
+    if (duplicateNames.isNotEmpty) {
+      err('$where: duplicate ingredient names $duplicateNames');
+    }
+    final ingredientSignature = names.join('|');
+    ingredientSignatures[ingredientSignature] =
+        (ingredientSignatures[ingredientSignature] ?? 0) + 1;
+
+    var totalSeconds = 0;
+    if (steps.isEmpty) {
+      err('$where: steps empty');
+    }
+    for (var j = 0; j < steps.length; j++) {
+      final w = '$where step ${j + 1}';
+      final step = steps[j];
+      if (step is! Map<String, dynamic>) {
+        err('$w: not an object');
+        continue;
+      }
+      final missing = stepKeys.where((key) => !step.containsKey(key)).toList()
+        ..sort();
+      final extraKeys =
+          step.keys
+              .where(
+                (key) =>
+                    !stepKeys.contains(key) && !stepOptionalKeys.contains(key),
+              )
+              .toList()
+            ..sort();
+      if (missing.isNotEmpty || extraKeys.isNotEmpty) {
+        err('$w: missing $missing extra $extraKeys');
+        continue;
+      }
+      for (final key in <String>['title', 'body', 'timeLabel']) {
+        final value = step[key];
+        if (value is! String || value.trim().isEmpty) {
+          err('$w: empty $key');
+        } else if (latinPattern.hasMatch(value)) {
+          err('$w: latin letters in $key: $value');
+        }
+      }
+      final rawSeconds = step['timerSeconds'];
+      if (rawSeconds != null && (rawSeconds is! int || rawSeconds <= 0)) {
+        err('$w: timerSeconds must be null or a positive int');
+        continue;
+      }
+      final int? seconds = rawSeconds as int?;
+      if (seconds != null && seconds % 60 != 0) {
+        err('$w: timerSeconds $seconds not whole minutes');
+      }
+      final expectedLabel = timeLabelFor(seconds);
+      if (step['timeLabel'] != expectedLabel) {
+        err(
+          '$w: timeLabel ${step['timeLabel']} != $expectedLabel for timerSeconds $seconds',
+        );
+      }
+      final body = step['body'];
+      if (body is String) {
+        if (rangePattern.hasMatch(body)) {
+          err('$w: number range in body (timer must be exact): $body');
+        }
+        final stated = bodySeconds(body);
+        if (stated.found && stated.seconds != seconds) {
+          err(
+            '$w: body states ${stated.seconds}s but timerSeconds is $seconds: $body',
+          );
+        }
+      }
+      totalSeconds += seconds ?? 0;
+    }
+    final stepSignature = steps
+        .whereType<Map<String, dynamic>>()
+        .map((step) => step['title'] ?? '')
+        .join('|');
+    stepSignatures[stepSignature] = (stepSignatures[stepSignature] ?? 0) + 1;
+
+    final quick = tags.contains('хурдан');
+    if (quick && totalSeconds > quickSeconds) {
+      err(
+        '$where: tagged хурдан but total timer ${totalSeconds}s > ${quickSeconds}s',
+      );
+    }
+  }
+
+  if (mongol != expectedMongolCount) {
+    err(
+      'expected $expectedMongolCount recipes with cuisine $mongolCuisine, found $mongol',
+    );
+  }
+  for (final entry in ingredientSignatures.entries) {
+    if (entry.value > 1) {
+      err(
+        '${entry.value} recipes share the same ingredient list: ${entry.key}',
+      );
+    }
+  }
+  for (final entry in stepSignatures.entries) {
+    if (entry.value > 1) {
+      err('${entry.value} recipes share the same step titles: ${entry.key}');
+    }
+  }
+
+  return errors;
+}
+
+bool _matchesRequiredType(String key, Object? value) {
+  switch (key) {
+    case 'id':
+    case 'title':
+    case 'blurb':
+    case 'cuisine':
+    case 'meal':
+    case 'level':
+    case 'source':
+      return value is String;
+    case 'kcal':
+    case 'baseServings':
+      return value is int;
+    case 'tags':
+    case 'ingredients':
+    case 'steps':
+      return value is List;
+    default:
+      return false;
+  }
+}
+
+String canonical(String value) {
+  return value.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+}
+
+String timeLabelFor(int? seconds) {
+  if (seconds == null) return 'Бэлэн';
+  final minutes = seconds ~/ 60;
+  if (minutes < 60) return '$minutes мин';
+  final hours = minutes ~/ 60;
+  final rest = minutes % 60;
+  return rest == 0 ? '$hours цаг' : '$hours цаг $rest мин';
+}
+
+final class DurationStatement {
+  const DurationStatement({required this.seconds, required this.found});
+
+  final int? seconds;
+  final bool found;
+}
+
+DurationStatement bodySeconds(String body) {
+  var total = 0.0;
+  var found = false;
+  for (final match in durationPattern.allMatches(body)) {
+    final unit = match.group(2)!;
+    // Python's `\b` is Unicode-aware. Dart's is ASCII-only, so `мин` is
+    // kept only when the next character is not a letter, digit, or `_`.
+    if (unit == 'мин' && _followedByWordChar(body, match.end)) continue;
+    found = true;
+    final number = double.parse(match.group(1)!.replaceAll(',', '.'));
+    total += number * _unitSeconds[unit]!;
+  }
+  if (!found) return const DurationStatement(seconds: null, found: false);
+  return DurationStatement(seconds: total.truncate(), found: true);
+}
+
+const _unitSeconds = <String, int>{
+  'цаг': 3600,
+  'минут': 60,
+  'мин': 60,
+  'секунд': 1,
+};
+
+bool _followedByWordChar(String text, int index) {
+  if (index >= text.length) return false;
+  final code = text.codeUnitAt(index);
+  if (code == 0x5F) return true;
+  if (code >= 0x30 && code <= 0x39) return true;
+  final char = String.fromCharCode(code);
+  return char.toLowerCase() != char.toUpperCase();
+}
