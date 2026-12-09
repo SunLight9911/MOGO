@@ -121,6 +121,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           children: [
             _RoundIcon(
               icon: Icons.remove_rounded,
+              tooltip: 'Порц хасах',
               onTap: () =>
                   setState(() => _servings = (_servings - 1).clamp(1, 8)),
             ),
@@ -130,6 +131,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
             _RoundIcon(
               icon: Icons.add_rounded,
+              tooltip: 'Порц нэмэх',
               onTap: () =>
                   setState(() => _servings = (_servings + 1).clamp(1, 8)),
             ),
@@ -228,23 +230,28 @@ class _Fact extends StatelessWidget {
 }
 
 class _RoundIcon extends StatelessWidget {
-  const _RoundIcon({required this.icon, required this.onTap});
+  const _RoundIcon({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
 
   final IconData icon;
+  final String tooltip;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: MogoColors.sand,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Icon(icon, size: 18),
-        ),
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onTap,
+      icon: Icon(icon, size: 22),
+      style: IconButton.styleFrom(
+        backgroundColor: MogoColors.sand,
+        foregroundColor: MogoColors.text,
+        minimumSize: const Size(48, 48),
+        fixedSize: const Size(48, 48),
+        tapTargetSize: MaterialTapTargetSize.padded,
       ),
     );
   }

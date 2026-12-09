@@ -129,7 +129,35 @@ void main() {
     expect(find.text('02:00'), findsOneWidget);
     expect(find.text('Салмон загасны филе'), findsOneWidget);
     expect(find.text('Гоймон чанах'), findsNothing);
-    expect(find.text('Pasta (Fettuccine)'), findsNothing);
+    expect(find.text('Феттучини гоймон'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a finished timer is announced and cannot be started again', (
+    tester,
+  ) async {
+    await usePhone(tester);
+    await tester.pumpWidget(const MogoApp(skipOnboarding: true));
+    await tester.pumpAndSettle();
+
+    final router = MogoScope.of(tester.element(find.byType(MogoShell)));
+    router.open(MogoPlace.cooking, recipeId: 'pasta');
+    await tester.pumpAndSettle();
+
+    expect(find.text('01:00'), findsOneWidget);
+    await tester.ensureVisible(find.text('Эхлүүлэх'));
+    await tester.tap(find.text('Эхлүүлэх'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 60));
+
+    expect(find.text('00:00'), findsOneWidget);
+    expect(find.text('Хугацаа дууслаа.'), findsOneWidget);
+    expect(find.text('Дууссан'), findsOneWidget);
+    expect(find.text('Эхлүүлэх'), findsNothing);
+
+    await tester.tap(find.text('Дууссан'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('00:00'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

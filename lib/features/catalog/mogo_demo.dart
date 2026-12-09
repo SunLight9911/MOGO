@@ -133,7 +133,7 @@ abstract final class MogoDemo {
         ),
         MogoIngredient(
           name: 'феттучини',
-          label: 'Pasta (Fettuccine)',
+          label: 'Феттучини гоймон',
           note: 'өндөгтэй паста байвал сайн',
           amount: 200,
           unit: 'г',
@@ -169,8 +169,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Гоймон чанах',
-          body:
-              'Буцалж буй давстай усанд пастагаа al dente болтол чанаж шүүнэ.',
+          body: 'Буцалж буй давстай усанд пастагаа шүдэнд бага зэрэг хатуувтар болтол чанаж шүүнэ.',
           timeLabel: '8 мин',
           timerSeconds: 480,
         ),
@@ -225,7 +224,7 @@ abstract final class MogoDemo {
         MogoIngredient(
           name: 'сонгино',
           label: 'Бөөрөнхий сонгино',
-          note: 'нилээд хэрчсэн',
+          note: 'жижиглэн хэрчсэн',
           amount: 2,
           unit: 'ш',
         ),
@@ -266,7 +265,8 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Хуушуур барих',
-          body: 'Зуурмагаа нимгэн зулгааж, махаа хийгээд ирмэгийг нь нягт хавчина.',
+          body:
+              'Зуурмагаа нимгэн элдэж, махаа хийгээд ирмэгийг нь нягт хавчина.',
           timeLabel: '8 мин',
           timerSeconds: 480,
         ),
@@ -401,7 +401,7 @@ abstract final class MogoDemo {
         ),
         MogoIngredient(
           name: 'талх',
-          label: 'Дарсан талх',
+          label: 'Шарсан талх',
           note: 'зузаан зүсэм',
           amount: 2,
           unit: 'зүсэм',
@@ -435,9 +435,9 @@ abstract final class MogoDemo {
           timerSeconds: 420,
         ),
         MogoRecipeStep(
-          title: 'Авокадог нэрэх',
+          title: 'Авокадог нухах',
           body:
-              'Авокадог сэрээтэй нэрж, нимбэг, давс хийж талхан дээр түрхэнэ.',
+              'Авокадог сэрээтэй нухаж, нимбэг, давс хийж талхан дээр түрхэнэ.',
           timeLabel: '2 мин',
           timerSeconds: 120,
           tip: 'Нимбэгийг түрхсэний дараа шууд идвэл өнгө нь ногоон хэвээр байна.',
@@ -451,7 +451,7 @@ abstract final class MogoDemo {
     ),
     MogoRecipe(
       id: 'teriyaki',
-      title: 'Ази маягийн teriyaki тахиатай будаа',
+      title: 'Ази маягийн терияки тахиатай будаа',
       blurb: 'Гялалзсан соус, зөөлөн тахиа, будаа.',
       cuisine: 'Хурдан хоол',
       meal: 'Өдрийн хоол',
@@ -529,7 +529,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Таваглах',
-          body: 'Будаан дээр тахиагаа өргөж, ногоон сонгино, кунжутаар чимнэ.',
+          body: 'Будаан дээр тахиагаа тавьж, ногоон сонгино, кунжутаар чимнэ.',
           timeLabel: 'Бэлэн',
         ),
       ],
@@ -751,7 +751,7 @@ abstract final class MogoDemo {
       steps: <MogoRecipeStep>[
         MogoRecipeStep(
           title: 'Спагетти чанах',
-          body: 'Их усанд давс хийж, спагеттийг al dente болтол чанана.',
+          body: 'Их усанд давс хийж, спагеттийг шүдэнд бага зэрэг хатуувтар болтол чанана.',
           timeLabel: '9 мин',
           timerSeconds: 540,
         ),
@@ -854,7 +854,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Хольж өгөх',
-          body: 'Гоймоныг соустай нэгтгэж, хар перцээр амтална.',
+          body: 'Гоймоныг соустай нэгтгэж, хар перецээр амтална.',
           timeLabel: 'Бэлэн',
         ),
       ],
@@ -891,7 +891,7 @@ abstract final class MogoDemo {
         MogoIngredient(
           name: 'сонгино',
           label: 'Бөөрөнхий сонгино',
-          note: 'нилээд хэрчсэн',
+          note: 'жижиглэн хэрчсэн',
           amount: 2,
           unit: 'ш',
         ),
@@ -1101,7 +1101,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Амталж өгөх',
-          body: 'Давс, перцээр амталж, халуун талхтай өгнө.',
+          body: 'Давс, перецээр амталж, халуун талхтай өгнө.',
           timeLabel: 'Бэлэн',
         ),
       ],
@@ -1185,7 +1185,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Амтлах',
-          body: 'Давс, перцээр амталж, тахиагаа утаслан аяганд хийж өгнө.',
+          body: 'Давс, перецээр амталж, тахиагаа утаслан аяганд хийж өгнө.',
           timeLabel: 'Бэлэн',
         ),
       ],

@@ -68,15 +68,20 @@ class _CookingScreenState extends State<CookingScreen> {
       if (!mounted) {
         return;
       }
+      var finished = false;
       setState(() {
         if (_seconds <= 1) {
           _seconds = 0;
           _timer?.cancel();
           _timer = null;
+          finished = true;
         } else {
           _seconds -= 1;
         }
       });
+      if (finished) {
+        mogoToast(context, 'Хугацаа дууслаа.');
+      }
     });
     setState(() {});
   }
@@ -160,11 +165,15 @@ class _CookingScreenState extends State<CookingScreen> {
                   children: [
                     Expanded(
                       child: MogoWideButton(
-                        label: _timer == null ? 'Эхлүүлэх' : 'Зогсоох',
+                        label: _seconds == 0
+                            ? 'Дууссан'
+                            : _timer == null
+                            ? 'Эхлүүлэх'
+                            : 'Зогсоох',
                         icon: _timer == null
                             ? Icons.play_arrow_rounded
                             : Icons.pause_rounded,
-                        onPressed: _toggle,
+                        onPressed: _seconds == 0 ? null : _toggle,
                       ),
                     ),
                     const SizedBox(width: 8),
