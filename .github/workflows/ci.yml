@@ -48,8 +48,36 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
-      # `flutter test` with no path only runs *_test.dart under test/.
-      # integration_test/ is a device run (`flutter test integration_test`)
-      # and is left out of this job. Do not add a coverage minimum here.
+      # Widget tests only (`*_test.dart` under test/). The Linux desktop
+      # integration job runs `flutter test -d linux integration_test`.
       - name: Test
         run: flutter test --coverage
+
+      - name: Check line coverage
+        run: bash test/tool/check_coverage.sh
+
+  integration:
+    name: Integration Linux desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version: "3.47.7"
+          cache: true
+
+      - name: Install Linux desktop libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Integration test
+        run: flutter test -d linux integration_test
