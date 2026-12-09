@@ -59,7 +59,11 @@ tags:
   - name: Preferences
     description: Cuisine, diet, avoid-list, cook time, and servings.
   - name: Payments
-    description: QPay invoices for MOGO Premium. Amounts come from server configuration.
+    description: |
+      Not enabled for MVP. The roadmap places QPay in P2. The operations
+      stay in the contract for that later step. Until a founder enables
+      them, creating an invoice returns 501 and the callback does not
+      grant premium.
 security:
   - bearerAuth: []
 paths:
@@ -222,8 +226,14 @@ paths:
         requires every name. `ingredientMatch=any` (default) requires one.
         `meal`, `cuisine`, and `level` are exact strings. `maxMinutes`
         keeps recipes whose `minutes` is less than or equal to the value.
-        The search screen's "< 25 мин" chip is `maxMinutes=24` because that
-        screen uses a strict less-than against 25.
+        The quick bound is the PR #5 `хурдан` rule: `minutes` <= 20
+        (`MogoDemo.quickMinutes`). Callers send `maxMinutes=20` for that
+        filter. The search screen's "< 25 мин" chip is a different
+        comparison and is not this parameter.
+
+        A pantry match that treats a recipe as cookable at 75% of its
+        canonical ingredient names is out of scope for v0.1. This list
+        only supports `ingredientMatch=any` or `all`.
       security:
         - {}
         - bearerAuth: []
@@ -285,6 +295,9 @@ paths:
             maxLength: 40
         - name: maxMinutes
           in: query
+          description: |
+            Inclusive upper bound (`minutes` <= `maxMinutes`). The
+            `хурдан` rule is `maxMinutes=20`.
           schema:
             type: integer
             minimum: 0
@@ -558,6 +571,9 @@ paths:
         This operation deletes rows instead, which matches the label.
         `checked=true` deletes completed rows. `checked=false` deletes open
         rows. Omitting `checked` is `400`.
+
+        Undo and restore are out of scope for v0.1. A deleted row is gone.
+        There is no trash and no undo endpoint.
       parameters:
         - name: checked
           in: query
@@ -575,23 +591,40 @@ paths:
     post:
       tags: [Grocery]
       operationId: groceryFromMealPlan
-      summary: Add grocery rows for a week's recipes.
+      summary: Import a week's ingredients into the grocery list.
       description: |
-        Reads the caller's plan for `weekStart` and appends one grocery row
-        per recipe ingredient. The path sits on the meal plan so it is not
-        confused with `/v1/grocery-items/{itemId}`. Grocery `name` is the
-        ingredient `label`. Grocery `amount` is a display string built from
-        the numeric amount and `unit` (for example `250` and `г` become
-        `250 г`). `note` is the ingredient `note`. `ingredientName` stores
-        the canonical `name`. `group` is `Бусад` because `MogoIngredient`
-        has no grocery group. Rows are not summed: grocery `amount` is a
-        string, so two lines for the same food stay two lines. Checked rows
-        the user already has are left in place.
+        Idempotent. `mode` is required.
+
+        The plan is collapsed before any write. Each recipe ingredient
+        contributes its numeric `amount` (the quantity written for
+        `baseServings`; slots have no serving count, so v0.1 does not
+        scale). The dedup key is canonical `ingredientName` plus `unit`.
+        Amounts with the same key are summed. The display `amount` is that
+        sum, trailing zeros trimmed, a space, then the unit (`250` + `100`
+        of `г` becomes `350 г`; `1.50` becomes `1.5 мл`). `name` and `note`
+        come from the first ingredient that contributed to the key.
+        `group` is `Жороос`. `origin` is `meal-plan` and `planWeek` is
+        `weekStart`.
+
+        `mode=replace` makes the meal-plan rows for this week equal that
+        collapsed set. A key that already exists for this week is updated
+        in place and keeps its `id` and `checked` value. A key that is no
+        longer in the plan is deleted. A new key is inserted unchecked.
+        Manual rows (`origin=manual`) are not deleted.
+
+        `mode=merge` inserts a collapsed row only when the caller has no
+        grocery row with that `ingredientName` and `unit`, manual or
+        imported. An existing row is left unchanged, including its amount.
+        Amounts are not added on top of a previous import.
+
+        Repeating the same mode against an unchanged plan inserts nothing
+        and returns the same meal-plan rows for the week.
       parameters:
         - $ref: "#/components/parameters/WeekStart"
+        - $ref: "#/components/parameters/GroceryImportMode"
       responses:
-        "201":
-          description: Rows created from the plan.
+        "200":
+          description: Meal-plan rows for this week after the import. `created` is 0 on a repeat.
           content:
             application/json:
               schema:
@@ -662,9 +695,13 @@ paths:
       summary: Add a pantry item.
       description: |
         The add-ingredient screen has one text field. Send that string as
-        `label`. Send the same string as `name` until the client can supply
-        a canonical key. Matching against recipes uses `name` the way the
-        `MogoIngredient` comment describes.
+        `label`. `name` is the canonical key. On write the server
+        normalizes `name` the way `mogoCanonicalName` does on the
+        in-flight store: trim, Unicode lowercase, and collapse internal
+        whitespace to a single space. It does not strip preparation words
+        or merge synonyms. A client may send the label text as `name`;
+        the stored value is the normalized string. Matching against
+        recipe ingredient `name` uses that stored value.
       requestBody:
         required: true
         content:
@@ -765,18 +802,37 @@ paths:
     post:
       tags: [Payments]
       operationId: createQPayInvoice
-      summary: Create a QPay invoice for a premium plan.
+      summary: Not enabled for MVP. Create a QPay invoice for a premium plan.
       description: |
-        The client sends a plan code. The server looks up the amount in
-        tugrik from its own configuration (`PREMIUM_MONTHLY_AMOUNT_MNT`,
-        `PREMIUM_YEARLY_AMOUNT_MNT`). The Premium screen strings `₮119,000`
-        and `₮19,900` are prototype copy and are not this lookup.
+        Not enabled for MVP. While payments stay in roadmap P2, this
+        operation returns `501` `payments_not_enabled` and does not call
+        QPay. The rules below apply after a founder enables payments.
 
-        When the amount is unset, the response is `409` `payments_unconfigured`
-        and no QPay call is made. When it is set, the server calls QPay
-        `POST /v2/invoice` with server credentials and returns the QR payload
-        and deep links. `premium.active` stays false until a later payment
-        check reports the invoice paid.
+        The client sends a plan code and an `Idempotency-Key` header. The
+        server looks up the amount in tugrik from its own configuration
+        (`PREMIUM_MONTHLY_AMOUNT_MNT`, `PREMIUM_YEARLY_AMOUNT_MNT`). The
+        Premium screen strings `₮119,000` and `₮19,900` are prototype copy
+        and are not this lookup. When the amount is unset, the response is
+        `409` `payments_unconfigured` and no QPay call is made.
+
+        Replay and pending reuse, in order:
+
+        1. The same user and the same `Idempotency-Key` returns the
+           original payment (`200`) and does not create another QPay
+           invoice. The same key with a different `plan` is `409`
+           `idempotency_key_reused`.
+        2. If this user already has a `pending` payment for that plan,
+           the operation returns that payment (`200`) and does not create
+           another QPay invoice. The new key is stored against that
+           payment so a later replay of the key also returns it.
+        3. Otherwise the server calls QPay `POST /v2/invoice` once and
+           returns `201`. The callback URL it registers includes the
+           per-invoice `token` query parameter.
+
+        `premium.active` stays false until a later payment check reports
+        the invoice paid.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
         content:
@@ -784,8 +840,14 @@ paths:
             schema:
               $ref: "#/components/schemas/CreateInvoiceRequest"
       responses:
+        "200":
+          description: Existing payment reused. No new QPay invoice was created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
         "201":
-          description: Invoice created. Status is `pending`.
+          description: Invoice created. Status is pending. Only after payments are enabled.
           content:
             application/json:
               schema:
@@ -796,6 +858,10 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "501":
+          $ref: "#/components/responses/NotEnabled"
         "502":
           description: QPay rejected or did not answer the invoice call. Nothing was marked paid.
           content:
@@ -806,26 +872,44 @@ paths:
     post:
       tags: [Payments]
       operationId: qpayCallback
-      summary: Receive a QPay payment callback.
+      summary: Not enabled for MVP. Receive a QPay payment callback.
       description: |
+        Not enabled for MVP. While payments are disabled, this operation
+        returns `200` with `received: true` and does not change premium,
+        so a stray call is not a grant. The rules below apply after
+        payments are enabled.
+
         QPay calls the `callback_url` the server registered on the invoice.
-        This route is public. It is not authenticated with a MOGO JWT.
+        That URL includes a per-invoice `token` query parameter. This route
+        is not authenticated with a MOGO JWT. A missing or unknown token
+        is `401`. The route is rate limited; over the limit it returns
+        `429` with `Retry-After` and does not call QPay.
 
         Body shape, checked 2026-12-09: the QPay SDK invoices/payments pages
         describe `{ "invoice_id": "..." }`. A JavaScript example on that
         site reads `payment_id`. Official merchant v2 docs describe
         confirming with `POST /v2/payment/check` and do not, on the page
         that was read, pin a single JSON field. This operation accepts
-        either identifier. Extra properties are ignored.
+        either identifier. Extra properties are ignored. The token still
+        has to match the invoice those fields name.
 
-        The handler loads the MOGO payment by QPay invoice id, calls QPay
-        `POST /v2/payment/check` with `object_type` `INVOICE`, and sets
-        `paid` only when that check reports a paid amount covering the
-        invoice. It then sets `premium.active` on the owning user. A body
-        that names an unknown invoice returns `200` and changes nothing, so
-        the route does not tell a caller which ids exist. The response is
-        not a grant of premium by itself.
+        The handler is idempotent. If the payment is already `paid`, it
+        returns `200` and does not change `paidUntil` or call QPay again.
+        Otherwise it calls QPay `POST /v2/payment/check` with `object_type`
+        `INVOICE`. It sets `paid` only when that check reports a paid
+        amount covering the invoice. On that transition, and only on that
+        transition, it sets `premium.active` and `paidUntil`:
+
+        - `premium_monthly` adds 30 days (2592000 seconds).
+        - `premium_yearly` adds 365 days (31536000 seconds).
+        - The base instant is the later of the verification time and the
+          user's current `paidUntil`.
+
+        A body that names an unknown invoice returns `200` and changes
+        nothing, so the route does not tell a caller which ids exist.
       security: []
+      parameters:
+        - $ref: "#/components/parameters/QPayCallbackToken"
       requestBody:
         required: true
         content:
@@ -834,21 +918,29 @@ paths:
               $ref: "#/components/schemas/QPayCallback"
       responses:
         "200":
-          description: Callback accepted. Payment status changes only after a successful QPay check.
+          description: |
+            Callback accepted. A repeat for a payment that is already paid
+            does not extend paidUntil.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/QPayCallbackAck"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /v1/payments/{paymentId}:
     get:
       tags: [Payments]
       operationId: getPayment
-      summary: Read a payment the caller created.
+      summary: Not enabled for MVP. Read a payment the caller created.
       description: |
-        Returns the stored status. Clients poll this after opening a QPay
-        deep link. A payment owned by another user is `404`.
+        Not enabled for MVP. Returns `501` `payments_not_enabled` until
+        payments are enabled. After that, returns the stored status.
+        Clients poll this after opening a QPay deep link. A payment owned
+        by another user is `404`.
       parameters:
         - $ref: "#/components/parameters/PaymentId"
       responses:
@@ -862,6 +954,8 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
+        "501":
+          $ref: "#/components/responses/NotEnabled"
 components:
   securitySchemes:
     bearerAuth:
@@ -930,6 +1024,41 @@ components:
       schema:
         type: string
         format: uuid
+    GroceryImportMode:
+      name: mode
+      in: query
+      required: true
+      description: |
+        `replace` rewrites this week's meal-plan rows to the collapsed
+        ingredient set. `merge` inserts a key only when the list does not
+        already contain it.
+      schema:
+        type: string
+        enum: [merge, replace]
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        Caller-generated key for `POST /v1/payments/qpay/invoices`. The
+        same user and key always returns the same payment. The same key
+        with a different plan is 409.
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+        pattern: "^[A-Za-z0-9_-]+$"
+    QPayCallbackToken:
+      name: token
+      in: query
+      required: true
+      description: |
+        Per-invoice secret the server puts on the QPay callback URL.
+        A missing or unknown token is 401. This is not a QPay credential.
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 200
   responses:
     ValidationError:
       description: The body or a parameter failed validation.
@@ -964,6 +1093,18 @@ components:
             $ref: "#/components/schemas/Error"
     RateLimited:
       description: Too many attempts. Retry after the indicated delay.
+      headers:
+        Retry-After:
+          description: Seconds to wait before another request.
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotEnabled:
+      description: Not enabled for MVP. Payments stay in roadmap P2 until a founder turns them on.
       content:
         application/json:
           schema:
@@ -993,6 +1134,8 @@ components:
             - recipe_not_found
             - not_found
             - payments_unconfigured
+            - payments_not_enabled
+            - idempotency_key_reused
             - qpay_unavailable
             - rate_limited
         message:
@@ -1148,12 +1291,21 @@ components:
         plan:
           type: string
           nullable: true
-          enum: [premium_monthly, premium_yearly]
           description: Null when the user has no paid plan. Same codes as PremiumPlan.
+          enum:
+            - premium_monthly
+            - premium_yearly
+            - null
         paidUntil:
           type: string
           format: date-time
           nullable: true
+          description: |
+            Null until a payment first becomes paid. `premium_monthly`
+            adds 30 days (2592000 seconds). `premium_yearly` adds 365 days
+            (31536000 seconds). The base is the later of the verification
+            time and the current paidUntil. A repeated callback does not
+            add the period again.
     PremiumPlan:
       type: string
       enum: [premium_monthly, premium_yearly]
@@ -1327,9 +1479,12 @@ components:
       maxLength: 80
       description: |
         Lowercase, trimmed, single spaces, no amount and no preparation.
-        The same food uses the same key on every recipe. PR #5 uses `гурил`
-        for both flour labels. PR #4 still uses `хуушуурын гурил` and
-        `буузны гурил`; seed data for this contract follows PR #5.
+        The same food uses the same key on every recipe. On pantry write
+        the server applies that normalization (trim, lowercase, one space)
+        before storing `name`. It does not strip preparation words.
+        PR #5 uses `гурил` for both flour labels. PR #4's earlier head
+        used `хуушуурын гурил` and `буузны гурил`; seed data for this
+        contract follows the single `гурил` key.
       example: тахианы цээж
     RecipeStep:
       type: object
@@ -1516,9 +1671,9 @@ components:
       additionalProperties: false
       description: |
         The demo record is `name`, `note`, `amount` (string), `checked`,
-        and `group`. `id`, `ingredientName`, and `recipeId` are server
-        fields the record does not have.
-      required: [id, name, note, amount, checked, group]
+        and `group`. `id`, `ingredientName`, `unit`, `origin`, `planWeek`,
+        and `recipeId` are server fields the record does not have.
+      required: [id, name, note, amount, checked, group, origin]
       properties:
         id:
           type: string
@@ -1543,7 +1698,7 @@ components:
           type: string
           minLength: 1
           maxLength: 80
-          description: Demo groups are Ногоо, жимс; Мах, уураг; Сүү, цагаан идээ; Үр тариа, амтлагч. Imports use Бусад.
+          description: "Demo groups include \"Ногоо, жимс\", \"Мах, уураг\", \"Сүү, цагаан идээ\", and \"Үр тариа, амтлагч\". Rows imported from a meal plan use Жороос."
         ingredientName:
           type: string
           nullable: true
@@ -1556,6 +1711,25 @@ components:
           minLength: 1
           maxLength: 64
           pattern: "^[a-z][a-z0-9]*$"
+        unit:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 32
+          description: |
+            Unit from the recipe ingredient. With ingredientName it is the
+            import dedup key. Manual rows may leave it null.
+        origin:
+          type: string
+          readOnly: true
+          enum: [manual, meal-plan]
+          description: Server-set. Import rows are meal-plan. Other creates are manual.
+        planWeek:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          description: weekStart for a meal-plan row. Null on a manual row.
     GroceryItemWrite:
       type: object
       additionalProperties: false
@@ -1590,6 +1764,11 @@ components:
           minLength: 1
           maxLength: 64
           pattern: "^[a-z][a-z0-9]*$"
+        unit:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 32
     GroceryItemPatch:
       type: object
       additionalProperties: false
@@ -1623,14 +1802,23 @@ components:
           minLength: 1
           maxLength: 64
           pattern: "^[a-z][a-z0-9]*$"
+        unit:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 32
     GroceryImport:
       type: object
       additionalProperties: false
-      required: [created, items]
+      required: [mode, created, items]
       properties:
+        mode:
+          type: string
+          enum: [merge, replace]
         created:
           type: integer
           minimum: 0
+          description: Rows inserted by this call. A repeat of the same mode returns 0.
         items:
           type: array
           items:
@@ -1734,8 +1922,15 @@ components:
       enum: [г, кг, мл, л, ш, боодол]
     PantryCategory:
       type: string
-      description: Categories on the add-ingredient screen. Grocery groups use a different list.
-      enum: [Мах, уураг, Ногоо, жимс, Сүү, өндөг, Үр тариа]
+      description: |
+        The four categories on the add-ingredient screen
+        (`add_ingredient_screen.dart`). Each value is one string. The
+        comma is inside the label, not an enum separator.
+      enum:
+        - "Мах, уураг"
+        - "Ногоо, жимс"
+        - "Сүү, өндөг"
+        - "Үр тариа"
     PantryPlace:
       type: string
       description: Storage places on the add-ingredient screen.
@@ -1785,6 +1980,7 @@ components:
             - 15–20 мин
             - 30–45 мин
             - 60+ мин
+            - null
         servings:
           type: integer
           minimum: 1
