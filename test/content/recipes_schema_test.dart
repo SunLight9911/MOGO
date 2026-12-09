@@ -38,6 +38,24 @@ const expectedRecipeCount = 50;
 const expectedMongolCount = 20;
 const mongolCuisine = 'Монгол амт';
 
+// Approved content cuisines, plus every cuisine string already used by
+// MogoDemo.recipes on this branch (the same set as fix/recipe-data).
+// «Итали зоог» and «Монгол амт» appear in both groups.
+const allowedCuisines = <String>{
+  'Монгол амт',
+  'Итали зоог',
+  'Ази хоол',
+  'Европ хоол',
+  'Америк хоол',
+  'Газар дундын хоол',
+  'Уламжлалт',
+  'Хурдан хоол',
+  'Өглөөний цай',
+  'Эрүүл хоол',
+  'Амттан',
+  'Оройн хоол',
+};
+
 const meals = <String>{'Өглөөний цай', 'Өдрийн хоол', 'Оройн хоол', 'Амттан'};
 
 const levels = <String>{'Хялбар', 'Дунд', 'Дунд зэрэг', 'Хурдан'};
@@ -69,19 +87,14 @@ const requiredKeys = <String>{
   'level',
   'kcal',
   'baseServings',
+  'portions',
   'tags',
   'ingredients',
   'steps',
   'source',
 };
 
-const forbiddenKeys = <String>{
-  'minutes',
-  'rating',
-  'image',
-  'favorite',
-  'portions',
-};
+const forbiddenKeys = <String>{'minutes', 'rating', 'image', 'favorite'};
 
 const ingredientKeys = <String>{'name', 'label', 'note', 'amount', 'unit'};
 
@@ -130,6 +143,44 @@ void main() {
     expect(bodySeconds('2 мин.').seconds, 120);
     expect(bodySeconds('Таваглаад өгнө.').seconds, isNull);
     expect(bodySeconds('Таваглаад өгнө.').found, isFalse);
+  });
+
+  test('each step timeLabel matches timerSeconds', () {
+    // timerSeconds is the source of truth. Approved labels are «N мин»,
+    // «N цаг», and «N цаг M мин». A step with no countdown is «Бэлэн».
+    // fix/recipe-data's demo steps use «N мин» from 1 minute upward and
+    // «Бэлэн» when timerSeconds is null. None are under one minute, and
+    // none use a seconds label, so this batch does not add one.
+    expect(timeLabelFor(null), 'Бэлэн');
+    expect(timeLabelFor(60), '1 мин');
+    expect(timeLabelFor(20 * 60), '20 мин');
+    expect(timeLabelFor(25 * 60), '25 мин');
+    expect(timeLabelFor(30 * 60), '30 мин');
+    expect(timeLabelFor(40 * 60), '40 мин');
+    expect(timeLabelFor(60 * 60), '1 цаг');
+    expect(timeLabelFor(90 * 60), '1 цаг 30 мин');
+    expect(timeLabelFor(4 * 60 * 60), '4 цаг');
+
+    final decoded =
+        jsonDecode(File(recipeFilePath).readAsStringSync()) as List<dynamic>;
+    for (final recipe in decoded) {
+      final steps = (recipe as Map<String, dynamic>)['steps'] as List<dynamic>;
+      for (final step in steps) {
+        final fields = step as Map<String, dynamic>;
+        expect(
+          fields['timeLabel'],
+          timeLabelFor(fields['timerSeconds'] as int?),
+          reason: '${recipe['id']} ${fields['title']}',
+        );
+      }
+    }
+  });
+
+  test('allowed cuisines cover the demo catalog', () {
+    final demoCuisines = MogoDemo.recipes
+        .map((recipe) => recipe.cuisine)
+        .toSet();
+    expect(demoCuisines.difference(allowedCuisines), isEmpty);
   });
 
   test('ingredient names are lowercase Mongolian words', () {
@@ -191,6 +242,19 @@ void main() {
       ..['cuisine'] = 'Европ хоол'
       ..['tags'] = <String>['махтай', 'орой'];
     expect(schemaErrors([europe], const {}), isEmpty);
+
+    final traditional = validRecipe()
+      ..['cuisine'] = 'Уламжлалт'
+      ..['tags'] = <String>['махтай', 'орой'];
+    expect(schemaErrors([traditional], const {}), isEmpty);
+
+    final unknownCuisine = validRecipe()
+      ..['cuisine'] = 'Франц хоол'
+      ..['tags'] = <String>['махтай', 'орой'];
+    expect(
+      schemaErrors([unknownCuisine], const {}).join('\n'),
+      contains('cuisine Франц хоол is not allowed'),
+    );
 
     final italyTagOnEurope = validRecipe()
       ..['cuisine'] = 'Европ хоол'
@@ -271,9 +335,34 @@ void main() {
       'unit': 'хумс',
     };
     tinyClove['baseServings'] = 8;
+    tinyClove['portions'] = 8;
     expect(
       schemaErrors([tinyClove], const {}).join('\n'),
       contains('per serving'),
+    );
+
+    final zeroPortions = validRecipe()..['portions'] = 0;
+    expect(
+      schemaErrors([zeroPortions], const {}).join('\n'),
+      contains('portions must be a positive int'),
+    );
+
+    final mismatchedPortions = validRecipe()..['portions'] = 3;
+    expect(
+      schemaErrors([mismatchedPortions], const {}).join('\n'),
+      contains('portions must equal baseServings'),
+    );
+
+    final missingPortions = validRecipe()..remove('portions');
+    expect(
+      schemaErrors([missingPortions], const {}),
+      contains(contains('missing portions')),
+    );
+
+    final withRating = validRecipe()..['rating'] = 4.9;
+    expect(
+      schemaErrors([withRating], const {}),
+      contains(contains('forbidden field rating')),
     );
   });
 }
@@ -295,6 +384,7 @@ Map<String, dynamic> validRecipe() {
     'level': 'Хялбар',
     'kcal': 400,
     'baseServings': 2,
+    'portions': 2,
     'tags': <String>['монгол', 'махтай', 'орой'],
     'ingredients': <Map<String, Object?>>[
       <String, Object?>{
@@ -420,6 +510,9 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
         err('$where: latin letters in ${entry.key}: ${entry.value}');
       }
     }
+    if (!allowedCuisines.contains(cuisine)) {
+      err('$where: cuisine $cuisine is not allowed');
+    }
     if (!meals.contains(meal)) {
       err('$where: meal $meal is not a known meal');
     }
@@ -431,6 +524,12 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
     }
     if (baseServings < 1) {
       err('$where: baseServings must be >= 1');
+    }
+    final portions = recipe['portions'] as int;
+    if (portions < 1) {
+      err('$where: portions must be a positive int');
+    } else if (portions != baseServings) {
+      err('$where: portions must equal baseServings');
     }
     final sourceText = source.trim();
     if (sourceText.isEmpty || !sourcePattern.hasMatch(sourceText)) {
@@ -665,6 +764,7 @@ bool _matchesRequiredType(String key, Object? value) {
       return value is String;
     case 'kcal':
     case 'baseServings':
+    case 'portions':
       return value is int;
     case 'tags':
     case 'ingredients':
@@ -680,6 +780,7 @@ String canonical(String value) {
 }
 
 String timeLabelFor(int? seconds) {
+  // Null is the no-countdown step. The demo's shortest timed step is 1 мин.
   if (seconds == null) return 'Бэлэн';
   final minutes = seconds ~/ 60;
   if (minutes < 60) return '$minutes мин';

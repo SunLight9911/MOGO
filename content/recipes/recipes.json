@@ -8,6 +8,7 @@
     "level": "Дунд",
     "kcal": 520,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "махтай",
@@ -113,6 +114,7 @@
     "level": "Дунд",
     "kcal": 650,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "махтай",
@@ -259,6 +261,7 @@
     "level": "Дунд",
     "kcal": 480,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "махтай"
@@ -384,6 +387,7 @@
     "level": "Хялбар",
     "kcal": 330,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "махтай",
@@ -484,6 +488,7 @@
     "level": "Дунд",
     "kcal": 720,
     "baseServings": 6,
+    "portions": 6,
     "tags": [
       "монгол",
       "махтай",
@@ -596,6 +601,7 @@
     "level": "Хялбар",
     "kcal": 90,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "өглөө",
@@ -682,6 +688,7 @@
     "level": "Дунд",
     "kcal": 530,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "амттан",
@@ -788,6 +795,7 @@
     "level": "Хялбар",
     "kcal": 560,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "махтай"
@@ -920,6 +928,7 @@
     "level": "Хялбар",
     "kcal": 610,
     "baseServings": 6,
+    "portions": 6,
     "tags": [
       "монгол",
       "махтай",
@@ -1012,6 +1021,7 @@
     "level": "Дунд",
     "kcal": 370,
     "baseServings": 6,
+    "portions": 6,
     "tags": [
       "монгол",
       "амттан",
@@ -1083,6 +1093,7 @@
     "level": "Дунд",
     "kcal": 480,
     "baseServings": 6,
+    "portions": 6,
     "tags": [
       "монгол",
       "амттан",
@@ -1168,6 +1179,7 @@
     "level": "Дунд",
     "kcal": 420,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "өглөө",
@@ -1253,6 +1265,7 @@
     "level": "Дунд",
     "kcal": 470,
     "baseServings": 8,
+    "portions": 8,
     "tags": [
       "монгол",
       "амттан",
@@ -1352,6 +1365,7 @@
     "level": "Хялбар",
     "kcal": 380,
     "baseServings": 8,
+    "portions": 8,
     "tags": [
       "монгол",
       "махтай"
@@ -1483,6 +1497,7 @@
     "level": "Хялбар",
     "kcal": 290,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "өглөө",
@@ -1562,6 +1577,7 @@
     "level": "Дунд",
     "kcal": 630,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "махтай"
@@ -1714,6 +1730,7 @@
     "level": "Дунд",
     "kcal": 250,
     "baseServings": 3,
+    "portions": 3,
     "tags": [
       "монгол",
       "өглөө",
@@ -1812,6 +1829,7 @@
     "level": "Дунд",
     "kcal": 520,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "махтай"
@@ -1930,6 +1948,7 @@
     "level": "Хялбар",
     "kcal": 560,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "махтай",
@@ -2071,6 +2090,7 @@
     "level": "Дунд",
     "kcal": 380,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "монгол",
       "махтай",
@@ -2202,6 +2222,7 @@
     "level": "Дунд",
     "kcal": 650,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "итали",
       "махтай",
@@ -2307,6 +2328,7 @@
     "level": "Дунд",
     "kcal": 620,
     "baseServings": 6,
+    "portions": 6,
     "tags": [
       "итали",
       "махтай",
@@ -2474,6 +2496,7 @@
     "level": "Хялбар",
     "kcal": 280,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "итали",
       "цагаан хоол",
@@ -2615,6 +2638,7 @@
     "level": "Дунд",
     "kcal": 520,
     "baseServings": 3,
+    "portions": 3,
     "tags": [
       "итали",
       "цагаан хоол",
@@ -2734,6 +2758,7 @@
     "level": "Хялбар",
     "kcal": 230,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "итали",
       "цагаан хоол",
@@ -2828,6 +2853,7 @@
     "level": "Дунд",
     "kcal": 380,
     "baseServings": 6,
+    "portions": 6,
     "tags": [
       "итали",
       "амттан"
@@ -2925,6 +2951,7 @@
     "level": "Хялбар",
     "kcal": 260,
     "baseServings": 2,
+    "portions": 2,
     "tags": [
       "итали",
       "цагаан хоол",
@@ -3013,6 +3040,7 @@
     "level": "Хялбар",
     "kcal": 520,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "итали",
       "цагаан хоол",
@@ -3160,6 +3188,7 @@
     "level": "Хялбар",
     "kcal": 420,
     "baseServings": 2,
+    "portions": 2,
     "tags": [
       "ази",
       "цагаан хоол",
@@ -3286,6 +3315,7 @@
     "level": "Дунд",
     "kcal": 560,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "ази",
       "махтай",
@@ -3446,6 +3476,7 @@
     "level": "Хялбар",
     "kcal": 110,
     "baseServings": 2,
+    "portions": 2,
     "tags": [
       "ази",
       "цагаан хоол",
@@ -3540,6 +3571,7 @@
     "level": "Хялбар",
     "kcal": 580,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "ази",
       "махтай",
@@ -3687,6 +3719,7 @@
     "level": "Дунд",
     "kcal": 600,
     "baseServings": 3,
+    "portions": 3,
     "tags": [
       "ази",
       "махтай"
@@ -3854,6 +3887,7 @@
     "level": "Дунд",
     "kcal": 420,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "ази",
       "махтай",
@@ -3974,6 +4008,7 @@
     "level": "Дунд",
     "kcal": 480,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "ази",
       "махтай",
@@ -4141,6 +4176,7 @@
     "level": "Хялбар",
     "kcal": 280,
     "baseServings": 2,
+    "portions": 2,
     "tags": [
       "өглөө",
       "цагаан хоол",
@@ -4240,6 +4276,7 @@
     "level": "Хялбар",
     "kcal": 250,
     "baseServings": 1,
+    "portions": 1,
     "tags": [
       "өглөө",
       "цагаан хоол",
@@ -4327,6 +4364,7 @@
     "level": "Хялбар",
     "kcal": 340,
     "baseServings": 2,
+    "portions": 2,
     "tags": [
       "өглөө",
       "цагаан хоол",
@@ -4413,6 +4451,7 @@
     "level": "Хялбар",
     "kcal": 320,
     "baseServings": 3,
+    "portions": 3,
     "tags": [
       "өглөө",
       "цагаан хоол"
@@ -4546,6 +4585,7 @@
     "level": "Хялбар",
     "kcal": 310,
     "baseServings": 2,
+    "portions": 2,
     "tags": [
       "өглөө",
       "цагаан хоол",
@@ -4639,6 +4679,7 @@
     "level": "Хялбар",
     "kcal": 240,
     "baseServings": 2,
+    "portions": 2,
     "tags": [
       "цагаан хоол",
       "хурдан",
@@ -4747,6 +4788,7 @@
     "level": "Хялбар",
     "kcal": 450,
     "baseServings": 2,
+    "portions": 2,
     "tags": [
       "махтай",
       "хурдан"
@@ -4873,6 +4915,7 @@
     "level": "Хялбар",
     "kcal": 160,
     "baseServings": 2,
+    "portions": 2,
     "tags": [
       "цагаан хоол",
       "хурдан",
@@ -4946,6 +4989,7 @@
     "level": "Дунд",
     "kcal": 210,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "цагаан хоол",
       "эрүүл"
@@ -5093,6 +5137,7 @@
     "level": "Хялбар",
     "kcal": 220,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "цагаан хоол",
       "эрүүл",
@@ -5213,6 +5258,7 @@
     "level": "Хялбар",
     "kcal": 260,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "цагаан хоол",
       "эрүүл",
@@ -5320,6 +5366,7 @@
     "level": "Хялбар",
     "kcal": 355,
     "baseServings": 8,
+    "portions": 8,
     "tags": [
       "амттан",
       "цагаан хоол"
@@ -5418,6 +5465,7 @@
     "level": "Хялбар",
     "kcal": 375,
     "baseServings": 8,
+    "portions": 8,
     "tags": [
       "амттан",
       "цагаан хоол"
@@ -5530,6 +5578,7 @@
     "level": "Хялбар",
     "kcal": 390,
     "baseServings": 6,
+    "portions": 6,
     "tags": [
       "амттан",
       "цагаан хоол"
@@ -5635,6 +5684,7 @@
     "level": "Хялбар",
     "kcal": 290,
     "baseServings": 4,
+    "portions": 4,
     "tags": [
       "амттан",
       "цагаан хоол"
