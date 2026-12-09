@@ -7,31 +7,50 @@ import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
 import '../../catalog/mogo_demo.dart';
+import '../mogo_amount_label.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
-  const RecipeDetailScreen({super.key});
+  const RecipeDetailScreen({super.key, required this.recipeId});
+
+  final String recipeId;
 
   @override
   State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
 }
 
 class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
-  int _servings = 2;
+  late int _servings;
   bool _saved = false;
-  final Set<int> _have = <int>{0, 1};
+  late Set<int> _have;
 
-  static const _base = <(String, String, double, String)>[
-    ('Тахианы цээж мах', 'жижиг шоо дөрвөлжин хэрчсэн', 250, 'г'),
-    ('Pasta (Fettuccine)', 'өндөгтэй паста байвал сайн', 200, 'г'),
-    ('Cream (33% цөцгий)', 'өтгөн амт өгнө', 150, 'мл'),
-    ('Сармис', 'маш нарийн хэрчсэн', 2, 'хумс'),
-    ('Пармезан бяслаг', 'шинэхэн үрсэн', 30, 'г'),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadRecipe();
+  }
+
+  @override
+  void didUpdateWidget(RecipeDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.recipeId != widget.recipeId) {
+      _loadRecipe();
+    }
+  }
+
+  void _loadRecipe() {
+    final recipe = MogoDemo.byId(widget.recipeId);
+    _servings = recipe.baseServings;
+    _saved = false;
+    _have = <int>{
+      for (var i = 0; i < recipe.ingredients.length && i < 2; i++) i,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
-    final recipe = MogoDemo.byId(MogoScope.of(context).recipeId);
-    final factor = _servings / 2;
+    final recipe = MogoDemo.byId(widget.recipeId);
+    final ingredients = recipe.ingredients;
+    final factor = _servings / recipe.baseServings;
     return MogoScreenScroll(
       bottom: 28,
       header: MogoBackBar(
@@ -102,6 +121,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           children: [
             _RoundIcon(
               icon: Icons.remove_rounded,
+              tooltip: 'Порц хасах',
               onTap: () =>
                   setState(() => _servings = (_servings - 1).clamp(1, 8)),
             ),
@@ -111,12 +131,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
             _RoundIcon(
               icon: Icons.add_rounded,
+              tooltip: 'Порц нэмэх',
               onTap: () =>
                   setState(() => _servings = (_servings + 1).clamp(1, 8)),
             ),
             const Spacer(),
             Text(
-              '${_have.length} / ${_base.length} бэлэн',
+              '${_have.length} / ${ingredients.length} бэлэн',
               style: MogoTypography.caption.copyWith(
                 color: MogoColors.sageDark,
               ),
@@ -124,7 +145,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        for (var i = 0; i < _base.length; i++)
+        for (var i = 0; i < ingredients.length; i++)
           CheckboxListTile(
             value: _have.contains(i),
             onChanged: (value) => setState(() {
@@ -137,10 +158,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             activeColor: MogoColors.sageDark,
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
-            title: Text(_base[i].$1, style: MogoTypography.label),
-            subtitle: Text(_base[i].$2, style: MogoTypography.caption),
+            title: Text(ingredients[i].label, style: MogoTypography.label),
+            subtitle: Text(ingredients[i].note, style: MogoTypography.caption),
             secondary: Text(
-              '${(_base[i].$3 * factor).round()} ${_base[i].$4}',
+              MogoAmountLabel.line(
+                ingredients[i].amount * factor,
+                ingredients[i].unit,
+              ),
               style: MogoTypography.caption,
             ),
           ),
@@ -148,41 +172,23 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         OutlinedButton.icon(
           onPressed: () => mogoToast(
             context,
-            'Дутуу ${_base.length - _have.length} орцыг сагсанд нэмлээ.',
+            'Дутуу ${ingredients.length - _have.length} орцыг сагсанд нэмлээ.',
           ),
           icon: const Icon(Icons.add_shopping_cart_rounded),
           label: Text(
-            'Дутуу ${_base.length - _have.length} орцыг сагсанд нэмэх',
+            'Дутуу ${ingredients.length - _have.length} орцыг сагсанд нэмэх',
           ),
         ),
         const SizedBox(height: 18),
         const Text('Хийх дараалал', style: MogoTypography.h3),
         const SizedBox(height: 8),
-        const _Step(
-          index: '1',
-          title: 'Гоймон чанах',
-          time: '8-9 мин',
-          body:
-              'Буцалж буй давстай усанд пастагаа al dente болтол чанаж шүүнэ.',
-        ),
-        const _Step(
-          index: '2',
-          title: 'Тахианы мах шарах',
-          time: '6-7 мин',
-          body: 'Халуун тавганд тахиагаа алтан шаргал болтол шарж амтална.',
-        ),
-        const _Step(
-          index: '3',
-          title: 'Соус бэлтгэх',
-          time: '3-4 мин',
-          body: 'Сармис, цөцгий, пармезанаар өтгөн соус бэлдэнэ.',
-        ),
-        const _Step(
-          index: '4',
-          title: 'Нэгтгэх & таваглах',
-          time: 'Бэлэн',
-          body: 'Гоймон, тахиа, соусыг нэгтгэж ногоогоор чимж өгнө.',
-        ),
+        for (var i = 0; i < recipe.steps.length; i++)
+          _Step(
+            index: '${i + 1}',
+            title: recipe.steps[i].title,
+            time: recipe.steps[i].timeLabel,
+            body: recipe.steps[i].body,
+          ),
         const SizedBox(height: 16),
         MogoWideButton(
           label: 'Хоол хийж эхлэх',
@@ -224,23 +230,28 @@ class _Fact extends StatelessWidget {
 }
 
 class _RoundIcon extends StatelessWidget {
-  const _RoundIcon({required this.icon, required this.onTap});
+  const _RoundIcon({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
 
   final IconData icon;
+  final String tooltip;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: MogoColors.sand,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Icon(icon, size: 18),
-        ),
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onTap,
+      icon: Icon(icon, size: 22),
+      style: IconButton.styleFrom(
+        backgroundColor: MogoColors.sand,
+        foregroundColor: MogoColors.text,
+        minimumSize: const Size(48, 48),
+        fixedSize: const Size(48, 48),
+        tapTargetSize: MaterialTapTargetSize.padded,
       ),
     );
   }

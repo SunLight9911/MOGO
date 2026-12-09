@@ -13,16 +13,20 @@ enum MogoPlace {
 }
 
 class MogoLayer {
-  const MogoLayer(this.place, {this.showNav = false});
+  const MogoLayer(this.place, {this.showNav = false, this.recipeId});
 
   final MogoPlace place;
   final bool showNav;
+
+  /// Recipe this overlay was opened for. Inherited by the next layer when
+  /// [MogoRouter.open] is called without its own id, so a cooking screen
+  /// stays on the recipe underneath it.
+  final String? recipeId;
 }
 
 /// Tab index plus a stack of Stitch screens opened from the shell.
 class MogoRouter extends ChangeNotifier {
   int tabIndex = 0;
-  String recipeId = 'pasta';
   final List<MogoLayer> stack = <MogoLayer>[];
 
   bool get showNav => stack.isEmpty || stack.last.showNav;
@@ -46,10 +50,10 @@ class MogoRouter extends ChangeNotifier {
   }
 
   void open(MogoPlace place, {bool showNav = false, String? recipeId}) {
-    if (recipeId != null) {
-      this.recipeId = recipeId;
-    }
-    stack.add(MogoLayer(place, showNav: showNav));
+    final inherited = stack.isEmpty ? null : stack.last.recipeId;
+    stack.add(
+      MogoLayer(place, showNav: showNav, recipeId: recipeId ?? inherited),
+    );
     notifyListeners();
   }
 

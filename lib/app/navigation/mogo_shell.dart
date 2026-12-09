@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../features/assistant/presentation/assistant_screen.dart';
+import '../../features/catalog/mogo_demo.dart';
 import '../../features/cooking/presentation/cooking_screen.dart';
 import '../../features/discover/presentation/discover_screen.dart';
 import '../../features/grocery/presentation/grocery_screen.dart';
@@ -50,9 +51,9 @@ class MogoShell extends StatelessWidget {
               children: _pages,
             ),
             for (final layer in router.stack)
-              ColoredBox(
+              Material(
                 color: Theme.of(context).scaffoldBackgroundColor,
-                child: _layerPage(layer.place),
+                child: _layerPage(layer),
               ),
           ],
         ),
@@ -69,10 +70,17 @@ class MogoShell extends StatelessWidget {
     );
   }
 
-  Widget _layerPage(MogoPlace place) {
-    return switch (place) {
-      MogoPlace.recipe => const RecipeDetailScreen(),
-      MogoPlace.cooking => const CookingScreen(),
+  Widget _layerPage(MogoLayer layer) {
+    final recipeId = layer.recipeId ?? MogoDemo.recipes.first.id;
+    return switch (layer.place) {
+      MogoPlace.recipe => RecipeDetailScreen(
+        key: ValueKey('recipe-$recipeId'),
+        recipeId: recipeId,
+      ),
+      MogoPlace.cooking => CookingScreen(
+        key: ValueKey('cooking-$recipeId'),
+        recipeId: recipeId,
+      ),
       MogoPlace.search => const SearchScreen(),
       MogoPlace.pantry => const PantryScreen(),
       MogoPlace.addIngredient => const AddIngredientScreen(),
