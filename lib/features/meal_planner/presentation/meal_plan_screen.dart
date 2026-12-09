@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
-import '../../catalog/mogo_demo.dart';
 
 class MealPlanScreen extends StatefulWidget {
   const MealPlanScreen({super.key});
@@ -178,7 +178,7 @@ class _MealRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final recipe = MogoDemo.byId(meal.$3);
+    final recipe = MogoStoreScope.read(context).recipeById(meal.$3);
     return MogoSoftCard(
       onTap: () =>
           MogoScope.of(context).open(MogoPlace.recipe, recipeId: recipe.id),

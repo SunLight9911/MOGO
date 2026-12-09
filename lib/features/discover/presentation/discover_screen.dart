@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
-import '../../catalog/mogo_demo.dart';
 import '../../catalog/recipe_tile.dart';
 
 class DiscoverScreen extends StatefulWidget {
@@ -27,9 +27,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final saved = MogoDemo.recipes.where((recipe) => recipe.favorite).where((
-      recipe,
-    ) {
+    final store = MogoStoreScope.of(context);
+    final saved = store.recipes.where((recipe) {
+      if (!store.isFavorite(recipe.id)) {
+        return false;
+      }
       final meal = _filters[_filter];
       final matchesMeal =
           _filter == 0 || recipe.meal == meal || recipe.cuisine == meal;
@@ -97,11 +99,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: RecipeTile(recipe: saved[i], favorite: true)),
+                  Expanded(child: RecipeTile(recipe: saved[i])),
                   const SizedBox(width: 12),
                   Expanded(
                     child: i + 1 < saved.length
-                        ? RecipeTile(recipe: saved[i + 1], favorite: true)
+                        ? RecipeTile(recipe: saved[i + 1])
                         : const SizedBox.shrink(),
                   ),
                 ],

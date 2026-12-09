@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
-import '../../catalog/mogo_demo.dart';
 
 class PantryScreen extends StatelessWidget {
   const PantryScreen({super.key});
@@ -13,17 +13,14 @@ class PantryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final router = MogoScope.of(context);
-    const expiring = <(String, String, String)>[
-      ('33% Шингэн цөцгий', '250 мл үлдсэн', 'Маргааш'),
-      ('Шинэхэн бууцай', 'Багц (200 г)', '2 хоногийн дараа'),
-      ('Үхрийн шинэ татсан мах', '400 г', '3 хоногийн дараа'),
+    final store = MogoStoreScope.of(context);
+    final expiring = [
+      for (final item in store.pantry)
+        if (item.expiryLabel != null) item,
     ];
-    const stock = <(String, String)>[
-      ('Тахианы цээж мах', '500 грамм · 45 хоногийн нөөц'),
-      ('Өндөг', '8 ширхэг · 5 хоног үлдсэн'),
-      ('Пармезан бяслаг', '150 грамм · 12 хоног үлдсэн'),
-      ('Бөөрөнхий сонгино', '1.2 кг · Хуурай сэрүүн газар'),
-      ('Сармис', '4 хумс · 18 хоног хадгалагдана'),
+    final stock = [
+      for (final item in store.pantry)
+        if (item.expiryLabel == null) item,
     ];
 
     return MogoScreenScroll(
@@ -42,17 +39,24 @@ class PantryScreen extends StatelessWidget {
           style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
         ),
         const SizedBox(height: 12),
-        const Row(
+        Row(
           children: [
             Expanded(
-              child: _Count(value: '18', label: 'бэлэн орц'),
+              child: _Count(
+                value: '${store.pantry.length}',
+                label: 'бэлэн орц',
+              ),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Expanded(
-              child: _Count(value: '3', label: 'дуусах дөхсөн', alert: true),
+              child: _Count(
+                value: '${expiring.length}',
+                label: 'дуусах дөхсөн',
+                alert: true,
+              ),
             ),
-            SizedBox(width: 8),
-            Expanded(
+            const SizedBox(width: 8),
+            const Expanded(
               child: _Count(value: '14', label: 'жор боломжтой'),
             ),
           ],
@@ -75,13 +79,13 @@ class PantryScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(item.$1, style: MogoTypography.label),
-                        Text(item.$2, style: MogoTypography.caption),
+                        Text(item.label, style: MogoTypography.label),
+                        Text(item.detail, style: MogoTypography.caption),
                       ],
                     ),
                   ),
                   Text(
-                    item.$3,
+                    item.expiryLabel!,
                     style: MogoTypography.caption.copyWith(
                       color: MogoColors.coral,
                     ),
@@ -129,8 +133,8 @@ class PantryScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(item.$1, style: MogoTypography.label),
-                        Text(item.$2, style: MogoTypography.caption),
+                        Text(item.label, style: MogoTypography.label),
+                        Text(item.detail, style: MogoTypography.caption),
                       ],
                     ),
                   ),
@@ -187,7 +191,7 @@ class _Cookable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final recipe = MogoDemo.byId(recipeId);
+    final recipe = MogoStoreScope.read(context).recipeById(recipeId);
     return MogoSoftCard(
       padding: EdgeInsets.zero,
       onTap: () =>

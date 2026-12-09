@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -188,6 +189,12 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
               mogoToast(context, 'Орцын нэрээ оруулна уу.');
               return;
             }
+            MogoStoreScope.read(context).addPantryItem(
+              name: name,
+              label: name,
+              detail:
+                  '$_amount ${_units[_unit]} · ${_places[_place]} · ${_expiry[_expiryIndex]}',
+            );
             mogoToast(
               context,
               '$name · $_amount ${_units[_unit]} · ${_places[_place]} нэмэгдлээ.',

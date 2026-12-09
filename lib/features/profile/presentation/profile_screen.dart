@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -13,6 +14,9 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final router = MogoScope.of(context);
+    final store = MogoStoreScope.of(context);
+    final savedCount = store.favorites.length;
+    final pantryCount = store.pantry.length;
     return MogoScreenScroll(
       header: const MogoTopBar(pill: 'Discover'),
       children: [
@@ -47,15 +51,15 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const Row(
+        Row(
           children: [
             Expanded(
-              child: _Stat(value: '12', label: 'Хадгалсан'),
+              child: _Stat(value: '$savedCount', label: 'Хадгалсан'),
             ),
-            Expanded(
+            const Expanded(
               child: _Stat(value: '35', label: 'Хийсэн хоол'),
             ),
-            Expanded(
+            const Expanded(
               child: _Stat(value: '8', label: 'Цуглуулга'),
             ),
           ],
@@ -147,7 +151,7 @@ class ProfileScreen extends StatelessWidget {
         _Link(
           icon: Icons.favorite_rounded,
           title: 'Миний дуртай жорууд',
-          subtitle: '12 хадгалсан жор',
+          subtitle: '$savedCount хадгалсан жор',
           onTap: () => router.selectTab(MogoTabIndex.discover),
         ),
         _Link(
@@ -165,7 +169,7 @@ class ProfileScreen extends StatelessWidget {
         _Link(
           icon: Icons.kitchen_rounded,
           title: 'Миний гал тогооны нөөц',
-          subtitle: '18 бэлэн орц бүртгэлтэй',
+          subtitle: '$pantryCount бэлэн орц бүртгэлтэй',
           onTap: () => router.open(MogoPlace.pantry, showNav: true),
         ),
         const SizedBox(height: 8),

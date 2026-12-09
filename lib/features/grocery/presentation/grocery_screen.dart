@@ -1,28 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
-import '../../catalog/mogo_demo.dart';
 
-class GroceryScreen extends StatefulWidget {
+class GroceryScreen extends StatelessWidget {
   const GroceryScreen({super.key});
 
   @override
-  State<GroceryScreen> createState() => _GroceryScreenState();
-}
-
-class _GroceryScreenState extends State<GroceryScreen> {
-  late final List<bool> _checked = MogoDemo.grocery
-      .map((item) => item.checked)
-      .toList();
-
-  @override
   Widget build(BuildContext context) {
-    final done = _checked.where((value) => value).length;
-    final total = _checked.length;
+    final store = MogoStoreScope.of(context);
+    final items = store.grocery;
+    final done = items.where((item) => item.checked).length;
+    final total = items.length;
     final groups = <String>[];
-    for (final item in MogoDemo.grocery) {
+    for (final item in items) {
       if (!groups.contains(item.group)) {
         groups.add(item.group);
       }
@@ -73,19 +66,15 @@ class _GroceryScreenState extends State<GroceryScreen> {
         Align(
           alignment: Alignment.centerRight,
           child: TextButton(
-            onPressed: () => setState(() {
-              for (var i = 0; i < _checked.length; i++) {
-                _checked[i] = false;
-              }
-            }),
+            onPressed: store.uncheckAllGrocery,
             child: const Text('Дууссаныг арилгах'),
           ),
         ),
         for (final group in groups) ...[
           Text(group, style: MogoTypography.h3),
           const SizedBox(height: 8),
-          for (var i = 0; i < MogoDemo.grocery.length; i++)
-            if (MogoDemo.grocery[i].group == group)
+          for (var i = 0; i < items.length; i++)
+            if (items[i].group == group)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: MogoSoftCard(
@@ -94,27 +83,27 @@ class _GroceryScreenState extends State<GroceryScreen> {
                     vertical: 4,
                   ),
                   child: CheckboxListTile(
-                    value: _checked[i],
+                    value: items[i].checked,
                     onChanged: (value) =>
-                        setState(() => _checked[i] = value ?? false),
+                        store.setGroceryChecked(i, checked: value ?? false),
                     activeColor: MogoColors.sageDark,
                     checkboxShape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(6),
                     ),
                     title: Text(
-                      MogoDemo.grocery[i].name,
+                      items[i].name,
                       style: MogoTypography.label.copyWith(
-                        decoration: _checked[i]
+                        decoration: items[i].checked
                             ? TextDecoration.lineThrough
                             : null,
                       ),
                     ),
                     subtitle: Text(
-                      MogoDemo.grocery[i].note,
+                      items[i].note,
                       style: MogoTypography.caption,
                     ),
                     secondary: Text(
-                      MogoDemo.grocery[i].amount,
+                      items[i].amount,
                       style: MogoTypography.caption,
                     ),
                     controlAffinity: ListTileControlAffinity.leading,

@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/constants/mogo_copy.dart';
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
-import '../../catalog/mogo_demo.dart';
+import '../../catalog/mogo_recipe.dart';
 import '../../catalog/recipe_tile.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -38,10 +39,11 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final router = MogoScope.of(context);
-    final pasta = MogoDemo.byId('pasta');
+    final store = MogoStoreScope.of(context);
+    final pasta = store.recipeById('pasta');
     final picks = <MogoRecipe>[
-      MogoDemo.byId('khuushuur'),
-      MogoDemo.byId('noodles'),
+      store.recipeById('khuushuur'),
+      store.recipeById('noodles'),
     ];
 
     return MogoScreenScroll(
@@ -180,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     const Text('Миний гал тогоо', style: MogoTypography.h3),
                     Text(
-                      '8 орц бэлэн · 12 жор хийх боломжтой',
+                      '${store.pantry.length} орц бэлэн · 12 жор хийх боломжтой',
                       style: MogoTypography.caption,
                     ),
                   ],
@@ -304,10 +306,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: MogoTypography.caption.copyWith(
                         color: MogoColors.coral,
                         fontSize: 10,
+                        height: 1,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    Text('24', style: MogoTypography.h3.copyWith(fontSize: 16)),
+                    Text(
+                      '24',
+                      style: MogoTypography.h3.copyWith(
+                        fontSize: 16,
+                        height: 1,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -440,12 +449,11 @@ class _Hero extends StatelessWidget {
                         ),
                       ),
                       const Spacer(),
-                      const CircleAvatar(
-                        backgroundColor: MogoColors.white,
-                        child: Icon(
-                          Icons.favorite_rounded,
-                          color: MogoColors.coral,
-                        ),
+                      RecipeFavoriteButton(
+                        recipeId: recipe.id,
+                        iconSize: 24,
+                        padding: 8,
+                        background: MogoColors.white,
                       ),
                     ],
                   ),
@@ -496,9 +504,20 @@ class _Hero extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Text('+8 найз хийсэн', style: MogoTypography.caption),
-                    const Spacer(),
+                    Expanded(
+                      child: Text(
+                        '+8 найз хийсэн',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: MogoTypography.caption,
+                      ),
+                    ),
                     TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                       onPressed: () =>
                           MogoScope.of(context)
                               .open(MogoPlace.recipe, recipeId: recipe.id),

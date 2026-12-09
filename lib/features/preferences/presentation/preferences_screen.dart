@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/state/mogo_store.dart';
+import '../../../core/state/mogo_user_state.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -34,16 +36,28 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     ('60+ мин', 'Амралтын өдрийн зоог'),
   ];
 
-  final Set<int> _cuisine = <int>{0, 1};
-  final Set<int> _diet = <int>{0};
-  final List<String> _avoid = <String>[
-    'Самар',
-    'Хатуу сармис',
-    'Далайн сам хорхой',
-  ];
+  final Set<int> _cuisine = <int>{};
+  final Set<int> _diet = <int>{};
+  final List<String> _avoid = <String>[];
   int _time = 0;
   int _people = 2;
+  bool _hydrated = false;
   final TextEditingController _avoidInput = TextEditingController();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_hydrated) {
+      return;
+    }
+    _hydrated = true;
+    final preferences = MogoStoreScope.of(context).preferences;
+    _cuisine.addAll(preferences.cuisineIndexes);
+    _diet.addAll(preferences.dietIndexes);
+    _avoid.addAll(preferences.avoid);
+    _time = preferences.timeIndex;
+    _people = preferences.people;
+  }
 
   @override
   void dispose() {
@@ -205,6 +219,15 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         MogoWideButton(
           label: 'Сонголтыг хадгалах',
           onPressed: () {
+            MogoStoreScope.read(context).replacePreferences(
+              MogoPreferences(
+                cuisineIndexes: (_cuisine.toList()..sort()),
+                dietIndexes: (_diet.toList()..sort()),
+                avoid: List<String>.of(_avoid),
+                timeIndex: _time,
+                people: _people,
+              ),
+            );
             mogoToast(context, 'Хоолны сонголт хадгалагдлаа.');
             MogoScope.of(context).pop();
           },
