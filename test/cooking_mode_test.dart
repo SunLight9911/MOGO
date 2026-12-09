@@ -35,7 +35,7 @@ void main() {
     final recipe = MogoDemo.byId('khuushuur');
     final first = recipe.steps.first;
     final second = recipe.steps[1];
-    expect(first.timerSeconds, 180);
+    expect(first.timerSeconds, 600);
     expect(second.timerSeconds, 300);
 
     expect(
@@ -43,7 +43,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(first.title), findsWidgets);
-    expect(find.text('03:00'), findsOneWidget);
+    expect(find.text('10:00'), findsOneWidget);
     expect(find.text('${first.title} · таймер'), findsOneWidget);
     expect(find.text('Сармисны таймер'), findsNothing);
     expect(find.text(recipe.title), findsWidgets);
@@ -63,7 +63,7 @@ void main() {
     expect(find.text(second.title), findsOneWidget);
     expect(find.text('05:00'), findsOneWidget);
     expect(find.text('${second.title} · таймер'), findsOneWidget);
-    expect(find.text('03:00'), findsNothing);
+    expect(find.text('10:00'), findsNothing);
 
     for (var guard = 0; guard < recipe.steps.length; guard++) {
       if (find.text('Дуусгах').evaluate().isNotEmpty) {

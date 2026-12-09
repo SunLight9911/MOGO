@@ -7,6 +7,7 @@ import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
 import '../../catalog/mogo_demo.dart';
+import '../mogo_amount_label.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({super.key, required this.recipeId});
@@ -158,7 +159,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             title: Text(ingredients[i].label, style: MogoTypography.label),
             subtitle: Text(ingredients[i].note, style: MogoTypography.caption),
             secondary: Text(
-              '${(ingredients[i].amount * factor).round()} ${ingredients[i].unit}',
+              '${MogoAmountLabel.format(ingredients[i].amount * factor)} ${ingredients[i].unit}',
               style: MogoTypography.caption,
             ),
           ),
