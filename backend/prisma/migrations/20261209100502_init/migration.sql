@@ -1,3 +1,9 @@
+-- CreateSchema
+CREATE SCHEMA IF NOT EXISTS "public";
+
+-- CreateEnum
+CREATE TYPE "PantryCategory" AS ENUM ('Мах, уураг', 'Ногоо, жимс', 'Сүү, өндөг', 'Үр тариа');
+
 -- CreateTable
 CREATE TABLE "User" (
     "id" UUID NOT NULL,
@@ -35,8 +41,8 @@ CREATE TABLE "Recipe" (
     "meal" TEXT NOT NULL,
     "level" TEXT NOT NULL,
     "kcal" INTEGER NOT NULL,
-    "rating" DECIMAL(3,1) NOT NULL,
-    "image" TEXT NOT NULL,
+    "rating" DECIMAL(3,1),
+    "image" TEXT,
     "portions" TEXT NOT NULL,
     "baseServings" INTEGER NOT NULL,
 
@@ -138,7 +144,7 @@ CREATE TABLE "PantryItem" (
     "amount" DECIMAL(12,3) NOT NULL,
     "unit" TEXT NOT NULL,
     "note" TEXT NOT NULL DEFAULT '',
-    "category" TEXT NOT NULL,
+    "category" "PantryCategory" NOT NULL,
     "place" TEXT NOT NULL,
     "expiresAt" DATE,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -168,7 +174,7 @@ CREATE TABLE "Payment" (
     "status" TEXT NOT NULL DEFAULT 'pending',
     "idempotencyKey" TEXT,
     "qpayInvoiceId" TEXT,
-    "callbackToken" TEXT,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
     "qrText" TEXT NOT NULL DEFAULT '',
     "qrImage" TEXT NOT NULL DEFAULT '',
     "qPayShortUrl" TEXT NOT NULL DEFAULT '',
@@ -201,7 +207,7 @@ CREATE UNIQUE INDEX "RecipeStep_recipeId_position_key" ON "RecipeStep"("recipeId
 CREATE UNIQUE INDEX "MealPlan_userId_weekStart_key" ON "MealPlan"("userId", "weekStart");
 
 -- CreateIndex
-CREATE INDEX "GroceryItem_userId_ingredientName_unit_idx" ON "GroceryItem"("userId", "ingredientName", "unit");
+CREATE UNIQUE INDEX "GroceryItem_userId_ingredientName_unit_key" ON "GroceryItem"("userId", "ingredientName", "unit");
 
 -- CreateIndex
 CREATE INDEX "PantryItem_userId_name_idx" ON "PantryItem"("userId", "name");
@@ -256,3 +262,4 @@ ALTER TABLE "Preferences" ADD CONSTRAINT "Preferences_userId_fkey" FOREIGN KEY (
 
 -- AddForeignKey
 ALTER TABLE "Payment" ADD CONSTRAINT "Payment_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
