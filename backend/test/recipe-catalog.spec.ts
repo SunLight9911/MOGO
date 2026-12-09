@@ -66,6 +66,55 @@ describe("recipe catalog parsing", () => {
     expect(recipe.portions).toBe("2 хүний порц");
   });
 
+  it("rejects an unknown pantry category on a catalog row", () => {
+    expect(() =>
+      parseRecipe(
+        {
+          id: "bansh",
+          source: "fixture",
+          title: "Банш",
+          blurb: "Жишээ.",
+          cuisine: "Монгол амт",
+          meal: "Оройн хоол",
+          level: "Хялбар",
+          kcal: 400,
+          portions: 4,
+          baseServings: 4,
+          category: "Бусад",
+          tags: ["махтай"],
+          ingredients: [
+            { name: "мах", label: "Мах", note: "", amount: 500, unit: "г" },
+          ],
+          steps: [step],
+        },
+        0,
+      ),
+    ).toThrow(/Unknown pantry category "Бусад"/);
+  });
+
+  it("rejects a duplicate recipe id", () => {
+    const recipe = {
+      id: "bansh",
+      source: "fixture",
+      title: "Банш",
+      blurb: "Жишээ.",
+      cuisine: "Монгол амт",
+      meal: "Оройн хоол",
+      level: "Хялбар",
+      kcal: 400,
+      portions: 4,
+      baseServings: 4,
+      tags: ["махтай"],
+      ingredients: [
+        { name: "мах", label: "Мах", note: "", amount: 500, unit: "г" },
+      ],
+      steps: [step],
+    };
+    expect(() => parseCatalog(JSON.stringify([recipe, recipe]))).toThrow(
+      /Duplicate recipe id bansh/,
+    );
+  });
+
   it("parses the fixture catalog", () => {
     const raw = readFileSync(
       path.resolve(__dirname, "../prisma/fixtures/recipes.json"),

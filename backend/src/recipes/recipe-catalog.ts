@@ -1,3 +1,5 @@
+import { parsePantryCategory } from "../pantry/pantry-category";
+
 export type IngredientJson = {
   name: string;
   label: string;
@@ -149,6 +151,9 @@ export function parseRecipe(value: unknown, index: number): RecipeJson {
   if (!Array.isArray(steps) || steps.length === 0) {
     throw new Error(`${label}.steps must be a non-empty array`);
   }
+  if ("category" in record && record.category !== undefined) {
+    parsePantryCategory(record.category);
+  }
   return {
     id: requiredString(record, "id", label),
     source: requiredString(record, "source", label),
@@ -180,5 +185,13 @@ export function parseCatalog(raw: string): RecipeJson[] {
   if (!Array.isArray(list)) {
     throw new Error("Recipe file must be an array or { recipes: [] }");
   }
-  return list.map((item, index) => parseRecipe(item, index));
+  const recipes = list.map((item, index) => parseRecipe(item, index));
+  const seen = new Set<string>();
+  for (const recipe of recipes) {
+    if (seen.has(recipe.id)) {
+      throw new Error(`Duplicate recipe id ${recipe.id}`);
+    }
+    seen.add(recipe.id);
+  }
+  return recipes;
 }

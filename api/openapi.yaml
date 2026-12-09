@@ -2026,7 +2026,9 @@ components:
       description: |
         The four categories on the add-ingredient screen
         (`add_ingredient_screen.dart`). Each value is one string. The
-        comma is inside the label, not an enum separator.
+        comma is inside the label, not an enum separator. A value outside
+        this list is a validation error. It is not stored as another
+        category.
       enum:
         - "Мах, уураг"
         - "Ногоо, жимс"
