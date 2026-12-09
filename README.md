@@ -55,6 +55,8 @@ flutter test --coverage
 
 `dart format` only rewrites Dart sources. Design exports under `lib/design/` (HTML, PNG, and notes) and generated native plugin registrants are outside that check.
 
+`flutter test --coverage` runs the `*_test.dart` files in `test/` and writes `coverage/lcov.info`. It does not enforce a coverage minimum. Files under `integration_test/` are not part of that command: Flutter runs them only when that directory is passed, and they need a connected device, so CI does not run them yet. Format and analyze still include any Dart you add there.
+
 ## Data
 
 Catalog content is **mock and static**. Recipes, grocery rows, and related demo values live in [`lib/features/catalog/mogo_demo.dart`](lib/features/catalog/mogo_demo.dart). There is **no backend API**: nothing in the app loads meals, accounts, or lists from a server. Recipe photos are fixed image URLs in that prototype data, not a content service. Favorites, checks, and navigation stay on the device for the session.

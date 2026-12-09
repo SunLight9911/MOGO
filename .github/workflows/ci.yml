@@ -47,5 +47,8 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # `flutter test` with no path only runs *_test.dart under test/.
+      # integration_test/ is a device run (`flutter test integration_test`)
+      # and is left out of this job. Do not add a coverage minimum here.
       - name: Test
         run: flutter test --coverage
