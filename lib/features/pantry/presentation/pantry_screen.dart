@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -109,7 +110,10 @@ class PantryScreen extends StatelessWidget {
         MogoWideButton(
           label: 'Эдгээрээр хоол хийх',
           icon: Icons.auto_fix_high_rounded,
-          onPressed: () => router.open(MogoPlace.assistant),
+          onPressed: () => router.open(
+            MogoFeatures.showAssistant ? MogoPlace.assistant : MogoPlace.search,
+            showNav: !MogoFeatures.showAssistant,
+          ),
         ),
         const SizedBox(height: 16),
         const Text('Орцоор хийж болох хоол', style: MogoTypography.h3),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
@@ -137,7 +138,12 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
           const SizedBox(height: 10),
         ],
         MogoSoftCard(
-          onTap: () => mogoToast(context, 'Зууш нэмэх сонголт нээгдлээ.'),
+          onTap: () => mogoToast(
+            context,
+            MogoFeatures.snackComingSoon
+                ? MogoFeatures.comingSoon
+                : 'Зууш нэмэх сонголт нээгдлээ.',
+          ),
           child: const Row(
             children: [
               MogoIconDisc(icon: Icons.add_rounded, background: MogoColors.oat),

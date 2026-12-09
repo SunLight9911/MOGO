@@ -497,4 +497,19 @@ void main() {
     expectTarget(MogoCopy.addFavorite);
     expectTarget(MogoCopy.removeFavorite);
   });
+
+  testWidgets('a failed store load can be retried', (tester) async {
+    await tester.pumpWidget(MogoApp(repository: _BrokenRepository()));
+    await tester.pumpAndSettle();
+
+    expect(find.text(MogoCopy.loadingFailed), findsOneWidget);
+    expect(find.text(MogoCopy.homeGreeting), findsNothing);
+  });
+}
+
+class _BrokenRepository extends MogoMemoryRepository {
+  @override
+  Future<Set<String>> loadFavorites() async {
+    throw StateError('disk');
+  }
 }

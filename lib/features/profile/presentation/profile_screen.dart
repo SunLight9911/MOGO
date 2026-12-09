@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/constants/mogo_copy.dart';
+import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
@@ -17,6 +19,7 @@ class ProfileScreen extends StatelessWidget {
     final store = MogoStoreScope.of(context);
     final savedCount = store.favorites.length;
     final pantryCount = store.pantry.length;
+    final missingGrocery = store.grocery.where((item) => !item.checked).length;
     return MogoScreenScroll(
       header: const MogoTopBar(pill: 'Discover'),
       children: [
@@ -34,14 +37,22 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const Center(child: Text('Анударь Батбаяр', style: MogoTypography.h2)),
         Center(
           child: Text(
-            '@anudari.b · Гэрийн тогооч · 142 жор туршсан',
-            textAlign: TextAlign.center,
-            style: MogoTypography.caption,
+            MogoFeatures.showFakeProfile
+                ? 'Анударь Батбаяр'
+                : MogoCopy.profileTitle,
+            style: MogoTypography.h2,
           ),
         ),
+        if (MogoFeatures.showFakeProfile)
+          Center(
+            child: Text(
+              '@anudari.b · Гэрийн тогооч · 142 жор туршсан',
+              textAlign: TextAlign.center,
+              style: MogoTypography.caption,
+            ),
+          ),
         const SizedBox(height: 8),
         Center(
           child: OutlinedButton.icon(
@@ -56,12 +67,14 @@ class ProfileScreen extends StatelessWidget {
             Expanded(
               child: _Stat(value: '$savedCount', label: 'Хадгалсан'),
             ),
-            const Expanded(
-              child: _Stat(value: '35', label: 'Хийсэн хоол'),
-            ),
-            const Expanded(
-              child: _Stat(value: '8', label: 'Цуглуулга'),
-            ),
+            if (MogoFeatures.showFakeProfile) ...[
+              const Expanded(
+                child: _Stat(value: '35', label: 'Хийсэн хоол'),
+              ),
+              const Expanded(
+                child: _Stat(value: '8', label: 'Цуглуулга'),
+              ),
+            ],
           ],
         ),
         const SizedBox(height: 14),
@@ -81,29 +94,15 @@ class ProfileScreen extends StatelessWidget {
               child: Row(
                 children: [
                   const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'MOGO Premium',
-                          style: TextStyle(
-                            color: MogoColors.white,
-                            fontFamily: 'Nunito Sans',
-                            fontWeight: FontWeight.w800,
-                            fontSize: 18,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Хязгааргүй AI туслах, 7 хоногийн ухаалаг цэс, мастер тогоочийн жорууд.',
-                          style: TextStyle(
-                            color: MogoColors.white,
-                            fontFamily: 'Nunito Sans',
-                            fontSize: 13,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      'MOGO Premium тун удахгүй · Дэлгэрэнгүй',
+                      style: TextStyle(
+                        color: MogoColors.white,
+                        fontFamily: 'Nunito Sans',
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                        height: 1.35,
+                      ),
                     ),
                   ),
                   const Icon(
@@ -115,30 +114,32 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        const Text('Энэ сарын тойм', style: MogoTypography.h3),
-        const SizedBox(height: 8),
-        const MogoSoftCard(
-          child: Row(
-            children: [
-              MogoIconDisc(icon: Icons.local_fire_department_rounded),
-              SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('12 өдөр дараалсан', style: MogoTypography.label),
-                    Text(
-                      'Энэ сард нийт 24 өдөр эрүүл хооллосон',
-                      style: MogoTypography.caption,
-                    ),
-                  ],
+        if (MogoFeatures.showStreak) ...[
+          const SizedBox(height: 16),
+          const Text('Энэ сарын тойм', style: MogoTypography.h3),
+          const SizedBox(height: 8),
+          const MogoSoftCard(
+            child: Row(
+              children: [
+                MogoIconDisc(icon: Icons.local_fire_department_rounded),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('12 өдөр дараалсан', style: MogoTypography.label),
+                      Text(
+                        'Энэ сард нийт 24 өдөр эрүүл хооллосон',
+                        style: MogoTypography.caption,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Text('80%', style: MogoTypography.h3),
-            ],
+                Text('80%', style: MogoTypography.h3),
+              ],
+            ),
           ),
-        ),
+        ],
         const SizedBox(height: 16),
         const Text('Миний гал тогоо & хооллолт', style: MogoTypography.h3),
         const SizedBox(height: 8),
@@ -163,7 +164,7 @@ class ProfileScreen extends StatelessWidget {
         _Link(
           icon: Icons.checklist_rounded,
           title: 'Худалдан авах жагсаалт',
-          subtitle: '3 дутуу орц байна',
+          subtitle: '$missingGrocery дутуу орц байна',
           onTap: () => router.selectTab(MogoTabIndex.grocery),
         ),
         _Link(
@@ -174,27 +175,31 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         const Text('Тохиргоо & систем', style: MogoTypography.h3),
-        _Link(
-          icon: Icons.notifications_none_rounded,
-          title: 'Мэдэгдэл тохируулах',
-          onTap: () => mogoToast(context, 'Мэдэгдлийн тохиргоо хадгалагдана.'),
-        ),
+        if (MogoFeatures.showProfileAccountActions)
+          _Link(
+            icon: Icons.notifications_none_rounded,
+            title: 'Мэдэгдэл тохируулах',
+            onTap: () =>
+                mogoToast(context, 'Мэдэгдлийн тохиргоо хадгалагдана.'),
+          ),
         _Link(
           icon: Icons.language_rounded,
           title: 'Хэлний сонголт',
           subtitle: 'Монгол хэл',
           onTap: () => mogoToast(context, 'Одоогоор монгол хэл идэвхтэй.'),
         ),
-        _Link(
-          icon: Icons.shield_outlined,
-          title: 'Нууцлал & аюулгүй байдал',
-          onTap: () => mogoToast(context, 'Нууцлалын хуудас дараа нээгдэнэ.'),
-        ),
-        _Link(
-          icon: Icons.logout_rounded,
-          title: 'Системээс гарах',
-          onTap: () => mogoToast(context, 'Зочин горимд үлдлээ.'),
-        ),
+        if (MogoFeatures.showProfileAccountActions) ...[
+          _Link(
+            icon: Icons.shield_outlined,
+            title: 'Нууцлал & аюулгүй байдал',
+            onTap: () => mogoToast(context, 'Нууцлалын хуудас дараа нээгдэнэ.'),
+          ),
+          _Link(
+            icon: Icons.logout_rounded,
+            title: 'Системээс гарах',
+            onTap: () => mogoToast(context, 'Зочин горимд үлдлээ.'),
+          ),
+        ],
         const SizedBox(height: 8),
         Text(
           'MOGO Cooking Companion · Made with care for Mongolian home cooks',

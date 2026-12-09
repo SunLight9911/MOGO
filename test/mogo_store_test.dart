@@ -32,7 +32,8 @@ void main() {
       expect(store.preferences, MogoPreferences.defaults);
       expect(store.pantryHas('сармис'), isTrue);
       expect(store.pantryHas('феттучини'), isFalse);
-      expect(store.recipeById('missing').id, MogoDemo.recipes.first.id);
+      expect(store.tryRecipeById('missing'), isNull);
+      expect(() => store.recipeById('missing'), throwsArgumentError);
 
       final garlic = store.grocery.firstWhere((item) => item.name == 'Сармис');
       expect(garlic.checked, isFalse);
@@ -260,6 +261,22 @@ void main() {
       'pasta',
     ]);
   });
+
+  test('a failed save leaves favorites unchanged', () async {
+    final repository = _FailingFavoriteSave();
+    final store = await MogoStore.open(
+      repository: repository,
+      recipes: MogoDemo.recipes,
+    );
+    expect(store.isFavorite('khuushuur'), isFalse);
+
+    await expectLater(
+      store.toggleFavorite('khuushuur'),
+      throwsA(isA<StateError>()),
+    );
+    expect(store.isFavorite('khuushuur'), isFalse);
+    expect(repository.favoriteIds, isNot(contains('khuushuur')));
+  });
 }
 
 class _FakeRepository implements MogoRepository {
@@ -329,5 +346,13 @@ class _FakeRepository implements MogoRepository {
   Future<void> saveOnboardingSeen({required bool seen}) async {
     onboardingSeen = seen;
     onboardingSaves++;
+  }
+}
+
+class _FailingFavoriteSave extends _FakeRepository {
+  @override
+  Future<void> saveFavorites(Set<String> ids) async {
+    favoriteSaves++;
+    throw StateError('disk');
   }
 }

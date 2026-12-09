@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/mogo_copy.dart';
 import '../core/state/mogo_memory_repository.dart';
+import '../core/state/mogo_repository.dart';
 import '../core/state/mogo_store.dart';
 import '../core/theme/colors/mogo_colors.dart';
 import '../core/theme/theme/mogo_theme.dart';
@@ -10,9 +11,12 @@ import 'navigation/mogo_router.dart';
 import 'navigation/mogo_shell.dart';
 
 class MogoApp extends StatefulWidget {
-  const MogoApp({super.key, this.skipOnboarding = false});
+  const MogoApp({super.key, this.skipOnboarding = false, this.repository});
 
   final bool skipOnboarding;
+
+  /// When null, the app seeds an in-memory repository from the demo catalog.
+  final MogoRepository? repository;
 
   @override
   State<MogoApp> createState() => _MogoAppState();
@@ -21,6 +25,7 @@ class MogoApp extends StatefulWidget {
 class _MogoAppState extends State<MogoApp> {
   final MogoRouter _router = MogoRouter();
   MogoStore? _store;
+  Object? _loadError;
   late bool _showHome = widget.skipOnboarding;
 
   @override
@@ -30,16 +35,29 @@ class _MogoAppState extends State<MogoApp> {
   }
 
   Future<void> _loadStore() async {
-    final repository = MogoMemoryRepository.seeded();
-    final store = await MogoStore.open(
-      repository: repository,
-      recipes: repository.catalog,
-    );
-    if (!mounted) {
-      store.dispose();
-      return;
+    final repository = widget.repository ?? MogoMemoryRepository.seeded();
+    final recipes = repository is MogoMemoryRepository
+        ? repository.catalog
+        : MogoMemoryRepository.seeded().catalog;
+    try {
+      final store = await MogoStore.open(
+        repository: repository,
+        recipes: recipes,
+      );
+      if (!mounted) {
+        store.dispose();
+        return;
+      }
+      setState(() {
+        _store = store;
+        _loadError = null;
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _loadError = error);
     }
-    setState(() => _store = store);
   }
 
   @override
@@ -58,7 +76,26 @@ class _MogoAppState extends State<MogoApp> {
         debugShowCheckedModeBanner: false,
         theme: MogoTheme.light,
         color: MogoColors.cream,
-        home: const Scaffold(body: SizedBox.shrink()),
+        home: Scaffold(
+          body: Center(
+            child: _loadError == null
+                ? const CircularProgressIndicator()
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(MogoCopy.loadingFailed),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () {
+                          setState(() => _loadError = null);
+                          _loadStore();
+                        },
+                        child: const Text(MogoCopy.retry),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
       );
     }
     return MogoStoreScope(
