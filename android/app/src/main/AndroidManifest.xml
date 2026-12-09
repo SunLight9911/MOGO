@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Recipe photos use Image.network and must load in release builds. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="mogo"
         android:name="${applicationName}"
