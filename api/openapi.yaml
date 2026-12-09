@@ -37,9 +37,9 @@ info:
 
     QPay merchant credentials stay in the server environment. The callback
     is not proof of payment. The server confirms with QPay
-    `POST /v2/payment/check` before setting `paid`. The callback signature
-    is the `X-Mogo-Callback-Signature` header. The secret is never put in
-    the callback URL or the query string.
+    `POST /v2/payment/check` before setting `paid`. An optional
+    `X-Mogo-Callback-Signature` header does not identify QPay. The secret
+    is never put in the callback URL or the query string.
 
     `date-time` values are UTC instants in RFC 3339 with a `Z` offset.
     `format: date` values are calendar dates with no time and no offset.
@@ -233,6 +233,10 @@ paths:
         preferences, and payments. Returns 204. Every refresh token for
         the user is revoked. A later call with the same access token is
         401.
+
+        TODO(founder): whether payment rows should be deleted with the
+        account or kept for a financial audit is undecided. This operation
+        still deletes them. Do not change that until the founder decides.
       responses:
         "204":
           description: Account deleted.
@@ -875,8 +879,9 @@ paths:
            returns `201`. The `callback_url` sent to QPay has no secret
            in the path or the query string.
 
-        A `pending` invoice expires 15 minutes after `createdAt`. After
-        that the status is `expired` and step 2 does not reuse it. An
+        A `pending` invoice expires at `expiresAt`, which is `createdAt`
+        plus 15 minutes. After that the status is `expired` and step 2
+        does not reuse it. An
         `Idempotency-Key` is kept for 24 hours from that payment's
         `createdAt`. Inside that window a replay returns the same
         payment, including one that has expired. After 24 hours the key
@@ -934,21 +939,22 @@ paths:
 
         QPay calls the `callback_url` the server registered on the invoice.
         That URL has no credential in the path or the query string. This
-        route is not authenticated with a MOGO JWT. It requires
-        `X-Mogo-Callback-Signature`, an HMAC of the raw body (see that
-        header). A missing or invalid signature is `401`. The route is
-        rate limited; over the limit it returns `429` with `Retry-After`
-        and does not call QPay.
+        route is not authenticated with a MOGO JWT. QPay does not send
+        `X-Mogo-Callback-Signature`, and that header does not prove the
+        caller is QPay. If the header is present and the HMAC is missing,
+        stale, or wrong, the response is `401` and QPay is not called. If
+        the header is absent, the handler continues. The route is rate
+        limited; over the limit it returns `429` with `Retry-After` and
+        does not call QPay.
 
         Body shape, checked 2026-12-09: the QPay SDK invoices/payments pages
         describe `{ "invoice_id": "..." }`. A JavaScript example on that
         site reads `payment_id`. Official merchant v2 docs describe
         confirming with `POST /v2/payment/check` and do not, on the page
         that was read, pin a single JSON field. This operation accepts
-        either identifier. Extra properties are ignored. QPay's own POST
-        does not send this HMAC. The callback front door, which holds
-        `QPAY_CALLBACK_SECRET`, verifies the body and sets the header
-        before the application log line is written.
+        either identifier. Extra properties are ignored. The only proof
+        that a payment was made is the server calling QPay
+        `POST /v2/payment/check` before status becomes `paid`.
 
         The handler is idempotent. If the payment is already `paid`, it
         returns `200` and does not change `paidUntil` or call QPay again.
@@ -1110,16 +1116,20 @@ components:
     QPayCallbackSignature:
       name: X-Mogo-Callback-Signature
       in: header
-      required: true
+      required: false
       description: |
-        HMAC-SHA256 of the raw body. The value is
+        Optional HMAC-SHA256 of the raw body. This header does not prove
+        the caller is QPay, and QPay does not send it. The value is
         `t=<unix seconds>,v1=<64 lowercase hex chars>`. The signed message
         is the decimal timestamp, a period, and the raw body bytes. The
         key is the server environment variable `QPAY_CALLBACK_SECRET`.
         It is not a QPay credential and it is never placed in the callback
-        URL or the query string. `t` must be within 300 seconds of the
-        server clock. A missing, stale, or mismatched signature is 401.
-        Compare the hex in constant time.
+        URL or the query string. When the header is present, `t` must be
+        within 300 seconds of the server clock and the hex must match;
+        otherwise the response is 401 and QPay is not called. When the
+        header is absent, the handler still runs. Compare the hex in
+        constant time. Payment is granted only after QPay
+        `POST /v2/payment/check`.
       schema:
         type: string
         minLength: 20
@@ -2092,6 +2102,7 @@ components:
         - qPayShortUrl
         - urls
         - createdAt
+        - expiresAt
       properties:
         id:
           type: string
@@ -2132,6 +2143,13 @@ components:
         createdAt:
           type: string
           format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          description: |
+            Instant when a pending invoice stops being reusable. For a new
+            invoice this is createdAt plus 15 minutes. After this instant
+            the status is expired.
         paidAt:
           type: string
           format: date-time

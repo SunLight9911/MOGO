@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { assertQuickTag } from "../src/recipes/recipe-minutes";
 
 const catalogPath = path.resolve(
   __dirname,
@@ -172,6 +173,9 @@ async function main(): Promise<void> {
   }
   const prisma = new PrismaClient({ adapter: new PrismaPg(connectionString) });
   const { recipes, from } = await loadRecipes();
+  for (const recipe of recipes) {
+    assertQuickTag(recipe);
+  }
   try {
     await prisma.$transaction(async (tx) => {
       for (const recipe of recipes) {

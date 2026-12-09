@@ -156,22 +156,31 @@ model GroceryItem {
   recipe         Recipe?   @relation(fields: [recipeId], references: [id], onDelete: SetNull)
   createdAt      DateTime  @default(now())
 
-  @@index([userId, ingredientName, unit])
+  /// Manual rows may leave ingredientName or unit null. PostgreSQL treats
+  /// those nulls as distinct, so this constraint dedupes only complete keys.
+  @@unique([userId, ingredientName, unit])
+}
+
+enum PantryCategory {
+  meat_protein @map("Мах, уураг")
+  produce      @map("Ногоо, жимс")
+  dairy_eggs   @map("Сүү, өндөг")
+  grains       @map("Үр тариа")
 }
 
 model PantryItem {
-  id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @db.Uuid
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @db.Uuid
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   name      String
   label     String
-  amount    Decimal   @db.Decimal(12, 3)
+  amount    Decimal        @db.Decimal(12, 3)
   unit      String
-  note      String    @default("")
-  category  String
+  note      String         @default("")
+  category  PantryCategory
   place     String
-  expiresAt DateTime? @db.Date
-  createdAt DateTime  @default(now())
+  expiresAt DateTime?      @db.Date
+  createdAt DateTime       @default(now())
 
   @@index([userId, name])
 }
@@ -187,22 +196,23 @@ model Preferences {
 }
 
 model Payment {
-  id              String    @id @default(uuid()) @db.Uuid
-  userId          String    @db.Uuid
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  plan            String
-  amountMnt       Int
-  currency        String    @default("MNT")
-  status          String    @default("pending")
-  idempotencyKey  String?
-  qpayInvoiceId   String?   @unique
-  callbackToken   String?
-  qrText          String    @default("")
-  qrImage         String    @default("") @db.Text
-  qPayShortUrl    String    @default("")
-  urls            Json      @default("[]")
-  createdAt       DateTime  @default(now())
-  paidAt          DateTime?
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @db.Uuid
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan           String
+  amountMnt      Int
+  currency       String    @default("MNT")
+  status         String    @default("pending")
+  idempotencyKey String?
+  qpayInvoiceId  String?   @unique
+  /// Pending invoices expire at this instant: createdAt plus 15 minutes.
+  expiresAt      DateTime
+  qrText         String    @default("")
+  qrImage        String    @default("") @db.Text
+  qPayShortUrl   String    @default("")
+  urls           Json      @default("[]")
+  createdAt      DateTime  @default(now())
+  paidAt         DateTime?
 
   @@unique([userId, idempotencyKey])
   @@index([userId, plan, status])
