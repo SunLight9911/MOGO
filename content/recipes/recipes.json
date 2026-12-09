@@ -253,7 +253,7 @@
     "source": "https://www.mongolfood.info/en/recipes/tsuivan.html"
   },
   {
-    "id": "guriltai-shul",
+    "id": "guriltaishul",
     "title": "Гурилтай шөл",
     "blurb": "Ястай махны шөлөнд гар хэрчсэн гоймон, ногоо хийсэн дулаахан шөл.",
     "cuisine": "Монгол амт",
@@ -480,7 +480,7 @@
     "source": "https://www.mongolfood.info/en/recipes/bantan.html"
   },
   {
-    "id": "khorkhog-home",
+    "id": "khorkhoghome",
     "title": "Гэрийн хорхог",
     "blurb": "Зузаан тогоонд битүү жигнэсэн ястай мах, төмс, ногоо. Хотын гал тогоонд тохирсон хувилбар.",
     "cuisine": "Монгол амт",
@@ -593,7 +593,7 @@
     "source": "https://www.mongolfood.info/en/recipes/khorkhog.html"
   },
   {
-    "id": "suutei-tsai",
+    "id": "suuteitsai",
     "title": "Сүүтэй цай",
     "blurb": "Ногоон цай, сүү, давсаар самарч чанасан монгол цай.",
     "cuisine": "Монгол амт",
@@ -787,7 +787,7 @@
     "source": "https://www.mongolfood.info/en/recipes/boortsog.html"
   },
   {
-    "id": "budaatai-khuurga",
+    "id": "budaataikhuurga",
     "title": "Будаатай хуурга",
     "blurb": "Мах, өнгө өнгийн ногоог цагаан будаатай хуурсан өдөр тутмын хоол.",
     "cuisine": "Монгол амт",
@@ -920,7 +920,7 @@
     "source": "https://www.mongolfood.info/en/recipes/budaatai-khuurga.html"
   },
   {
-    "id": "chanasan-makh",
+    "id": "chanasanmakh",
     "title": "Чанасан мах",
     "blurb": "Ястай хонины махыг давстай усанд зөөлөн болтол чанасан уламжлалт хоол.",
     "cuisine": "Монгол амт",
@@ -1257,7 +1257,7 @@
     "source": "https://www.mongolfood.info/en/recipes/gambir.html"
   },
   {
-    "id": "ul-boov",
+    "id": "ulboov",
     "title": "Ул боов",
     "blurb": "Цагаан сарын ширээний хээтэй, шаргал ул боов. Гэртээ хийх жижиг хэмжээ.",
     "cuisine": "Монгол амт",
@@ -1357,7 +1357,7 @@
     "source": "https://www.mongolfood.info/en/recipes/ul-boov.html"
   },
   {
-    "id": "niislel-salat",
+    "id": "niislelsalat",
     "title": "Нийслэл салат",
     "blurb": "Чанасан төмс, лууван, өндөг, хиамыг майонезоор хольсон баярын салат.",
     "cuisine": "Монгол амт",
@@ -1489,7 +1489,7 @@
     "source": "https://bakukitchen.com/niislel-salad/"
   },
   {
-    "id": "suutei-budaa",
+    "id": "suuteibudaa",
     "title": "Сүүтэй будаа",
     "blurb": "Сүүнд зөөлөн болтол чанасан, цөцгийн тостой өглөөний будаа.",
     "cuisine": "Монгол амт",
@@ -1821,7 +1821,7 @@
     "source": "https://sonjasonlinecookbook.wordpress.com/mantou-mongolian-steamed-bun/"
   },
   {
-    "id": "banshtai-shul",
+    "id": "banshtaishul",
     "title": "Банштай шөл",
     "blurb": "Ястай махны шөлөнд жижиг банш чанасан баярын шөл.",
     "cuisine": "Монгол амт",
@@ -1940,7 +1940,7 @@
     "source": "https://soupfestivals.com/soups/banshtai-shol-mongolian-dumpling-soup"
   },
   {
-    "id": "makhan-khuurga",
+    "id": "makhankhuurga",
     "title": "Махан хуурга",
     "blurb": "Хонины мах, сонгино, лууван, чинжүүг өндөр галд түргэн хуурч будаатай дагуулсан хоол.",
     "cuisine": "Монгол амт",
@@ -2082,7 +2082,7 @@
     "source": "https://passportplate.com/recipes/khuurga/"
   },
   {
-    "id": "banshtai-tsai",
+    "id": "banshtaitsai",
     "title": "Банштай цай",
     "blurb": "Будаатай сүүтэй цайнд жижиг банш чанасан Цагаан сарын өглөөний цай.",
     "cuisine": "Монгол амт",
@@ -2214,7 +2214,7 @@
     "source": "https://www.mongolfood.info/en/recipes/banshtai-tsai.html"
   },
   {
-    "id": "spaghetti-carbonara",
+    "id": "spaghetticarbonara",
     "title": "Карбонара спагетти",
     "blurb": "Өндөгний шар, пармезан, шаржигнуур утсан махтай тослог спагетти.",
     "cuisine": "Итали зоог",
@@ -2630,7 +2630,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Minestrone_alla_Casalinga"
   },
   {
-    "id": "mushroom-risotto",
+    "id": "mushroomrisotto",
     "title": "Мөөгтэй ризотто",
     "blurb": "Ногооны шөлөөр аажим болгосон, пармезантай зөөлөн мөөгтэй будаа.",
     "cuisine": "Итали зоог",
@@ -2845,7 +2845,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Bruschetta"
   },
   {
-    "id": "panna-cotta",
+    "id": "pannacotta",
     "title": "Жимсний соустай панна котта",
     "blurb": "Цөцгий, сүүгээр хийсэн зөөлөн тогтмол амттан, улаан жимсний соустай.",
     "cuisine": "Итали зоог",
@@ -2943,7 +2943,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Panna_Cotta_with_Red_Fruit_Sauce"
   },
   {
-    "id": "caprese-salad",
+    "id": "capresesalad",
     "title": "Капрезе салат",
     "blurb": "Улаан лооль, моцарелла, базиликийг давхцуулан өрсөн энгийн итали салат.",
     "cuisine": "Итали зоог",
@@ -3032,7 +3032,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Caprese_Salad"
   },
   {
-    "id": "veggie-pizza",
+    "id": "veggiepizza",
     "title": "Ногоотой пицца",
     "blurb": "Бэлэн ул дээр мөөг, чинжүү, бууцай, хоёр төрлийн бяслаг тавьсан пицца.",
     "cuisine": "Итали зоог",
@@ -3180,7 +3180,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Veggie_Pizza"
   },
   {
-    "id": "egg-fried-rice",
+    "id": "eggfriedrice",
     "title": "Өндөгтэй шарсан будаа",
     "blurb": "Өмнөх өдрийн будаагаар хийх, ногоо, өндөгтэй түргэн хуурга.",
     "cuisine": "Ази хоол",
@@ -3307,7 +3307,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Fried_Rice"
   },
   {
-    "id": "pad-thai",
+    "id": "padthai",
     "title": "Тахиатай пад тай",
     "blurb": "Будааны гоймон, тахиа, өндөг, самартай исгэлэн чихэрлэг тай хуурга.",
     "cuisine": "Ази хоол",
@@ -3468,7 +3468,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Pad_Thai"
   },
   {
-    "id": "miso-soup",
+    "id": "misosoup",
     "title": "Тофутай мисо шөл",
     "blurb": "Мисо, тофу, мөөг, далайн замагтай хөнгөн япон шөл.",
     "cuisine": "Ази хоол",
@@ -3563,7 +3563,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Miso_Soup"
   },
   {
-    "id": "japanese-chicken-curry",
+    "id": "japanesechickencurry",
     "title": "Япон маягийн тахианы карри",
     "blurb": "Төмс, лууван, тахиатай, зутангаар өтгөрүүлсэн зөөлөн амттай карри.",
     "cuisine": "Ази хоол",
@@ -4000,7 +4000,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Pork_Gyoza"
   },
   {
-    "id": "kung-pao-chicken",
+    "id": "kungpaochicken",
     "title": "Кун пао тахиа",
     "blurb": "Тахиа, газрын самар, чинжүүг исгэлэн амтлаг соусаар хуурсан хятад хоол.",
     "cuisine": "Ази хоол",
@@ -4168,7 +4168,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Kung_Pao_Chicken"
   },
   {
-    "id": "fluffy-pancakes",
+    "id": "fluffypancakes",
     "title": "Хөвсгөр панкейк",
     "blurb": "Өндөгний цагааныг хөөсрүүлж хийсэн зузаан, зөөлөн панкейк.",
     "cuisine": "Америк хоол",
@@ -4268,7 +4268,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Pancakes_(North_American)"
   },
   {
-    "id": "oat-porridge",
+    "id": "oatporridge",
     "title": "Гадилтай овъёосны будаа",
     "blurb": "Сүү, устай чанасан овъёос, гадил, зөгийн балтай өглөөний будаа.",
     "cuisine": "Европ хоол",
@@ -4356,7 +4356,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Oat_Porridge"
   },
   {
-    "id": "french-omelette",
+    "id": "frenchomelette",
     "title": "Франц омлет",
     "blurb": "Дотроо зөөлөн, гадна талдаа өнгө оруулалгүй эвхсэн омлет.",
     "cuisine": "Европ хоол",
@@ -4577,7 +4577,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Shakshuka"
   },
   {
-    "id": "french-toast",
+    "id": "frenchtoast",
     "title": "Франц шарсан талх",
     "blurb": "Өндөг, сүүнд дүрж цөцгийн тосонд шарсан шанцайтай талх.",
     "cuisine": "Европ хоол",
@@ -4671,7 +4671,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:French_Toast"
   },
   {
-    "id": "greek-salad",
+    "id": "greeksalad",
     "title": "Грек салат",
     "blurb": "Улаан лооль, өргөст хэмх, чидун, фета бяслагтай шинэхэн салат.",
     "cuisine": "Газар дундын хоол",
@@ -4780,7 +4780,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Greek_Salad"
   },
   {
-    "id": "chicken-caesar-salad",
+    "id": "chickencaesarsalad",
     "title": "Тахиатай цезарь салат",
     "blurb": "Шарсан тахиа, шаржигнуур талх, пармезан, зөөлөн өндөгтэй салат.",
     "cuisine": "Америк хоол",
@@ -4907,7 +4907,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Caesar_Salad"
   },
   {
-    "id": "cucumber-tomato-salad",
+    "id": "cucumbertomatosalad",
     "title": "Өргөст хэмх, улаан лоолийн салат",
     "blurb": "Гурван орцтой, тосоор амталсан энгийн зуны салат.",
     "cuisine": "Европ хоол",
@@ -5129,7 +5129,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Borscht"
   },
   {
-    "id": "pumpkin-soup",
+    "id": "pumpkinsoup",
     "title": "Хулууны нухаш шөл",
     "blurb": "Хулуу, төмс, луувангаар хийсэн гөлгөр, зөөлөн нухаш шөл.",
     "cuisine": "Европ хоол",
@@ -5250,7 +5250,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Pumpkin_Soup"
   },
   {
-    "id": "red-lentil-soup",
+    "id": "redlentilsoup",
     "title": "Улаан сэвэг зарамтай шөл",
     "blurb": "Сэвэг зарам, лууван, сармистай, нимбэгээр амталсан өтгөн шөл.",
     "cuisine": "Газар дундын хоол",
@@ -5358,7 +5358,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Red_Lentil_Soup"
   },
   {
-    "id": "fudge-brownies",
+    "id": "fudgebrownies",
     "title": "Шоколадтай брауни",
     "blurb": "Какаогоор хийсэн, дотроо нягт чийглэг шоколадтай боов.",
     "cuisine": "Америк хоол",
@@ -5457,7 +5457,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Fudge_Brownies"
   },
   {
-    "id": "banana-bread",
+    "id": "bananabread",
     "title": "Гадилтай кекс",
     "blurb": "Боловсорсон гадилаар хийсэн чийглэг, анхилуун кекс талх.",
     "cuisine": "Америк хоол",
@@ -5570,7 +5570,7 @@
     "source": "https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I"
   },
   {
-    "id": "apple-cake",
+    "id": "applecake",
     "title": "Алимтай бялуу",
     "blurb": "Шанцай, задийн үнэртэй, алимтай зөөлөн бялуу.",
     "cuisine": "Европ хоол",

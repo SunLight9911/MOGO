@@ -102,7 +102,9 @@ const stepKeys = <String>{'title', 'body', 'timeLabel', 'timerSeconds'};
 
 const stepOptionalKeys = <String>{'tip'};
 
-final idPattern = RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$');
+// api/openapi.yaml components.parameters.RecipeId and
+// components.schemas.Recipe.properties.id both use "^[a-z][a-z0-9]*$".
+final idPattern = RegExp(r'^[a-z][a-z0-9]*$');
 final ingredientNamePattern = RegExp(r'^[а-яёөү]+(?: [а-яёөү]+)*$');
 final latinPattern = RegExp(r'[A-Za-z]');
 final sourcePattern = RegExp(r'^https?://\S+$');
@@ -202,10 +204,16 @@ void main() {
       contains('id collides with existing demo recipe: pasta'),
     );
 
+    final hyphenated = validRecipe()..['id'] = 'guriltai-shul';
+    expect(
+      schemaErrors([hyphenated], const {}).join('\n'),
+      contains(r'id must match ^[a-z][a-z0-9]*$'),
+    );
+
     final duplicate = validRecipe();
     expect(
       schemaErrors([duplicate, validRecipe()], const {}),
-      contains('duplicate id: sample-dish'),
+      contains('duplicate id: sampledish'),
     );
 
     final latin = validRecipe()..['title'] = 'Pasta хоол';
@@ -376,7 +384,7 @@ List<String> schemaErrors(List<dynamic> data, Set<String> demoIds) {
 
 Map<String, dynamic> validRecipe() {
   return <String, dynamic>{
-    'id': 'sample-dish',
+    'id': 'sampledish',
     'title': 'Жишээ хоол',
     'blurb': 'Богино тайлбар.',
     'cuisine': 'Монгол амт',
@@ -495,7 +503,7 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
     final source = recipe['source'] as String;
 
     if (!idPattern.hasMatch(id)) {
-      err('$where: id must be kebab-case ascii');
+      err('$where: id must match ^[a-z][a-z0-9]*\$');
     }
     for (final entry in <String, String>{
       'title': title,
