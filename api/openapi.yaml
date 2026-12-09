@@ -1,0 +1,1895 @@
+openapi: 3.0.3
+info:
+  title: MOGO API
+  version: 0.1.0
+  description: |
+    Contract v0.1 for the MOGO meal-planning client. No server implements
+    this file yet. Field names on `Recipe`, `Ingredient`, and `RecipeStep`
+    match the Flutter types introduced on PR #4 and adjusted on PR #5
+    (`MogoRecipe`, `MogoIngredient`, `MogoRecipeStep` in
+    `lib/features/catalog/mogo_demo.dart`). `origin/main` at the time of
+    writing does not have ingredients, steps, tags, or `baseServings`.
+    See `docs/backend-audit.md`.
+
+    `minutes` is always sent. Its value is the PR #5 getter: the sum of
+    each step's `timerSeconds` (a missing timer counts as 0), divided by
+    60, rounded to the nearest integer. A step with no timer does not add
+    time. The tag `хурдан` is valid only when that value is at most 20
+    (`MogoDemo.quickMinutes`).
+
+    Ingredient `name` is the canonical match key from the Dart comment:
+    lowercase, trimmed, single spaces, no amount and no preparation.
+    `label`, `note`, `amount`, and `unit` are what the cook sees.
+    `amount` is a number sized for `baseServings`. Grocery `amount` is a
+    different field: one display string.
+
+    `favorite` is the caller's flag, mapped onto `MogoRecipe.favorite`.
+    It is not a global column. Anonymous recipe reads send `false`.
+
+    Passwords are hashed with argon2id and are never returned. Access and
+    refresh tokens are JWTs. The access token lifetime in this contract is
+    900 seconds. The refresh token lifetime is 2592000 seconds (30 days).
+    Refresh tokens carry a `jti` that the server stores so logout and
+    rotation can revoke them.
+
+    QPay merchant credentials stay in the server environment. The callback
+    is not proof of payment. The server confirms with QPay
+    `POST /v2/payment/check` before setting `paid`.
+servers:
+  - url: http://localhost:3000
+    description: Local NestJS process. Nothing in this repository listens here yet.
+tags:
+  - name: Auth
+    description: Register, login, refresh, and logout.
+  - name: Users
+    description: The signed-in user.
+  - name: Recipes
+    description: Read-only recipe catalog.
+  - name: Favorites
+    description: Per-user saved recipes.
+  - name: Meal plans
+    description: One plan per Monday-start week.
+  - name: Grocery
+    description: Shopping list. `amount` is a display string.
+  - name: Pantry
+    description: Ingredients the household has on hand.
+  - name: Preferences
+    description: Cuisine, diet, avoid-list, cook time, and servings.
+  - name: Payments
+    description: QPay invoices for MOGO Premium. Amounts come from server configuration.
+security:
+  - bearerAuth: []
+paths:
+  /v1/auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      summary: Create an account and a session.
+      description: |
+        Returns an access token, a refresh token, and the new user.
+        A duplicate email is `409` `email_taken`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Account created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /v1/auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Exchange email and password for a session.
+      description: |
+        Unknown email and wrong password both return `401`
+        `invalid_credentials` with the same message.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Session started.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+  /v1/auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refreshSession
+      summary: Rotate a refresh token.
+      description: |
+        Accepts the current refresh JWT and returns a new pair. The
+        presented refresh `jti` is revoked. Reusing a revoked refresh
+        token revokes the rest of that user's refresh tokens and returns
+        `401` `invalid_refresh`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: New token pair.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenPair"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: Revoke the presented refresh token.
+      description: |
+        The body carries the refresh token so a caller whose access token
+        has expired can still log out. The access token is not required.
+        An already-revoked refresh token still returns `204`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "204":
+          description: Refresh token revoked.
+        "400":
+          $ref: "#/components/responses/ValidationError"
+  /v1/users/me:
+    get:
+      tags: [Users]
+      operationId: getCurrentUser
+      summary: Read the signed-in user.
+      responses:
+        "200":
+          description: Current user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    patch:
+      tags: [Users]
+      operationId: updateCurrentUser
+      summary: Update the signed-in user's display name or locale.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: Updated user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/recipes:
+    get:
+      tags: [Recipes]
+      operationId: listRecipes
+      summary: List recipes, with search, filters, and pagination.
+      description: |
+        Public. When an access token is sent, `favorite` reflects that
+        user. Without a token, `favorite` is false. `favorite=true` without
+        a token returns `401`.
+
+        `q` matches `title`, `blurb`, `cuisine`, `meal`, ingredient `name`,
+        and ingredient `label`, case-insensitive. This is wider than the
+        current search screen, which reads only title, cuisine, and meal.
+
+        `tags` is a conjunction: the recipe must carry every requested tag.
+        `ingredients` are canonical `name` values. `ingredientMatch=all`
+        requires every name. `ingredientMatch=any` (default) requires one.
+        `meal`, `cuisine`, and `level` are exact strings. `maxMinutes`
+        keeps recipes whose `minutes` is less than or equal to the value.
+        The search screen's "< 25 мин" chip is `maxMinutes=24` because that
+        screen uses a strict less-than against 25.
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+        - name: q
+          in: query
+          description: Free-text search, trimmed. Empty is ignored.
+          schema:
+            type: string
+            maxLength: 100
+        - name: tags
+          in: query
+          description: Tag conjunction. Repeat the parameter for each tag.
+          style: form
+          explode: true
+          schema:
+            type: array
+            maxItems: 10
+            items:
+              $ref: "#/components/schemas/RecipeTag"
+        - name: ingredients
+          in: query
+          description: Canonical ingredient `name` values.
+          style: form
+          explode: true
+          schema:
+            type: array
+            maxItems: 40
+            items:
+              $ref: "#/components/schemas/CanonicalName"
+        - name: ingredientMatch
+          in: query
+          schema:
+            type: string
+            enum: [any, all]
+            default: any
+        - name: meal
+          in: query
+          description: Exact `Recipe.meal`. Observed values include Өглөөний цай, Өдрийн хоол, Оройн хоол, and Амттан.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 40
+        - name: cuisine
+          in: query
+          description: Exact `Recipe.cuisine`. This vocabulary is not the preference-screen cuisine list.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 80
+        - name: level
+          in: query
+          description: Exact `Recipe.level`. Observed values are Хялбар, Хурдан, Дунд, and Дунд зэрэг.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 40
+        - name: maxMinutes
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1440
+        - name: favorite
+          in: query
+          description: When true, only the caller's favorites. Requires a bearer token.
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: One page of recipes. Each item is a full `Recipe`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecipePage"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/recipes/{recipeId}:
+    get:
+      tags: [Recipes]
+      operationId: getRecipe
+      summary: Read one recipe.
+      description: |
+        Unknown ids return `404` `recipe_not_found`. The Flutter helper
+        `MogoDemo.byId` currently falls back to the first recipe. API
+        clients should not copy that fallback.
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/RecipeId"
+      responses:
+        "200":
+          description: The recipe.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/favorites:
+    get:
+      tags: [Favorites]
+      operationId: listFavorites
+      summary: List the caller's favorite recipes.
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Favorite recipes. Every item has `favorite` true.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecipePage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/favorites/{recipeId}:
+    put:
+      tags: [Favorites]
+      operationId: addFavorite
+      summary: Mark a recipe as a favorite.
+      description: Idempotent. Saving an existing favorite returns the recipe with `favorite` true.
+      parameters:
+        - $ref: "#/components/parameters/RecipeId"
+      responses:
+        "200":
+          description: The recipe, with `favorite` true.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Favorites]
+      operationId: removeFavorite
+      summary: Remove a favorite.
+      description: Idempotent. Removing a recipe that is not a favorite still returns `204`. An unknown recipe id returns `404`.
+      parameters:
+        - $ref: "#/components/parameters/RecipeId"
+      responses:
+        "204":
+          description: Favorite removed, or it was already absent.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/meal-plans/{weekStart}:
+    get:
+      tags: [Meal plans]
+      operationId: getMealPlan
+      summary: Read the plan for one week.
+      description: |
+        `weekStart` is the Monday of the week, `YYYY-MM-DD`. Any other
+        weekday is `400` `validation_error`. A week the user has not edited
+        returns seven dates and an empty slot list for each date, not `404`.
+      parameters:
+        - $ref: "#/components/parameters/WeekStart"
+      responses:
+        "200":
+          description: The week.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MealPlan"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      tags: [Meal plans]
+      operationId: replaceMealPlan
+      summary: Replace every slot in the week.
+      description: |
+        The seven `days[].date` values are `weekStart` through the following
+        Sunday, in order. Slots omitted from the body are deleted. A
+        `recipeId` that is not in the catalog is `404` `recipe_not_found`.
+      parameters:
+        - $ref: "#/components/parameters/WeekStart"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MealPlanWrite"
+      responses:
+        "200":
+          description: The stored week.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MealPlan"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/meal-plans/{weekStart}/slots:
+    post:
+      tags: [Meal plans]
+      operationId: addMealSlot
+      summary: Add one slot to a day in the week.
+      description: The slot `date` must fall inside the week. At most 8 slots per date.
+      parameters:
+        - $ref: "#/components/parameters/WeekStart"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MealSlotWrite"
+      responses:
+        "201":
+          description: Created slot.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MealSlot"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/meal-plans/{weekStart}/slots/{slotId}:
+    patch:
+      tags: [Meal plans]
+      operationId: updateMealSlot
+      summary: Update one slot.
+      parameters:
+        - $ref: "#/components/parameters/WeekStart"
+        - $ref: "#/components/parameters/SlotId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MealSlotPatch"
+      responses:
+        "200":
+          description: Updated slot.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MealSlot"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Meal plans]
+      operationId: deleteMealSlot
+      summary: Delete one slot.
+      parameters:
+        - $ref: "#/components/parameters/WeekStart"
+        - $ref: "#/components/parameters/SlotId"
+      responses:
+        "204":
+          description: Slot deleted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/grocery-items:
+    get:
+      tags: [Grocery]
+      operationId: listGroceryItems
+      summary: List the caller's grocery rows.
+      description: Order is `group`, then creation order, so the screen can keep its section headers.
+      parameters:
+        - name: checked
+          in: query
+          description: When set, only rows with this checked state.
+          schema:
+            type: boolean
+        - name: group
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 80
+      responses:
+        "200":
+          description: Grocery rows.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GroceryItem"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Grocery]
+      operationId: createGroceryItem
+      summary: Add a grocery row.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GroceryItemWrite"
+      responses:
+        "201":
+          description: Created row.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroceryItem"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      tags: [Grocery]
+      operationId: deleteGroceryItems
+      summary: Delete grocery rows by checked state.
+      description: |
+        The screen button "Дууссаныг арилгах" currently unchecks every row.
+        This operation deletes rows instead, which matches the label.
+        `checked=true` deletes completed rows. `checked=false` deletes open
+        rows. Omitting `checked` is `400`.
+      parameters:
+        - name: checked
+          in: query
+          required: true
+          schema:
+            type: boolean
+      responses:
+        "204":
+          description: Matching rows deleted.
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/meal-plans/{weekStart}/grocery-items:
+    post:
+      tags: [Grocery]
+      operationId: groceryFromMealPlan
+      summary: Add grocery rows for a week's recipes.
+      description: |
+        Reads the caller's plan for `weekStart` and appends one grocery row
+        per recipe ingredient. The path sits on the meal plan so it is not
+        confused with `/v1/grocery-items/{itemId}`. Grocery `name` is the
+        ingredient `label`. Grocery `amount` is a display string built from
+        the numeric amount and `unit` (for example `250` and `г` become
+        `250 г`). `note` is the ingredient `note`. `ingredientName` stores
+        the canonical `name`. `group` is `Бусад` because `MogoIngredient`
+        has no grocery group. Rows are not summed: grocery `amount` is a
+        string, so two lines for the same food stay two lines. Checked rows
+        the user already has are left in place.
+      parameters:
+        - $ref: "#/components/parameters/WeekStart"
+      responses:
+        "201":
+          description: Rows created from the plan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroceryImport"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/grocery-items/{itemId}:
+    patch:
+      tags: [Grocery]
+      operationId: updateGroceryItem
+      summary: Update a grocery row.
+      description: Used to toggle `checked` and to edit the display fields.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GroceryItemPatch"
+      responses:
+        "200":
+          description: Updated row.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GroceryItem"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Grocery]
+      operationId: deleteGroceryItem
+      summary: Delete one grocery row.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "204":
+          description: Row deleted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/pantry-items:
+    get:
+      tags: [Pantry]
+      operationId: listPantryItems
+      summary: List pantry items.
+      responses:
+        "200":
+          description: Pantry items, soonest expiry first. Items with no expiry follow.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PantryItem"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Pantry]
+      operationId: createPantryItem
+      summary: Add a pantry item.
+      description: |
+        The add-ingredient screen has one text field. Send that string as
+        `label`. Send the same string as `name` until the client can supply
+        a canonical key. Matching against recipes uses `name` the way the
+        `MogoIngredient` comment describes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PantryItemWrite"
+      responses:
+        "201":
+          description: Created item.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PantryItem"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/pantry-items/{itemId}:
+    patch:
+      tags: [Pantry]
+      operationId: updatePantryItem
+      summary: Update a pantry item.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PantryItemPatch"
+      responses:
+        "200":
+          description: Updated item.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PantryItem"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Pantry]
+      operationId: deletePantryItem
+      summary: Delete a pantry item.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "204":
+          description: Item deleted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/preferences:
+    get:
+      tags: [Preferences]
+      operationId: getPreferences
+      summary: Read food preferences.
+      description: A user who has never saved preferences receives empty lists, `cookTime` null, and `servings` 2 (the screen default).
+      responses:
+        "200":
+          description: Preferences.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Preferences"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      tags: [Preferences]
+      operationId: replacePreferences
+      summary: Replace food preferences.
+      description: |
+        The avoid-list is text the user typed. The server may later hide a
+        recipe whose ingredient `name` or `label` equals an entry. It does
+        not decide that a recipe is safe.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Preferences"
+      responses:
+        "200":
+          description: Stored preferences.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Preferences"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/payments/qpay/invoices:
+    post:
+      tags: [Payments]
+      operationId: createQPayInvoice
+      summary: Create a QPay invoice for a premium plan.
+      description: |
+        The client sends a plan code. The server looks up the amount in
+        tugrik from its own configuration (`PREMIUM_MONTHLY_AMOUNT_MNT`,
+        `PREMIUM_YEARLY_AMOUNT_MNT`). The Premium screen strings `₮119,000`
+        and `₮19,900` are prototype copy and are not this lookup.
+
+        When the amount is unset, the response is `409` `payments_unconfigured`
+        and no QPay call is made. When it is set, the server calls QPay
+        `POST /v2/invoice` with server credentials and returns the QR payload
+        and deep links. `premium.active` stays false until a later payment
+        check reports the invoice paid.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInvoiceRequest"
+      responses:
+        "201":
+          description: Invoice created. Status is `pending`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "502":
+          description: QPay rejected or did not answer the invoice call. Nothing was marked paid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/payments/qpay/callback:
+    post:
+      tags: [Payments]
+      operationId: qpayCallback
+      summary: Receive a QPay payment callback.
+      description: |
+        QPay calls the `callback_url` the server registered on the invoice.
+        This route is public. It is not authenticated with a MOGO JWT.
+
+        Body shape, checked 2026-12-09: the QPay SDK invoices/payments pages
+        describe `{ "invoice_id": "..." }`. A JavaScript example on that
+        site reads `payment_id`. Official merchant v2 docs describe
+        confirming with `POST /v2/payment/check` and do not, on the page
+        that was read, pin a single JSON field. This operation accepts
+        either identifier. Extra properties are ignored.
+
+        The handler loads the MOGO payment by QPay invoice id, calls QPay
+        `POST /v2/payment/check` with `object_type` `INVOICE`, and sets
+        `paid` only when that check reports a paid amount covering the
+        invoice. It then sets `premium.active` on the owning user. A body
+        that names an unknown invoice returns `200` and changes nothing, so
+        the route does not tell a caller which ids exist. The response is
+        not a grant of premium by itself.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QPayCallback"
+      responses:
+        "200":
+          description: Callback accepted. Payment status changes only after a successful QPay check.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QPayCallbackAck"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+  /v1/payments/{paymentId}:
+    get:
+      tags: [Payments]
+      operationId: getPayment
+      summary: Read a payment the caller created.
+      description: |
+        Returns the stored status. Clients poll this after opening a QPay
+        deep link. A payment owned by another user is `404`.
+      parameters:
+        - $ref: "#/components/parameters/PaymentId"
+      responses:
+        "200":
+          description: Payment.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Access JWT in the `Authorization` header. Claims include `sub`
+        (user id), `typ` (`access`), and `exp`. This scheme is not the
+        QPay merchant token. QPay credentials never leave the server.
+  parameters:
+    Page:
+      name: page
+      in: query
+      description: 1-based page index.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      description: Page size.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+    RecipeId:
+      name: recipeId
+      in: path
+      required: true
+      description: Catalog slug. The demo ids are pasta, khuushuur, noodles, avocado, teriyaki, salmon, pesto, seafood, mushroom, buuz, cake, eggs, and soup.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
+        pattern: "^[a-z][a-z0-9]*$"
+    WeekStart:
+      name: weekStart
+      in: path
+      required: true
+      description: Monday of the week, YYYY-MM-DD. Other weekdays are rejected.
+      schema:
+        type: string
+        format: date
+    SlotId:
+      name: slotId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PaymentId:
+      name: paymentId
+      in: path
+      required: true
+      description: MOGO payment id, not the QPay invoice id.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    ValidationError:
+      description: The body or a parameter failed validation.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: validation_error
+              message: Request validation failed.
+              details:
+                - field: password
+                  message: Must be at least 8 characters.
+    Unauthorized:
+      description: Missing, expired, or rejected credentials.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: The resource does not exist for this caller.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: The request conflicts with stored state.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    RateLimited:
+      description: Too many attempts. Retry after the indicated delay.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+    ErrorBody:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Stable machine code.
+          enum:
+            - validation_error
+            - invalid_credentials
+            - invalid_refresh
+            - unauthorized
+            - email_taken
+            - recipe_not_found
+            - not_found
+            - payments_unconfigured
+            - qpay_unavailable
+            - rate_limited
+        message:
+          type: string
+          minLength: 1
+          maxLength: 300
+        details:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/FieldError"
+    FieldError:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        field:
+          type: string
+          description: Dot path of the invalid field, when the error is tied to one.
+          maxLength: 120
+        message:
+          type: string
+          minLength: 1
+          maxLength: 300
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          $ref: "#/components/schemas/Email"
+        password:
+          $ref: "#/components/schemas/Password"
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: Optional name. The profile screen's static person is not a default.
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          $ref: "#/components/schemas/Email"
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Checked against the argon2id hash. Length cap matches registration.
+    RefreshRequest:
+      type: object
+      additionalProperties: false
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+          minLength: 1
+          maxLength: 4096
+    Email:
+      type: string
+      format: email
+      minLength: 3
+      maxLength: 254
+    Password:
+      type: string
+      minLength: 8
+      maxLength: 128
+      format: password
+      description: Stored as an argon2id hash. Never returned by any operation.
+    TokenPair:
+      type: object
+      additionalProperties: false
+      required: [tokenType, accessToken, refreshToken, expiresIn, refreshExpiresIn]
+      properties:
+        tokenType:
+          type: string
+          enum: [Bearer]
+        accessToken:
+          type: string
+          minLength: 1
+          description: JWT with typ `access`.
+        refreshToken:
+          type: string
+          minLength: 1
+          description: JWT with typ `refresh` and a server-tracked jti.
+        expiresIn:
+          type: integer
+          minimum: 1
+          description: Access token lifetime in seconds. Contract default 900.
+          example: 900
+        refreshExpiresIn:
+          type: integer
+          minimum: 1
+          description: Refresh token lifetime in seconds. Contract default 2592000.
+          example: 2592000
+    AuthSession:
+      type: object
+      additionalProperties: false
+      required: [tokens, user]
+      properties:
+        tokens:
+          $ref: "#/components/schemas/TokenPair"
+        user:
+          $ref: "#/components/schemas/User"
+    User:
+      type: object
+      additionalProperties: false
+      required: [id, email, displayName, locale, premium, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          $ref: "#/components/schemas/Email"
+        displayName:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 80
+        locale:
+          type: string
+          description: BCP 47 language tag. The client copy is Mongolian.
+          enum: [mn]
+          default: mn
+        premium:
+          $ref: "#/components/schemas/PremiumStatus"
+        createdAt:
+          type: string
+          format: date-time
+    UpdateUserRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        displayName:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 80
+          description: Send null to clear the name.
+        locale:
+          type: string
+          enum: [mn]
+    PremiumStatus:
+      type: object
+      additionalProperties: false
+      required: [active]
+      properties:
+        active:
+          type: boolean
+          description: True only after a QPay payment check has covered a premium invoice.
+        plan:
+          type: string
+          nullable: true
+          enum: [premium_monthly, premium_yearly]
+          description: Null when the user has no paid plan. Same codes as PremiumPlan.
+        paidUntil:
+          type: string
+          format: date-time
+          nullable: true
+    PremiumPlan:
+      type: string
+      enum: [premium_monthly, premium_yearly]
+    RecipePage:
+      type: object
+      additionalProperties: false
+      required: [items, page, limit, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recipe"
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 50
+        total:
+          type: integer
+          minimum: 0
+    Recipe:
+      type: object
+      additionalProperties: false
+      description: |
+        JSON shape of `MogoRecipe` after PR #5. `minutes` is included so a
+        `main` client can read the field it stores today, and so a list
+        tile does not have to recompute it. A PR #5 client that rebuilds
+        `minutes` from `steps` must get the same integer.
+      required:
+        - id
+        - title
+        - blurb
+        - cuisine
+        - meal
+        - minutes
+        - level
+        - kcal
+        - rating
+        - image
+        - portions
+        - baseServings
+        - ingredients
+        - steps
+        - tags
+        - favorite
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: "^[a-z][a-z0-9]*$"
+          example: pasta
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        blurb:
+          type: string
+          minLength: 1
+          maxLength: 500
+        cuisine:
+          type: string
+          minLength: 1
+          maxLength: 80
+          example: Итали зоог
+        meal:
+          type: string
+          minLength: 1
+          maxLength: 40
+          example: Оройн хоол
+        minutes:
+          type: integer
+          minimum: 0
+          maximum: 1440
+          description: Rounded sum of step timers, in minutes.
+          example: 20
+        level:
+          type: string
+          minLength: 1
+          maxLength: 40
+          example: Хялбар
+        kcal:
+          type: integer
+          minimum: 0
+          maximum: 20000
+        rating:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 5
+        image:
+          type: string
+          format: uri
+          maxLength: 2000
+        portions:
+          type: string
+          minLength: 1
+          maxLength: 40
+          description: Display text such as `2 хүний порц`. The count is `baseServings`.
+          example: 2 хүний порц
+        baseServings:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Portion count the ingredient amounts are written for.
+          example: 2
+        ingredients:
+          type: array
+          minItems: 1
+          maxItems: 80
+          items:
+            $ref: "#/components/schemas/Ingredient"
+        steps:
+          type: array
+          minItems: 1
+          maxItems: 40
+          description: Cook order. Index 0 is step 1.
+          items:
+            $ref: "#/components/schemas/RecipeStep"
+        tags:
+          type: array
+          minItems: 1
+          maxItems: 10
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/RecipeTag"
+        favorite:
+          type: boolean
+          description: True when the caller has saved this recipe.
+    Ingredient:
+      type: object
+      additionalProperties: false
+      description: "MogoIngredient. name is the canonical key. amount is a number."
+      required: [name, label, note, amount, unit]
+      properties:
+        name:
+          $ref: "#/components/schemas/CanonicalName"
+        label:
+          type: string
+          minLength: 1
+          maxLength: 120
+          example: Тахианы цээж мах
+        note:
+          type: string
+          maxLength: 200
+          example: жижиг шоо дөрвөлжин хэрчсэн
+        amount:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100000
+          description: Quantity for `baseServings`, before the client scales it.
+          example: 250
+        unit:
+          type: string
+          minLength: 1
+          maxLength: 32
+          description: Demo units include г, мл, ш, хумс, халбага, чимх, and зүсэм.
+          example: г
+    CanonicalName:
+      type: string
+      minLength: 1
+      maxLength: 80
+      description: |
+        Lowercase, trimmed, single spaces, no amount and no preparation.
+        The same food uses the same key on every recipe. PR #5 uses `гурил`
+        for both flour labels. PR #4 still uses `хуушуурын гурил` and
+        `буузны гурил`; seed data for this contract follows PR #5.
+      example: тахианы цээж
+    RecipeStep:
+      type: object
+      additionalProperties: false
+      description: "`MogoRecipeStep`. Omit `timerSeconds` or send null when the step has no countdown."
+      required: [title, body, timeLabel]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        timeLabel:
+          type: string
+          minLength: 1
+          maxLength: 40
+          description: Short label such as `8 мин` or `Бэлэн`.
+          example: 8 мин
+        timerSeconds:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 86400
+          example: 480
+        tip:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 500
+    RecipeTag:
+      type: string
+      description: "`MogoDemo.tagVocabulary` on PR #4 and PR #5."
+      enum:
+        - эрүүл
+        - цагаан хоол
+        - хурдан
+        - өглөө
+        - орой
+        - амттан
+        - монгол
+        - итали
+        - ази
+        - махтай
+    MealPlan:
+      type: object
+      additionalProperties: false
+      required: [weekStart, days]
+      properties:
+        weekStart:
+          type: string
+          format: date
+          example: "2026-12-07"
+        days:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items:
+            $ref: "#/components/schemas/MealPlanDay"
+    MealPlanDay:
+      type: object
+      additionalProperties: false
+      required: [date, slots]
+      properties:
+        date:
+          type: string
+          format: date
+        slots:
+          type: array
+          maxItems: 8
+          items:
+            $ref: "#/components/schemas/MealSlot"
+    MealSlot:
+      type: object
+      additionalProperties: false
+      required: [id, date, meal, time, recipeId]
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        meal:
+          $ref: "#/components/schemas/SlotMeal"
+        time:
+          $ref: "#/components/schemas/ClockTime"
+        recipeId:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: "^[a-z][a-z0-9]*$"
+        note:
+          type: string
+          nullable: true
+          maxLength: 80
+          description: Optional badge such as `Бэлэн`. Calorie text stays on `Recipe.kcal`.
+    MealPlanWrite:
+      type: object
+      additionalProperties: false
+      required: [days]
+      properties:
+        days:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items:
+            $ref: "#/components/schemas/MealPlanDayWrite"
+    MealPlanDayWrite:
+      type: object
+      additionalProperties: false
+      required: [date, slots]
+      properties:
+        date:
+          type: string
+          format: date
+        slots:
+          type: array
+          maxItems: 8
+          items:
+            $ref: "#/components/schemas/MealSlotWrite"
+    MealSlotWrite:
+      type: object
+      additionalProperties: false
+      required: [date, meal, time, recipeId]
+      properties:
+        date:
+          type: string
+          format: date
+        meal:
+          $ref: "#/components/schemas/SlotMeal"
+        time:
+          $ref: "#/components/schemas/ClockTime"
+        recipeId:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: "^[a-z][a-z0-9]*$"
+        note:
+          type: string
+          nullable: true
+          maxLength: 80
+    MealSlotPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        date:
+          type: string
+          format: date
+        meal:
+          $ref: "#/components/schemas/SlotMeal"
+        time:
+          $ref: "#/components/schemas/ClockTime"
+        recipeId:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: "^[a-z][a-z0-9]*$"
+        note:
+          type: string
+          nullable: true
+          maxLength: 80
+    SlotMeal:
+      type: string
+      description: |
+        Row label on the plan screen. `Зууш` is the snack row. It is not a
+        `Recipe.meal` value. The other four match recipe meals.
+      enum:
+        - Өглөөний цай
+        - Өдрийн хоол
+        - Оройн хоол
+        - Амттан
+        - Зууш
+    ClockTime:
+      type: string
+      description: Local wall time `HH:MM`, 24-hour.
+      pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+      example: "08:00"
+    GroceryItem:
+      type: object
+      additionalProperties: false
+      description: |
+        The demo record is `name`, `note`, `amount` (string), `checked`,
+        and `group`. `id`, `ingredientName`, and `recipeId` are server
+        fields the record does not have.
+      required: [id, name, note, amount, checked, group]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Display name. Demo values include Сонгино and Тахианы цээж мах.
+        note:
+          type: string
+          maxLength: 200
+        amount:
+          type: string
+          minLength: 1
+          maxLength: 40
+          description: Display string such as `500 г` or `2 хумс`. Not the numeric ingredient amount.
+          example: 500 г
+        checked:
+          type: boolean
+        group:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: Demo groups are Ногоо, жимс; Мах, уураг; Сүү, цагаан идээ; Үр тариа, амтлагч. Imports use Бусад.
+        ingredientName:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 80
+          description: Canonical ingredient `name` when the row came from a recipe.
+        recipeId:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 64
+          pattern: "^[a-z][a-z0-9]*$"
+    GroceryItemWrite:
+      type: object
+      additionalProperties: false
+      required: [name, note, amount, group]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        note:
+          type: string
+          maxLength: 200
+        amount:
+          type: string
+          minLength: 1
+          maxLength: 40
+        checked:
+          type: boolean
+          default: false
+        group:
+          type: string
+          minLength: 1
+          maxLength: 80
+        ingredientName:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 80
+        recipeId:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 64
+          pattern: "^[a-z][a-z0-9]*$"
+    GroceryItemPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        note:
+          type: string
+          maxLength: 200
+        amount:
+          type: string
+          minLength: 1
+          maxLength: 40
+        checked:
+          type: boolean
+        group:
+          type: string
+          minLength: 1
+          maxLength: 80
+        ingredientName:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 80
+        recipeId:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 64
+          pattern: "^[a-z][a-z0-9]*$"
+    GroceryImport:
+      type: object
+      additionalProperties: false
+      required: [created, items]
+      properties:
+        created:
+          type: integer
+          minimum: 0
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GroceryItem"
+    PantryItem:
+      type: object
+      additionalProperties: false
+      required: [id, name, label, amount, unit, note, category, place, expiresAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          $ref: "#/components/schemas/CanonicalName"
+        label:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: The add-ingredient text field ("Орцын нэр").
+        amount:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100000
+          description: The add screen clamps an integer to 0–5000. The API accepts a finer number.
+        unit:
+          $ref: "#/components/schemas/PantryUnit"
+        note:
+          type: string
+          maxLength: 200
+        category:
+          $ref: "#/components/schemas/PantryCategory"
+        place:
+          $ref: "#/components/schemas/PantryPlace"
+        expiresAt:
+          type: string
+          format: date
+          nullable: true
+    PantryItemWrite:
+      type: object
+      additionalProperties: false
+      required: [name, label, amount, unit, category, place]
+      properties:
+        name:
+          $ref: "#/components/schemas/CanonicalName"
+        label:
+          type: string
+          minLength: 1
+          maxLength: 120
+        amount:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100000
+        unit:
+          $ref: "#/components/schemas/PantryUnit"
+        note:
+          type: string
+          maxLength: 200
+          default: ""
+        category:
+          $ref: "#/components/schemas/PantryCategory"
+        place:
+          $ref: "#/components/schemas/PantryPlace"
+        expiresAt:
+          type: string
+          format: date
+          nullable: true
+    PantryItemPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          $ref: "#/components/schemas/CanonicalName"
+        label:
+          type: string
+          minLength: 1
+          maxLength: 120
+        amount:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100000
+        unit:
+          $ref: "#/components/schemas/PantryUnit"
+        note:
+          type: string
+          maxLength: 200
+        category:
+          $ref: "#/components/schemas/PantryCategory"
+        place:
+          $ref: "#/components/schemas/PantryPlace"
+        expiresAt:
+          type: string
+          format: date
+          nullable: true
+    PantryUnit:
+      type: string
+      description: Units on the add-ingredient screen.
+      enum: [г, кг, мл, л, ш, боодол]
+    PantryCategory:
+      type: string
+      description: Categories on the add-ingredient screen. Grocery groups use a different list.
+      enum: [Мах, уураг, Ногоо, жимс, Сүү, өндөг, Үр тариа]
+    PantryPlace:
+      type: string
+      description: Storage places on the add-ingredient screen.
+      enum: [Хөргөгч, Хөлдөөгч, Шүүгээ]
+    Preferences:
+      type: object
+      additionalProperties: false
+      required: [cuisines, diets, avoid, cookTime, servings]
+      properties:
+        cuisines:
+          type: array
+          maxItems: 20
+          uniqueItems: true
+          description: |
+            Preference-screen labels. Current screen values are Монгол уламжлалт,
+            Итали & Газар дундын, Ази, Франц & Европ, Мексик & Латин, and Энэтхэг.
+            These are not `Recipe.cuisine` values.
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+        diets:
+          type: array
+          maxItems: 20
+          uniqueItems: true
+          description: |
+            Current screen values are Тэнцвэртэй эрүүл хоол, Өндөр уураг,
+            Бага нүүрс ус, Цагаан хоолтон, and Кето.
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+        avoid:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          description: Ingredients or seasonings the user typed. Not a medical allergy record.
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+        cookTime:
+          type: string
+          nullable: true
+          description: One band from the preferences screen, or null when unset.
+          enum:
+            - 15–20 мин
+            - 30–45 мин
+            - 60+ мин
+        servings:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: "Порцын үндсэн хэмжээ. The screen clamps this range."
+          example: 2
+    CreateInvoiceRequest:
+      type: object
+      additionalProperties: false
+      required: [plan]
+      properties:
+        plan:
+          $ref: "#/components/schemas/PremiumPlan"
+    Payment:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - plan
+        - amountMnt
+        - currency
+        - status
+        - qpayInvoiceId
+        - qrText
+        - qrImage
+        - qPayShortUrl
+        - urls
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: MOGO payment id. Sent to QPay as `sender_invoice_no`.
+        plan:
+          $ref: "#/components/schemas/PremiumPlan"
+        amountMnt:
+          type: integer
+          minimum: 1
+          description: Server-configured tugrik amount. Not the Premium screen copy.
+        currency:
+          type: string
+          enum: [MNT]
+        status:
+          type: string
+          enum: [pending, paid, cancelled, expired]
+        qpayInvoiceId:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: QPay `invoice_id`.
+        qrText:
+          type: string
+          description: QPay `qr_text`.
+        qrImage:
+          type: string
+          description: QPay `qr_image`, base64-encoded PNG without a data-URI prefix.
+        qPayShortUrl:
+          type: string
+          format: uri
+          description: QPay `qPay_shortUrl`.
+        urls:
+          type: array
+          description: QPay `urls` deep links.
+          items:
+            $ref: "#/components/schemas/QPayDeepLink"
+        createdAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+    QPayDeepLink:
+      type: object
+      additionalProperties: false
+      required: [name, description, logo, link]
+      properties:
+        name:
+          type: string
+          description: Bank or wallet name from QPay `urls[].name`.
+        description:
+          type: string
+        logo:
+          type: string
+          format: uri
+        link:
+          type: string
+          description: "Deep link from QPay urls[].link. May be a custom scheme, so it is not format uri."
+    QPayCallback:
+      type: object
+      description: |
+        Inbound QPay body. At least one of `invoice_id` or `payment_id` is
+        present. Other properties QPay may add are allowed and ignored.
+      minProperties: 1
+      additionalProperties: true
+      anyOf:
+        - required: [invoice_id]
+        - required: [payment_id]
+      properties:
+        invoice_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: QPay invoice id, as described by the QPay SDK callback section.
+        payment_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Present in one QPay SDK example. The server still verifies with payment check.
+    QPayCallbackAck:
+      type: object
+      additionalProperties: false
+      required: [received]
+      properties:
+        received:
+          type: boolean
+          enum: [true]
