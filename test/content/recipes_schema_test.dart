@@ -108,6 +108,27 @@ final idPattern = RegExp(r'^[a-z][a-z0-9]*$');
 final ingredientNamePattern = RegExp(r'^[а-яёөү]+(?: [а-яёөү]+)*$');
 final latinPattern = RegExp(r'[A-Za-z]');
 final sourcePattern = RegExp(r'^https?://\S+$');
+
+// License identifiers stored on source.license. CC-BY-SA-4.0 is the
+// Wikibooks text license (https://en.wikibooks.org/wiki/Wikibooks:Copyrights).
+// MOGO-original means the recipe has no third-party source.
+const allowedLicenses = <String>{
+  'CC-BY-4.0',
+  'CC-BY-SA-3.0',
+  'CC-BY-SA-4.0',
+  'CC0-1.0',
+  'public-domain',
+  'MOGO-original',
+};
+
+const sourceKeys = <String>{
+  'title',
+  'url',
+  'author',
+  'license',
+  'licenseUrl',
+  'modified',
+};
 final rangePattern = RegExp(r'\d+\s*[–—-]\s*\d+');
 final durationPattern = RegExp(r'(\d+(?:[.,]\d+)?)\s*(цаг|минут|мин|секунд)');
 
@@ -231,8 +252,36 @@ void main() {
     final blankSource = validRecipe()..['source'] = '  ';
     expect(
       schemaErrors([blankSource], const {}).join('\n'),
-      contains('source must be a non-empty URL'),
+      contains('source has the wrong type'),
     );
+
+    final missingLicense = validRecipe();
+    (missingLicense['source'] as Map<String, Object?>).remove('license');
+    expect(
+      schemaErrors([missingLicense], const {}).join('\n'),
+      contains('license'),
+    );
+
+    final outsideLicense = validRecipe();
+    (outsideLicense['source'] as Map<String, Object?>)['license'] = 'MIT';
+    expect(
+      schemaErrors([outsideLicense], const {}).join('\n'),
+      contains('license MIT is not allowed'),
+    );
+
+    final ccWithoutCredit = validRecipe();
+    ccWithoutCredit['source'] = <String, Object?>{
+      'title': 'Cookbook:Example',
+      'url': null,
+      'author': null,
+      'license': 'CC-BY-SA-4.0',
+      'licenseUrl': null,
+      'modified': true,
+    };
+    final ccErrors = schemaErrors([ccWithoutCredit], const {}).join('\n');
+    expect(ccErrors, contains('source url'));
+    expect(ccErrors, contains('author'));
+    expect(ccErrors, contains('licenseUrl'));
 
     final storedMinutes = validRecipe()..['minutes'] = 5;
     expect(
@@ -417,7 +466,14 @@ Map<String, dynamic> validRecipe() {
         'timerSeconds': null,
       },
     ],
-    'source': 'https://example.com/sample',
+    'source': <String, Object?>{
+      'title': 'MOGO',
+      'url': null,
+      'author': null,
+      'license': 'MOGO-original',
+      'licenseUrl': null,
+      'modified': false,
+    },
   };
 }
 
@@ -500,7 +556,7 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
     final tags = recipe['tags'] as List<dynamic>;
     final ingredients = recipe['ingredients'] as List<dynamic>;
     final steps = recipe['steps'] as List<dynamic>;
-    final source = recipe['source'] as String;
+    final source = recipe['source'];
 
     if (!idPattern.hasMatch(id)) {
       err('$where: id must match ^[a-z][a-z0-9]*\$');
@@ -540,10 +596,7 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
     } else if (portions != baseServings) {
       err('$where: portions must equal baseServings');
     }
-    final sourceText = source.trim();
-    if (sourceText.isEmpty || !sourcePattern.hasMatch(sourceText)) {
-      err('$where: source must be a non-empty URL');
-    }
+    _checkSource(source, where, err);
     if (cuisine == mongolCuisine) mongol++;
 
     if (tags.isEmpty) {
@@ -767,6 +820,61 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
   return errors;
 }
 
+void _checkSource(
+  Object? raw,
+  String where,
+  void Function(String message) err,
+) {
+  if (raw is! Map) {
+    err('$where: source must be an object');
+    return;
+  }
+  final keys = raw.keys.map((key) => '$key').toSet();
+  if (keys.length != sourceKeys.length || !keys.containsAll(sourceKeys)) {
+    final expected = sourceKeys.toList()..sort();
+    err('$where: source keys must be $expected');
+  }
+  final title = raw['title'];
+  if (title is! String || title.trim().isEmpty) {
+    err('$where: source title must be a non-empty string');
+  }
+  if (raw['modified'] is! bool) {
+    err('$where: source modified must be a bool');
+  }
+  final license = raw['license'];
+  if (license is! String || !allowedLicenses.contains(license)) {
+    err('$where: license $license is not allowed');
+    return;
+  }
+  if (license == 'MOGO-original') {
+    if (raw['url'] != null) {
+      err('$where: original recipe must not have a url');
+    }
+    if (raw['author'] != null) {
+      err('$where: original recipe must not have an author');
+    }
+    if (raw['licenseUrl'] != null) {
+      err('$where: original recipe must not have a licenseUrl');
+    }
+    if (raw['modified'] != false) {
+      err('$where: original recipe modified must be false');
+    }
+    return;
+  }
+  final url = raw['url'];
+  final author = raw['author'];
+  final licenseUrl = raw['licenseUrl'];
+  if (url is! String || !sourcePattern.hasMatch(url)) {
+    err('$where: license requires a source url');
+  }
+  if (author is! String || author.trim().isEmpty) {
+    err('$where: license requires an author');
+  }
+  if (licenseUrl is! String || !sourcePattern.hasMatch(licenseUrl)) {
+    err('$where: license requires a licenseUrl');
+  }
+}
+
 bool _matchesRequiredType(String key, Object? value) {
   switch (key) {
     case 'id':
@@ -775,8 +883,9 @@ bool _matchesRequiredType(String key, Object? value) {
     case 'cuisine':
     case 'meal':
     case 'level':
-    case 'source':
       return value is String;
+    case 'source':
+      return value is Map;
     case 'kcal':
     case 'baseServings':
     case 'portions':
