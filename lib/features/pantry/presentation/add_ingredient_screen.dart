@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/constants/mogo_features.dart';
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -185,10 +186,23 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
         MogoWideButton(
           label: 'Гал тогоонд нэмэх',
           icon: Icons.add_circle_outline_rounded,
-          onPressed: () {
+          onPressed: () async {
             final name = _name.text.trim();
             if (name.isEmpty) {
               mogoToast(context, 'Орцын нэрээ оруулна уу.');
+              return;
+            }
+            final added = await MogoStoreScope.read(context).addPantryItem(
+              name: name,
+              label: name,
+              detail:
+                  '$_amount ${_units[_unit]} · ${_places[_place]} · ${_expiry[_expiryIndex]}',
+            );
+            if (!context.mounted) {
+              return;
+            }
+            if (!added) {
+              mogoToast(context, 'Энэ орц аль хэдийн бүртгэлтэй');
               return;
             }
             mogoToast(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/state/mogo_store.dart';
 import '../../features/assistant/presentation/assistant_screen.dart';
-import '../../features/catalog/mogo_demo.dart';
 import '../../features/cooking/presentation/cooking_screen.dart';
 import '../../features/discover/presentation/discover_screen.dart';
 import '../../features/grocery/presentation/grocery_screen.dart';
@@ -53,7 +53,7 @@ class MogoShell extends StatelessWidget {
             for (final layer in router.stack)
               Material(
                 color: Theme.of(context).scaffoldBackgroundColor,
-                child: _layerPage(layer),
+                child: _layerPage(context, layer),
               ),
           ],
         ),
@@ -70,8 +70,9 @@ class MogoShell extends StatelessWidget {
     );
   }
 
-  Widget _layerPage(MogoLayer layer) {
-    final recipeId = layer.recipeId ?? MogoDemo.recipes.first.id;
+  Widget _layerPage(BuildContext context, MogoLayer layer) {
+    final recipeId =
+        layer.recipeId ?? MogoStoreScope.read(context).recipes.first.id;
     return switch (layer.place) {
       MogoPlace.recipe => RecipeDetailScreen(
         key: ValueKey('recipe-$recipeId'),

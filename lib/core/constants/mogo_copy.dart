@@ -48,6 +48,7 @@ abstract final class MogoCopy {
 
   static const String retry = 'Дахин оролдох';
   static const String loading = 'Ачаалж байна';
+  static const String loadingFailed = 'Ачаалж чадсангүй';
   static const String clear = 'Арилгах';
   static const String searchHint = 'Хайх';
   static const String addFavorite = 'Дуртайд нэмэх';

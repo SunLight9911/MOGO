@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/constants/mogo_copy.dart';
 import '../../../core/constants/mogo_features.dart';
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -15,6 +16,10 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final router = MogoScope.of(context);
+    final store = MogoStoreScope.of(context);
+    final savedCount = store.favorites.length;
+    final pantryCount = store.pantry.length;
+    final missingGrocery = store.grocery.where((item) => !item.checked).length;
     return MogoScreenScroll(
       header: const MogoTopBar(pill: 'Discover'),
       children: [
@@ -56,23 +61,23 @@ class ProfileScreen extends StatelessWidget {
             label: const Text('Профайл засах'),
           ),
         ),
-        if (MogoFeatures.showFakeProfile) ...[
-          const SizedBox(height: 12),
-          const Row(
-            children: [
-              Expanded(
-                child: _Stat(value: '12', label: 'Хадгалсан'),
-              ),
-              Expanded(
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _Stat(value: '$savedCount', label: 'Хадгалсан'),
+            ),
+            if (MogoFeatures.showFakeProfile) ...[
+              const Expanded(
                 child: _Stat(value: '35', label: 'Хийсэн хоол'),
               ),
-              Expanded(
+              const Expanded(
                 child: _Stat(value: '8', label: 'Цуглуулга'),
               ),
             ],
-          ),
-          const SizedBox(height: 14),
-        ],
+          ],
+        ),
+        const SizedBox(height: 14),
         Material(
           color: Colors.transparent,
           child: InkWell(
@@ -147,7 +152,7 @@ class ProfileScreen extends StatelessWidget {
         _Link(
           icon: Icons.favorite_rounded,
           title: 'Миний дуртай жорууд',
-          subtitle: '12 хадгалсан жор',
+          subtitle: '$savedCount хадгалсан жор',
           onTap: () => router.selectTab(MogoTabIndex.discover),
         ),
         _Link(
@@ -159,13 +164,13 @@ class ProfileScreen extends StatelessWidget {
         _Link(
           icon: Icons.checklist_rounded,
           title: 'Худалдан авах жагсаалт',
-          subtitle: '3 дутуу орц байна',
+          subtitle: '$missingGrocery дутуу орц байна',
           onTap: () => router.selectTab(MogoTabIndex.grocery),
         ),
         _Link(
           icon: Icons.kitchen_rounded,
           title: 'Миний гал тогооны нөөц',
-          subtitle: '18 бэлэн орц бүртгэлтэй',
+          subtitle: '$pantryCount бэлэн орц бүртгэлтэй',
           onTap: () => router.open(MogoPlace.pantry, showNav: true),
         ),
         const SizedBox(height: 8),

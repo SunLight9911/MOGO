@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../../app/navigation/mogo_router.dart';
+import '../../core/constants/mogo_copy.dart';
+import '../../core/state/mogo_store.dart';
 import '../../core/theme/colors/mogo_colors.dart';
 import '../../core/theme/radius/mogo_radius.dart';
 import '../../core/theme/typography/mogo_typography.dart';
+import '../../shared/widgets/buttons/mogo_pressable.dart';
 import '../../shared/widgets/media/mogo_photo.dart';
-import 'mogo_demo.dart';
+import 'mogo_recipe.dart';
 
 class RecipeTile extends StatelessWidget {
-  const RecipeTile({super.key, required this.recipe, this.favorite = false});
+  const RecipeTile({super.key, required this.recipe});
 
   final MogoRecipe recipe;
-  final bool favorite;
 
   @override
   Widget build(BuildContext context) {
@@ -44,21 +46,7 @@ class RecipeTile extends StatelessWidget {
                       Positioned(
                         top: 8,
                         right: 8,
-                        child: CircleAvatar(
-                          radius: 14,
-                          backgroundColor: MogoColors.white.withValues(
-                            alpha: 0.9,
-                          ),
-                          child: Icon(
-                            favorite || recipe.favorite
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            size: 16,
-                            color: favorite || recipe.favorite
-                                ? MogoColors.coral
-                                : MogoColors.textMuted,
-                          ),
-                        ),
+                        child: RecipeFavoriteButton(recipeId: recipe.id),
                       ),
                       Positioned(
                         left: 8,
@@ -137,6 +125,62 @@ class RecipeTile extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Heart that toggles [MogoStore] and does not open the recipe.
+class RecipeFavoriteButton extends StatelessWidget {
+  const RecipeFavoriteButton({
+    super.key,
+    required this.recipeId,
+    this.iconSize = 16,
+    this.padding = 6,
+    this.background,
+  });
+
+  final String recipeId;
+  final double iconSize;
+  final double padding;
+  final Color? background;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = MogoStoreScope.of(context);
+    final saved = store.isFavorite(recipeId);
+    final label = saved ? MogoCopy.removeFavorite : MogoCopy.addFavorite;
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: MogoPressable(
+        semanticLabel: label,
+        selected: saved,
+        excludeChildSemantics: true,
+        borderRadius: BorderRadius.circular(99),
+        onPressed: () => store.toggleFavorite(recipeId),
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: background ?? MogoColors.white.withValues(alpha: 0.9),
+                shape: BoxShape.circle,
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(padding),
+                child: Icon(
+                  saved
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  size: iconSize,
+                  color: saved ? MogoColors.coral : MogoColors.textMuted,
+                ),
+              ),
+            ),
           ),
         ),
       ),

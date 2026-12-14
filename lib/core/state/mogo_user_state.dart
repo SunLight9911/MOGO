@@ -1,0 +1,118 @@
+/// Canonical ingredient key: lowercase, trimmed, single spaces.
+String mogoCanonicalName(String value) {
+  return value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+}
+
+/// One line on the grocery list.
+class MogoGroceryItem {
+  const MogoGroceryItem({
+    required this.id,
+    required this.name,
+    required this.note,
+    required this.amount,
+    required this.checked,
+    required this.group,
+    required this.ingredientName,
+  });
+
+  final String id;
+  final String name;
+  final String note;
+  final String amount;
+  final bool checked;
+  final String group;
+
+  /// Canonical ingredient key used to avoid duplicate rows.
+  final String ingredientName;
+
+  MogoGroceryItem copyWith({bool? checked}) {
+    return MogoGroceryItem(
+      id: id,
+      name: name,
+      note: note,
+      amount: amount,
+      checked: checked ?? this.checked,
+      group: group,
+      ingredientName: ingredientName,
+    );
+  }
+}
+
+/// One pantry row. [name] is the canonical ingredient key.
+class MogoPantryItem {
+  const MogoPantryItem({
+    required this.id,
+    required this.name,
+    required this.label,
+    required this.detail,
+    this.expiryLabel,
+  });
+
+  final String id;
+  final String name;
+  final String label;
+  final String detail;
+
+  /// Set for rows in the "expiring" section.
+  final String? expiryLabel;
+
+  bool get expiring => expiryLabel != null;
+}
+
+/// Saved taste preferences. Lists are copied and not mutated.
+class MogoPreferences {
+  MogoPreferences({
+    List<int> cuisineIndexes = const <int>[0, 1],
+    List<int> dietIndexes = const <int>[0],
+    List<String> avoid = _defaultAvoid,
+    this.timeIndex = 0,
+    this.people = 2,
+  }) : cuisineIndexes = List<int>.unmodifiable(cuisineIndexes),
+       dietIndexes = List<int>.unmodifiable(dietIndexes),
+       avoid = List<String>.unmodifiable(avoid);
+
+  static const List<String> _defaultAvoid = <String>[
+    'Самар',
+    'Хатуу сармис',
+    'Далайн сам хорхой',
+  ];
+
+  static final MogoPreferences defaults = MogoPreferences();
+
+  final List<int> cuisineIndexes;
+  final List<int> dietIndexes;
+  final List<String> avoid;
+  final int timeIndex;
+  final int people;
+
+  @override
+  bool operator ==(Object other) {
+    return other is MogoPreferences &&
+        timeIndex == other.timeIndex &&
+        people == other.people &&
+        _same(cuisineIndexes, other.cuisineIndexes) &&
+        _same(dietIndexes, other.dietIndexes) &&
+        _same(avoid, other.avoid);
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    timeIndex,
+    people,
+    Object.hashAll(cuisineIndexes),
+    Object.hashAll(dietIndexes),
+    Object.hashAll(avoid),
+  );
+
+  static bool _same<T>(List<T> a, List<T> b) {
+    if (a.length != b.length) {
+      return false;
+    }
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+}
