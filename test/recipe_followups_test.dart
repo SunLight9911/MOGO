@@ -78,7 +78,8 @@ void main() {
     expect(MogoAmountLabel.format(0), '0');
     expect(MogoAmountLabel.line(0.004, 'халбага'), 'чимх');
     expect(MogoAmountLabel.line(0.004, 'чимх'), 'чимх');
-    expect(MogoAmountLabel.line(0.004, 'г'), '<1 г');
+    expect(MogoAmountLabel.line(0.004, 'г'), 'бага зэрэг');
+    expect(MogoAmountLabel.line(0.5, 'хумс'), '1 хумс');
     expect(MogoAmountLabel.line(0.25, 'халбага'), '¼ халбага');
     expect(MogoAmountLabel.line(0.5, 'ш'), '1 ш');
     expect(MogoAmountLabel.line(1.5, 'ш'), '2 ш');

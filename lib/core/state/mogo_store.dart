@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../features/catalog/mogo_recipe.dart';
@@ -86,8 +88,9 @@ class MogoStore extends ChangeNotifier {
   int _grocerySerial;
   int _pantrySerial;
 
-  /// Recipe ids whose favorite save has not finished. Extra taps are ignored.
-  final Set<String> _favoriteSaveInFlight = <String>{};
+  /// Favorite saves run one after another. Each save reads [_favorites]
+  /// when it starts, so a toggle of another recipe is not lost.
+  Future<void> _favoriteQueue = Future<void>.value();
 
   List<MogoRecipe> get recipes => _recipes;
 
@@ -117,29 +120,36 @@ class MogoStore extends ChangeNotifier {
   /// Adds [id] when it is missing, or removes it when it is already saved.
   /// Ids that are not in the catalog are ignored.
   ///
-  /// A second tap for the same id is ignored until the in-flight save
-  /// finishes, so rapid taps cannot race ahead of storage. The in-memory
-  /// set changes only after a successful save.
-  Future<void> toggleFavorite(String id) async {
+  /// Saves are queued store-wide. Each one copies [_favorites] when it
+  /// starts, not when it was scheduled, then writes that full set. A failed
+  /// save leaves memory unchanged and the queue continues.
+  Future<void> toggleFavorite(String id) {
     if (!_recipeIds.contains(id)) {
-      return;
+      return Future<void>.value();
     }
-    if (!_favoriteSaveInFlight.add(id)) {
-      return;
-    }
-    final next = Set<String>.of(_favorites);
-    if (!next.add(id)) {
-      next.remove(id);
-    }
-    try {
-      await _repository.saveFavorites(next);
+    final gate = Completer<void>();
+    _favoriteQueue = _favoriteQueue.then((_) async {
+      final next = Set<String>.of(_favorites);
+      if (!next.add(id)) {
+        next.remove(id);
+      }
+      try {
+        await _repository.saveFavorites(next);
+      } catch (error, stackTrace) {
+        if (!gate.isCompleted) {
+          gate.completeError(error, stackTrace);
+        }
+        return;
+      }
       _favorites
         ..clear()
         ..addAll(next);
       notifyListeners();
-    } finally {
-      _favoriteSaveInFlight.remove(id);
-    }
+      if (!gate.isCompleted) {
+        gate.complete();
+      }
+    });
+    return gate.future;
   }
 
   List<MogoGroceryItem> get grocery =>

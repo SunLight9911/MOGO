@@ -287,25 +287,52 @@ void main() {
     expect(store.isFavorite('khuushuur'), isFalse);
   });
 
-  test(
-    'a second favorite tap is ignored while the save is in flight',
-    () async {
-      final repository = _DelayedFavoriteSave();
-      final store = await MogoStore.open(
-        repository: repository,
-        recipes: MogoDemo.recipes,
-      );
+  test('queued favorite toggles of two recipes both persist', () async {
+    final repository = _GatedFavoriteSave();
+    final store = await MogoStore.open(
+      repository: repository,
+      recipes: MogoDemo.recipes,
+    );
 
-      final first = store.toggleFavorite('khuushuur');
-      final second = store.toggleFavorite('khuushuur');
-      repository.release.complete();
-      await Future.wait(<Future<void>>[first, second]);
+    final first = store.toggleFavorite('pasta');
+    final second = store.toggleFavorite('khuushuur');
+    await pumpEventQueue();
+    expect(repository.gates, hasLength(1));
+    repository.gates[0].complete();
+    await first;
+    await pumpEventQueue();
+    expect(repository.gates, hasLength(2));
+    repository.gates[1].complete();
+    await second;
 
-      expect(store.isFavorite('khuushuur'), isTrue);
-      expect(repository.favoriteSaves, 1);
-      expect(repository.favoriteIds, contains('khuushuur'));
-    },
-  );
+    expect(store.isFavorite('pasta'), isTrue);
+    expect(store.isFavorite('khuushuur'), isTrue);
+    expect(repository.favoriteIds, store.favorites);
+    expect(repository.favoriteSaves, 2);
+  });
+
+  test('a failed favorite save rolls back only that recipe', () async {
+    final repository = _GatedFavoriteSave(failFirst: true);
+    final store = await MogoStore.open(
+      repository: repository,
+      recipes: MogoDemo.recipes,
+    );
+
+    final pasta = store.toggleFavorite('pasta');
+    final khuushuur = store.toggleFavorite('khuushuur');
+    await pumpEventQueue();
+    final pastaFailed = expectLater(pasta, throwsA(isA<StateError>()));
+    repository.gates[0].complete();
+    await pastaFailed;
+    await pumpEventQueue();
+    repository.gates[1].complete();
+    await khuushuur;
+
+    expect(store.isFavorite('pasta'), isFalse);
+    expect(store.isFavorite('khuushuur'), isTrue);
+    expect(repository.favoriteIds, <String>{'khuushuur'});
+    expect(store.favorites, repository.favoriteIds);
+  });
 
   test('old pepper names alias to чинжүү without a second row', () async {
     expect(
@@ -477,13 +504,24 @@ class _FailingFavoriteSave extends _FakeRepository {
   }
 }
 
-class _DelayedFavoriteSave extends _FakeRepository {
-  final Completer<void> release = Completer<void>();
+class _GatedFavoriteSave extends _FakeRepository {
+  _GatedFavoriteSave({this.failFirst = false});
+
+  final bool failFirst;
+  final List<Completer<void>> gates = <Completer<void>>[];
+  int _calls = 0;
 
   @override
   Future<void> saveFavorites(Set<String> ids) async {
-    favoriteSaves++;
-    await release.future;
+    _calls++;
+    final call = _calls;
+    final gate = Completer<void>();
+    gates.add(gate);
+    await gate.future;
+    if (failFirst && call == 1) {
+      throw StateError('disk');
+    }
     favoriteIds = Set<String>.of(ids);
+    favoriteSaves++;
   }
 }

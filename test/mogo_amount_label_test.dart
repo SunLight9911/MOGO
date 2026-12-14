@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mogo/app/mogo_app.dart';
@@ -107,6 +110,42 @@ void main() {
     expect(checked, greaterThan(0));
   });
 
+  test('content recipe amounts never show a decimal at servings 1..8', () {
+    expect(MogoAmountLabel.line(0.33, 'хумс'), '1 хумс');
+    expect(MogoAmountLabel.line(0.67, 'хумс'), '1 хумс');
+    expect(MogoAmountLabel.line(0.75, 'хумс'), '1 хумс');
+    expect(MogoAmountLabel.line(0.25, 'г'), 'бага зэрэг');
+    expect(MogoAmountLabel.line(0.5, 'г'), 'бага зэрэг');
+    expect(MogoAmountLabel.line(0.83, 'г'), 'бага зэрэг');
+    expect(MogoAmountLabel.line(0.63, 'мл'), 'бага зэрэг');
+
+    final decoded = jsonDecode(
+      File('content/recipes/recipes.json').readAsStringSync(),
+    ) as List<dynamic>;
+    for (final raw in decoded) {
+      final recipe = raw as Map<String, dynamic>;
+      final base = (recipe['baseServings'] as num).toDouble();
+      final ingredients = recipe['ingredients'] as List<dynamic>;
+      for (final rawIngredient in ingredients) {
+        final item = rawIngredient as Map<String, dynamic>;
+        final amount = (item['amount'] as num).toDouble();
+        if (amount <= 0) {
+          continue;
+        }
+        final unit = item['unit'] as String;
+        final name = item['name'] as String;
+        for (var servings = 1; servings <= 8; servings++) {
+          final text = MogoAmountLabel.line(
+            amount * servings / base,
+            unit,
+            name: name,
+          );
+          expectCleanAmount(text, '${recipe['id']} $name x$servings');
+        }
+      }
+    }
+  });
+
   test('grams and millilitres stay numeric and a positive amount is not 0', () {
     expect(MogoAmountLabel.format(2), '2');
     expect(MogoAmountLabel.format(1.2), '1');
@@ -114,10 +153,22 @@ void main() {
     expect(MogoAmountLabel.format(0.25), '0.25');
     expect(MogoAmountLabel.format(0.004), '<1');
     expect(MogoAmountLabel.format(0), '0');
-    expect(MogoAmountLabel.line(0.004, 'г'), '<1 г');
-    expect(MogoAmountLabel.line(0.5, 'мл'), '0.5 мл');
+    expect(MogoAmountLabel.line(0.004, 'г'), 'бага зэрэг');
+    expect(MogoAmountLabel.line(0.25, 'г'), 'бага зэрэг');
+    expect(MogoAmountLabel.line(0.5, 'г'), 'бага зэрэг');
+    expect(MogoAmountLabel.line(0.83, 'г'), 'бага зэрэг');
+    expect(MogoAmountLabel.line(0.63, 'мл'), 'бага зэрэг');
+    expect(MogoAmountLabel.line(0.5, 'мл'), 'бага зэрэг');
+    expect(MogoAmountLabel.line(0.33, 'хумс'), '1 хумс');
+    expect(MogoAmountLabel.line(0.67, 'хумс'), '1 хумс');
+    expect(MogoAmountLabel.line(0.75, 'хумс'), '1 хумс');
+    expect(MogoAmountLabel.line(1.5, 'хумс'), '2 хумс');
+    expect(MogoAmountLabel.line(0.5, 'зүсэм'), '1 зүсэм');
+    expect(MogoAmountLabel.line(1.2, 'г'), '1 г');
+    expect(MogoAmountLabel.line(2.5, 'мл'), '3 мл');
     expect(MogoAmountLabel.line(100, 'г'), '100 г');
     expect(MogoAmountLabel.line(0.004, 'г'), isNot('0 г'));
+    expect(MogoAmountLabel.line(0.004, 'г'), isNot('<1 г'));
 
     for (final recipe in MogoDemo.recipes) {
       for (var servings = 1; servings <= 8; servings++) {
@@ -216,8 +267,14 @@ void expectCleanAmount(String text, String reason) {
   );
   expect(text.contains('0.5 ш'), isFalse, reason: '$reason: $text');
   expect(text.contains('0.25'), isFalse, reason: '$reason: $text');
+  expect(text.contains('<1'), isFalse, reason: '$reason: $text');
   expect(
-    RegExp(r'\d+\.\d+\s*ш').hasMatch(text),
+    RegExp(r'\d+\.\d+').hasMatch(text),
+    isFalse,
+    reason: '$reason decimal: $text',
+  );
+  expect(
+    RegExp(r'\d+\.\d+\s*хумс').hasMatch(text),
     isFalse,
     reason: '$reason: $text',
   );

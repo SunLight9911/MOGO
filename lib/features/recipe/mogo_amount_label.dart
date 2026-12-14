@@ -16,7 +16,10 @@ abstract final class MogoAmountLabel {
 
   /// Whole amounts from 1 up round to the nearest number.
   /// A positive amount below 1 keeps a short decimal, or "<1" when two
-  /// decimals would still collapse to 0. Grams and millilitres use this.
+  /// decimals would still collapse to 0.
+  ///
+  /// The recipe screen does not use this for grams, millilitres, or
+  /// countable units. [line] shows «бага зэрэг» or a whole number instead.
   static String format(double amount) {
     if (amount <= 0) {
       return '0';
@@ -37,18 +40,36 @@ abstract final class MogoAmountLabel {
 
   /// Amount plus unit.
   ///
-  /// Pieces («ш») are whole numbers, at least 1 when the amount is positive.
+  /// Countable units. A positive amount is a whole number, at least 1.
+  static const Set<String> countUnits = <String>{
+    'ш',
+    'хумс',
+    'зүсэм',
+    'навч',
+    'ширхэг',
+  };
+
+  /// Pieces, cloves, and slices are whole numbers, at least 1 when positive.
   /// Spoons and cups use ¼, ½, and ¾. A spoon or cup below ¼ is «чимх».
+  /// A positive gram or millilitre below 1 is «бага зэрэг», with no unit.
   /// Salt and black pepper read «амтлах хэмжээгээр» only for a pinch, or for
   /// half a spoon or less. A larger spoon amount keeps the fraction.
   static String line(double amount, String unit, {String? name}) {
     if (amount > 0 && _isToTaste(amount, unit, name)) {
       return 'амтлах хэмжээгээр';
     }
-    if (amount > 0 && unit == 'ш') {
+    if (amount > 0 && countUnits.contains(unit)) {
       final rounded = amount.round();
       final pieces = rounded < 1 ? 1 : rounded;
       return '$pieces $unit';
+    }
+    if (amount > 0 && (unit == 'г' || unit == 'мл')) {
+      if (amount < 1) {
+        return 'бага зэрэг';
+      }
+      final whole = amount.round();
+      final shown = whole < 1 ? 1 : whole;
+      return '$shown $unit';
     }
     if (amount > 0 && _isSpoonOrCup(unit)) {
       if (amount < 0.25 - 1e-9) {

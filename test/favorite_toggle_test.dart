@@ -47,15 +47,19 @@ void main() {
 
     final heart = find.bySemanticsLabel(MogoCopy.addFavorite);
     await tester.tap(heart);
+    await tester.pump();
     await tester.tap(heart);
-    repository.release.complete();
+    await tester.pump();
+    repository.release();
+    await tester.pump();
+    repository.release();
     await tester.pump();
     await tester.pump();
 
-    expect(store.isFavorite('khuushuur'), isTrue);
-    expect(repository.saves, 1);
-    expect(await repository.loadFavorites(), contains('khuushuur'));
-    expect(find.bySemanticsLabel(MogoCopy.removeFavorite), findsOneWidget);
+    expect(store.isFavorite('khuushuur'), isFalse);
+    expect(repository.saves, 2);
+    expect(await repository.loadFavorites(), isNot(contains('khuushuur')));
+    expect(find.bySemanticsLabel(MogoCopy.addFavorite), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
@@ -84,13 +88,19 @@ class _FailingFavorites extends MogoMemoryRepository {
 }
 
 class _SlowFavorites extends MogoMemoryRepository {
-  final Completer<void> release = Completer<void>();
+  final List<Completer<void>> _gates = <Completer<void>>[];
   int saves = 0;
+
+  void release() {
+    _gates.firstWhere((gate) => !gate.isCompleted).complete();
+  }
 
   @override
   Future<void> saveFavorites(Set<String> ids) async {
     saves++;
-    await release.future;
+    final gate = Completer<void>();
+    _gates.add(gate);
+    await gate.future;
     await super.saveFavorites(ids);
   }
 }
