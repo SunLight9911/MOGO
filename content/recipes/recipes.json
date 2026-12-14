@@ -5784,5 +5784,4875 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "modified": true
     }
+  },
+  {
+    "id": "khuitsaa",
+    "title": "Хуйцаа",
+    "blurb": "Нэг тогооны шөл. Бөмбөлөг, төмс, гоймоныг тусад нь хуурахгүй, шөлөндөө хамт чанана.",
+    "cuisine": "Монгол амт",
+    "meal": "Өдрийн хоол",
+    "level": "Дунд",
+    "kcal": 290,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "монгол",
+      "махтай"
+    ],
+    "ingredients": [
+      {
+        "name": "үхрийн яс",
+        "label": "Үхрийн яс",
+        "note": "шөлний суурь",
+        "amount": 300,
+        "unit": "г"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "шөл",
+        "amount": 1800,
+        "unit": "мл"
+      },
+      {
+        "name": "үхрийн татсан мах",
+        "label": "Үхрийн татсан мах",
+        "note": "бөмбөлөг",
+        "amount": 200,
+        "unit": "г"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "бөмбөлөг, шөл",
+        "amount": 1,
+        "unit": "ш"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтаар",
+        "amount": 1,
+        "unit": "халбага"
+      },
+      {
+        "name": "төмс",
+        "label": "Төмс",
+        "note": "шоо",
+        "amount": 3,
+        "unit": "ш"
+      },
+      {
+        "name": "лууван",
+        "label": "Лууван",
+        "note": "тойрог",
+        "amount": 1,
+        "unit": "ш"
+      },
+      {
+        "name": "шилэн гоймон",
+        "label": "Шилэн гоймон",
+        "note": "сүүлд",
+        "amount": 60,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Шөл ба бөмбөлөг",
+        "body": "Яс, ус, төмс, лууван, сонгины хагасыг буцалгаж, татсан махаа давсалж бөөрөнхийлөөд шөл рүү хийж 25 минут чанана.",
+        "timeLabel": "25 мин",
+        "timerSeconds": 1500
+      },
+      {
+        "title": "Гоймон нэмэх",
+        "body": "Ясаа гаргаж, шилэн гоймон, үлдсэн сонгиноо хийж 4 минут буцалгана.",
+        "timeLabel": "4 мин",
+        "timerSeconds": 240
+      },
+      {
+        "title": "Аяганд хуваах",
+        "body": "Давсаар амталж аяга бүрт төмс, бөмбөлөг, гоймонтой нь хийнэ.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "goimontoikhuurga",
+    "title": "Гоймонтой хуурга",
+    "blurb": "Гоймоныг усанд бэлдэж, мах ногоотойгоо нэг хайруулд нийлүүлдэг оройн хуурга.",
+    "cuisine": "Монгол амт",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 440,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "монгол",
+      "махтай",
+      "орой"
+    ],
+    "ingredients": [
+      {
+        "name": "гоймон",
+        "label": "Гэрийн гоймон",
+        "note": "чанасан",
+        "amount": 200,
+        "unit": "г"
+      },
+      {
+        "name": "үхрийн татсан мах",
+        "label": "Үхрийн татсан мах",
+        "note": "хуурах",
+        "amount": 300,
+        "unit": "г"
+      },
+      {
+        "name": "байцаа",
+        "label": "Байцаа",
+        "note": "том хэсэг",
+        "amount": 180,
+        "unit": "г"
+      },
+      {
+        "name": "лууван",
+        "label": "Лууван",
+        "note": "том хэсэг",
+        "amount": 1,
+        "unit": "ш"
+      },
+      {
+        "name": "ургамлын тос",
+        "label": "Ургамлын тос",
+        "note": "хайруул",
+        "amount": 25,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтаар",
+        "amount": 1,
+        "unit": "халбага"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Гоймон зөөлрүүлэх",
+        "body": "Гоймоныг буцалсан усанд 6 минут чанаж шүүнэ.",
+        "timeLabel": "6 мин",
+        "timerSeconds": 360
+      },
+      {
+        "title": "Нэг хайруулд хуурах",
+        "body": "Тосонд мах, лууван, байцаагаа хамт хуураад гоймон, давсаа нэмж 10 минут хутгана.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Халуун өгөх",
+        "body": "Шууд таваглана.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "tomsteikhuurga",
+    "title": "Төмстэй хуурга",
+    "blurb": "Төмсийг эхлээд чанаж, дараа нь махтай хамт хайруулд буталж хуурдаг хоол.",
+    "cuisine": "Монгол амт",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 370,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "монгол",
+      "махтай",
+      "орой"
+    ],
+    "ingredients": [
+      {
+        "name": "төмс",
+        "label": "Төмс",
+        "note": "бүтнээр чанах",
+        "amount": 600,
+        "unit": "г"
+      },
+      {
+        "name": "үхрийн мах",
+        "label": "Үхрийн мах",
+        "note": "жижиг шоо",
+        "amount": 300,
+        "unit": "г"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "нимгэн",
+        "amount": 1,
+        "unit": "ш"
+      },
+      {
+        "name": "ургамлын тос",
+        "label": "Ургамлын тос",
+        "note": "хуурах",
+        "amount": 30,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтаар",
+        "amount": 1,
+        "unit": "халбага"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Төмс чанах",
+        "body": "Төмсөө хальстай нь 15 минут чанаад хальсалж бүдүүн бутална.",
+        "timeLabel": "15 мин",
+        "timerSeconds": 900
+      },
+      {
+        "title": "Мах шарах",
+        "body": "Тосонд мах, сонгиноо 6 минут хуурна.",
+        "timeLabel": "6 мин",
+        "timerSeconds": 360
+      },
+      {
+        "title": "Буталсан төмс нэмэх",
+        "body": "Буталсан төмс, давсаа нэмж 4 минут хуурна.",
+        "timeLabel": "4 мин",
+        "timerSeconds": 240
+      },
+      {
+        "title": "Хуурч өнгөлөх",
+        "body": "Ёроолд нь хүрэн хальс тогтох хүртэл 3 минут хуурна.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Дөрвөлжлөх",
+        "body": "Хайруулаас хэсэглэн гаргаж 2 минут амраана.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Ногоо цацах",
+        "body": "Ногоон сонгино цацахгүйгээр халуун өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      },
+      {
+        "title": "Таваг дүүргэх",
+        "body": "Том тавагт нэг овоо болгон тавина.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "tarag",
+    "title": "Гэрийн тараг",
+    "blurb": "Гурван алхамт гэрийн тараг. Сүүгээ халааж, үүртэг хийгээд нэг удаа тогтооно.",
+    "cuisine": "Монгол амт",
+    "meal": "Өглөөний цай",
+    "level": "Хялбар",
+    "kcal": 160,
+    "baseServings": 6,
+    "portions": 6,
+    "tags": [
+      "монгол",
+      "өглөө",
+      "цагаан хоол",
+      "эрүүл"
+    ],
+    "ingredients": [
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "бүтэн",
+        "amount": 1500,
+        "unit": "мл"
+      },
+      {
+        "name": "тараг",
+        "label": "Тараг",
+        "note": "үүртэг",
+        "amount": 40,
+        "unit": "мл"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Сүү бүлээн болгох",
+        "body": "Сүүгээ хуруунд халуун биш болтол 8 минут халаагаад галаас авна.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Үүртэг хийж тавих",
+        "body": "Тарагаа хутгаж саванд хийгээд таглаж дулаан газар 6 цаг байлгана.",
+        "timeLabel": "6 цаг",
+        "timerSeconds": 21600
+      },
+      {
+        "title": "Хөргөж өгөх",
+        "body": "Хөргөгчинд хийж хүйтнээр өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "aarts",
+    "title": "Аарц",
+    "blurb": "Тараг биш, бүлээн сүүг аажуухан бүлэгнүүлж алчуураар шүүдэг аарц.",
+    "cuisine": "Монгол амт",
+    "meal": "Амттан",
+    "level": "Хялбар",
+    "kcal": 200,
+    "baseServings": 6,
+    "portions": 6,
+    "tags": [
+      "монгол",
+      "амттан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "шинэ",
+        "amount": 2000,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "шүүсний дараа",
+        "amount": 1,
+        "unit": "чимх"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Сүү халаах",
+        "body": "Сүүгээ зөөлөн халааж 10 минут бүлээн болгоно.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Галаас авах",
+        "body": "Галаас авч тагийг нь тавиад 15 минут тайвна.",
+        "timeLabel": "15 мин",
+        "timerSeconds": 900
+      },
+      {
+        "title": "Дахин бүлээсгэх",
+        "body": "Маш бага галд 20 минут байлгаж өтгөрүүлнэ.",
+        "timeLabel": "20 мин",
+        "timerSeconds": 1200
+      },
+      {
+        "title": "Хөргөх",
+        "body": "Савыг хүйтэн усанд хийж 10 минут хөргөнө.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Алчуураар шүүх",
+        "body": "Цэвэр алчуурт хийж 30 минут шүүнэ.",
+        "timeLabel": "30 мин",
+        "timerSeconds": 1800
+      },
+      {
+        "title": "Давс нэмж өгөх",
+        "body": "Давс хутгаад аяганд хийнэ.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "byaslag",
+    "title": "Гэрийн бяслаг",
+    "blurb": "Шүүж дарахгүй. Бүлэгнэсэн сүүгээ халбагаар өргөж шууд иддэг зөөлөн бяслаг.",
+    "cuisine": "Монгол амт",
+    "meal": "Өглөөний цай",
+    "level": "Дунд",
+    "kcal": 190,
+    "baseServings": 6,
+    "portions": 6,
+    "tags": [
+      "монгол",
+      "өглөө",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "бүтэн",
+        "amount": 1800,
+        "unit": "мл"
+      },
+      {
+        "name": "тараг",
+        "label": "Тараг",
+        "note": "бүлэгнүүлэх",
+        "amount": 80,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "жимхэн",
+        "amount": 1,
+        "unit": "чимх"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Халааж үүртэг хийх",
+        "body": "Сүүгээ 8 минут бүлээн болгоод тараг, давсаа хутгана.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Тагтай тогтоох",
+        "body": "Таглаад дулаан газар 4 цаг байлгана.",
+        "timeLabel": "4 цаг",
+        "timerSeconds": 14400
+      },
+      {
+        "title": "Халбагаар өгөх",
+        "body": "Шүүхгүйгээр халбагаар аягална.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "urum",
+    "title": "Өрөм",
+    "blurb": "Нэг шөнөжин тайван байлгаж, өглөө нь өнгөн давхаргыг нь авдаг өрөм.",
+    "cuisine": "Монгол амт",
+    "meal": "Өглөөний цай",
+    "level": "Дунд",
+    "kcal": 300,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "монгол",
+      "өглөө",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "бүтэн, өргөн саванд",
+        "amount": 2000,
+        "unit": "мл"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Удаан халаах",
+        "body": "Сүүгээ өргөн саванд хийж хөөсрөх хүртэл 20 минут бүлээн халаана.",
+        "timeLabel": "20 мин",
+        "timerSeconds": 1200
+      },
+      {
+        "title": "Шөнөжин тавих",
+        "body": "Тагийг нь тавиад хөргөгчинд биш сэрүүн газар 8 цаг байлгана.",
+        "timeLabel": "8 цаг",
+        "timerSeconds": 28800
+      },
+      {
+        "title": "Өнгө авах",
+        "body": "Зузаан өнгийг нь халбагаар 5 минут өргөнө.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Өглөө өгөх",
+        "body": "Авсан өрмөө талхтай өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "shartos",
+    "title": "Шар тос",
+    "blurb": "Цөцгийн тосыг нэг удаагийн урт халаалтаар тунгалаг болгож, хөргөхөөс өмнө шүүдэг.",
+    "cuisine": "Монгол амт",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 450,
+    "baseServings": 8,
+    "portions": 8,
+    "tags": [
+      "монгол",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "цөцгийн тос",
+        "label": "Цөцгийн тос",
+        "note": "давсгүй",
+        "amount": 500,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Тунгалаг болгох",
+        "body": "Тосоо зузаан тогоонд маш бага галд хутгалгүй 40 минут халаана.",
+        "timeLabel": "40 мин",
+        "timerSeconds": 2400
+      },
+      {
+        "title": "Даавуугаар шүүх",
+        "body": "Цайвар тунадасыг нь үлдээж цэвэр даавуугаар 5 минут шүүнэ.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Саванд хийх",
+        "body": "Бүлээн байхад цэвэр саванд хийж таглана.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "tsagaantos",
+    "title": "Цагаан тос",
+    "blurb": "Гурилаа тосонд хуурахаасаа өмнө сахартай хольж, хэвлэхгүйгээр аяганд хийдэг цагаан тос.",
+    "cuisine": "Монгол амт",
+    "meal": "Амттан",
+    "level": "Дунд",
+    "kcal": 210,
+    "baseServings": 8,
+    "portions": 8,
+    "tags": [
+      "монгол",
+      "амттан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "элсэн сахар",
+        "label": "Элсэн сахар",
+        "note": "гурилтай",
+        "amount": 40,
+        "unit": "г"
+      },
+      {
+        "name": "гурил",
+        "label": "Улаан буудайн гурил",
+        "note": "шигшсэн",
+        "amount": 50,
+        "unit": "г"
+      },
+      {
+        "name": "цөцгийн тос",
+        "label": "Цөцгийн тос",
+        "note": "хайлуулах",
+        "amount": 180,
+        "unit": "г"
+      },
+      {
+        "name": "үзэм",
+        "label": "Үзэм",
+        "note": "сүүлд",
+        "amount": 30,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Сахартай гурил",
+        "body": "Гурил, сахараа хуурай тогоонд 4 минут хуурна.",
+        "timeLabel": "4 мин",
+        "timerSeconds": 240
+      },
+      {
+        "title": "Тос нэмэх",
+        "body": "Хайлуулсан тосоо нэмж 6 минут хутгана.",
+        "timeLabel": "6 мин",
+        "timerSeconds": 360
+      },
+      {
+        "title": "Үзэм оруулах",
+        "body": "Үзмээ хийж 2 минут хутгана.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Аяганд хийж хөргөх",
+        "body": "Хэвлэхгүйгээр жижиг аяганд хийж хөргөнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "budaataitsai",
+    "title": "Будаатай цай",
+    "blurb": "Цай, будаа, сүүгээ нэг тогоонд богинохон чанадаг өглөөний цай.",
+    "cuisine": "Монгол амт",
+    "meal": "Өглөөний цай",
+    "level": "Хялбар",
+    "kcal": 80,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "монгол",
+      "өглөө",
+      "хурдан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "тогоонд",
+        "amount": 700,
+        "unit": "мл"
+      },
+      {
+        "name": "ногоон цай",
+        "label": "Ногоон цай",
+        "note": "задгай",
+        "amount": 5,
+        "unit": "г"
+      },
+      {
+        "name": "будаа",
+        "label": "Цагаан будаа",
+        "note": "угаасан",
+        "amount": 50,
+        "unit": "г"
+      },
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "сүүлд",
+        "amount": 250,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "жимхэн",
+        "amount": 1,
+        "unit": "чимх"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Цай будаа хамт",
+        "body": "Ус, цай, будаагаа хамт хийж 12 минут буцалгаад цайгаа шүүнэ.",
+        "timeLabel": "12 мин",
+        "timerSeconds": 720
+      },
+      {
+        "title": "Сүү давс",
+        "body": "Сүү, давсаа нэмж 4 минут халаана.",
+        "timeLabel": "4 мин",
+        "timerSeconds": 240
+      },
+      {
+        "title": "Аягалах",
+        "body": "Халуун аягална.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "chatsarganaundaa",
+    "title": "Чацарганы ундаа",
+    "blurb": "Чанадаггүй чацарганы ундаа. Жимсээ хүйтэн усаар нүдэж, сахараа сүүлд нь уусгана.",
+    "cuisine": "Монгол амт",
+    "meal": "Өглөөний цай",
+    "level": "Хялбар",
+    "kcal": 120,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "монгол",
+      "өглөө",
+      "цагаан хоол",
+      "эрүүл"
+    ],
+    "ingredients": [
+      {
+        "name": "чацаргана",
+        "label": "Чацаргана",
+        "note": "угаасан",
+        "amount": 300,
+        "unit": "г"
+      },
+      {
+        "name": "ус",
+        "label": "Хүйтэн ус",
+        "note": "нүдэхэд",
+        "amount": 800,
+        "unit": "мл"
+      },
+      {
+        "name": "элсэн сахар",
+        "label": "Элсэн сахар",
+        "note": "амтаар",
+        "amount": 80,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Жимс нүдэх",
+        "body": "Чацарганаа хүйтэн устай хамт 8 минут нүдэж шахаад шүүнэ.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Сахар уусгах",
+        "body": "Сахараа хийж уустал 3 минут хутгана.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Хөргөх",
+        "body": "Хөргөгчинд 20 минут тавина.",
+        "timeLabel": "20 мин",
+        "timerSeconds": 1200
+      },
+      {
+        "title": "Аягалах",
+        "body": "Хүйтнээр аягална.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "honinshul",
+    "title": "Хонины шөл",
+    "blurb": "Махаа эхлээд хуурж, дараа нь ус хийдэг хонины шөл. Шууд усанд чанахгүй.",
+    "cuisine": "Монгол амт",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 630,
+    "baseServings": 2,
+    "portions": 2,
+    "tags": [
+      "монгол",
+      "махтай"
+    ],
+    "ingredients": [
+      {
+        "name": "хонины мах",
+        "label": "Хонины мах",
+        "note": "шоо",
+        "amount": 300,
+        "unit": "г"
+      },
+      {
+        "name": "ургамлын тос",
+        "label": "Ургамлын тос",
+        "note": "шарах",
+        "amount": 15,
+        "unit": "мл"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "шоо",
+        "amount": 1,
+        "unit": "ш"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "шөл",
+        "amount": 700,
+        "unit": "мл"
+      },
+      {
+        "name": "төмс",
+        "label": "Төмс",
+        "note": "шоо",
+        "amount": 2,
+        "unit": "ш"
+      },
+      {
+        "name": "лууван",
+        "label": "Лууван",
+        "note": "тойрог",
+        "amount": 1,
+        "unit": "ш"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтаар",
+        "amount": 1,
+        "unit": "халбага"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Мах хуурах",
+        "body": "Тосонд махаа 5 минут шарна.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Сонгино нэмэх",
+        "body": "Сонгиноо нэмж 3 минут хуурна.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Ус хийх",
+        "body": "Усаа хийж хөөсийг нь аваад 15 минут буцалгана.",
+        "timeLabel": "15 мин",
+        "timerSeconds": 900
+      },
+      {
+        "title": "Үндэс ногоо",
+        "body": "Төмс, лууванаа хийж 12 минут чанана.",
+        "timeLabel": "12 мин",
+        "timerSeconds": 720
+      },
+      {
+        "title": "Давсалж өгөх",
+        "body": "Давс нэмээд аягална.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "arvaitaishul",
+    "title": "Арвайтай шөл",
+    "blurb": "Арвай, мах, лууванаа нэг дор хийж, тусад нь цайруулдаггүй өтгөн шөл.",
+    "cuisine": "Монгол амт",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 510,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "монгол",
+      "махтай",
+      "орой"
+    ],
+    "ingredients": [
+      {
+        "name": "хонины мах",
+        "label": "Хонины мах",
+        "note": "ястай шоо",
+        "amount": 600,
+        "unit": "г"
+      },
+      {
+        "name": "арвай",
+        "label": "Арвай",
+        "note": "угаасан",
+        "amount": 70,
+        "unit": "г"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "шөл",
+        "amount": 1600,
+        "unit": "мл"
+      },
+      {
+        "name": "лууван",
+        "label": "Лууван",
+        "note": "тойрог",
+        "amount": 2,
+        "unit": "ш"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "бүхэл",
+        "amount": 1,
+        "unit": "ш"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтаар",
+        "amount": 1,
+        "unit": "халбага"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Бүгдийг нэг саванд",
+        "body": "Мах, арвай, лууван, сонгино, усаа хамт хийж 15 минут буцалгаж хөөсийг нь авна.",
+        "timeLabel": "15 мин",
+        "timerSeconds": 900
+      },
+      {
+        "title": "Өтгөрөх хүртэл",
+        "body": "Таглаад бага галд 50 минут чанана.",
+        "timeLabel": "50 мин",
+        "timerSeconds": 3000
+      },
+      {
+        "title": "Давс хийж аягалах",
+        "body": "Давс нэмээд махтай нь аягална.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "zhignesenmakh",
+    "title": "Жигнэсэн үхрийн мах",
+    "blurb": "Усанд чанахгүй. Үхрийн махаа зууханд жигнэж, сүмсийг нь тавган дээр тусад нь өгдөг.",
+    "cuisine": "Монгол амт",
+    "meal": "Оройн хоол",
+    "level": "Дунд",
+    "kcal": 520,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "монгол",
+      "махтай",
+      "орой"
+    ],
+    "ingredients": [
+      {
+        "name": "үхрийн мах",
+        "label": "Үхрийн мах",
+        "note": "нэг цул",
+        "amount": 800,
+        "unit": "г"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "үрэх",
+        "amount": 1,
+        "unit": "халбага"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "тойрог",
+        "amount": 1,
+        "unit": "ш"
+      },
+      {
+        "name": "лууван",
+        "label": "Лууван",
+        "note": "бүдүүн",
+        "amount": 1,
+        "unit": "ш"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "зуухны тавиур",
+        "amount": 150,
+        "unit": "мл"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Давс үрж өрөх",
+        "body": "Махаа давсалж сонгино, луувантайгаа тавиур дээр 10 минут тавина.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Зууханд жигнэх",
+        "body": "Тавиурын ёроолд ус хийж халаасан зууханд 1 цаг 10 минут жигнэнэ.",
+        "timeLabel": "1 цаг 10 мин",
+        "timerSeconds": 4200
+      },
+      {
+        "title": "Амрааж зүсэх",
+        "body": "Гаргаж 10 минут амраагаад хэрчинэ.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Шүүстэй өгөх",
+        "body": "Тавиурын шүүсийг сүмс болгон халуун өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "tasalsanguril",
+    "title": "Тасалсан гурил",
+    "blurb": "Хайруулд хайрдаггүй тасалсан гурил. Нимгэн хуудсыг агаарт хатаагаад гараар хугалана.",
+    "cuisine": "Монгол амт",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 270,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "монгол",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "гурил",
+        "label": "Улаан буудайн гурил",
+        "note": "хатуу зуурмаг",
+        "amount": 300,
+        "unit": "г"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "зуурмагт",
+        "amount": 140,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "жимхэн",
+        "amount": 1,
+        "unit": "чимх"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Хатуу зуурах",
+        "body": "Гурил, давс, усаар хатуу зуурмаг зуураад 15 минут амраана.",
+        "timeLabel": "15 мин",
+        "timerSeconds": 900
+      },
+      {
+        "title": "Нимгэн дэлгэх",
+        "body": "Гурван хуудас болгон маш нимгэн дэлгэж 10 минут бэлдэнэ.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Агаарт хатаах",
+        "body": "Хуудсаа өлгөж 30 минут хатаана.",
+        "timeLabel": "30 мин",
+        "timerSeconds": 1800
+      },
+      {
+        "title": "Гараар хугалах",
+        "body": "Хуурай хуудсыг гараар жижиг хэсэг болгон саванд хийнэ.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "scrambledeggs",
+    "title": "Зөөлөн хутгасан өндөг",
+    "blurb": "Цөцгийн тосонд зөөлөн хутгаж болгосон, 5 минутанд бэлэн өглөөний өндөг.",
+    "cuisine": "Америк хоол",
+    "meal": "Өглөөний цай",
+    "level": "Хялбар",
+    "kcal": 280,
+    "baseServings": 2,
+    "portions": 2,
+    "tags": [
+      "өглөө",
+      "хурдан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "өндөг",
+        "label": "Өндөг",
+        "note": "тахианы өндөг",
+        "amount": 4.0,
+        "unit": "ш"
+      },
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "сонголтоор",
+        "amount": 45.0,
+        "unit": "мл"
+      },
+      {
+        "name": "цөцгийн тос",
+        "label": "Цөцгийн тос",
+        "note": "давсгүй",
+        "amount": 30.0,
+        "unit": "г"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "болсны дараа цацна",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "талх",
+        "label": "Талх",
+        "note": "дагалдуулахад",
+        "amount": 2.0,
+        "unit": "зүсэм"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Өндөг цохих",
+        "body": "Өндгөө саванд хагалж, сүү, давс нэмээд хөөс гартал сэрээгээр цохино.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Хайлуулах",
+        "body": "Хайруулын тавганд цөцгийн тосыг дунд галд хайлуулна.",
+        "timeLabel": "1 мин",
+        "timerSeconds": 60
+      },
+      {
+        "title": "Хутгах",
+        "body": "Өндгөө цутгаж, тавганд наалдуулахгүйгээр хутгана. Гялбаа нь арилах дөхөхөд нь болгоно.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Таваглах",
+        "body": "Тавган дээр аваад чинжүү цацна. Халуун талхтай өгнө. Шинэхэн улаан лоолийн соустай ч болно.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Basic Scrambled Eggs",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Basic_Scrambled_Eggs",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "cheeseomelette",
+    "title": "Бяслагтай омлет",
+    "blurb": "Хайлсан бяслагтай, хоёр хуваан нугалсан алтан омлет.",
+    "cuisine": "Америк хоол",
+    "meal": "Өглөөний цай",
+    "level": "Хялбар",
+    "kcal": 360,
+    "baseServings": 1,
+    "portions": 1,
+    "tags": [
+      "өглөө",
+      "хурдан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "өндөг",
+        "label": "Өндөг",
+        "note": "цохисон",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "бяслаг",
+        "label": "Хайлдаг бяслаг",
+        "note": "чеддар, моцарелла гэх мэт, үрсэн",
+        "amount": 60.0,
+        "unit": "г"
+      },
+      {
+        "name": "цөцгийн тос",
+        "label": "Цөцгийн тос",
+        "note": "тавганд",
+        "amount": 10.0,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Халаах",
+        "body": "Наалддаггүй тавганд цөцгийн тос хайлуулж, тавганд тойруулж түрхэнэ.",
+        "timeLabel": "1 мин",
+        "timerSeconds": 60
+      },
+      {
+        "title": "Өндөг болгох",
+        "body": "Өндөг, давсыг цутгаж, доод тал нь шаргалтал дунд галд болгоно.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Бяслаг нэмэх",
+        "body": "Хагас талд нь бяслаг цацаж, нөгөө талыг нь дээр нь нугалаад бяслаг хайлтал болгоно.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Таваглах",
+        "body": "Тавган дээр шилжүүлж халуунаар нь өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Cheese Omelette",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Cheese_Omelette",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "granola",
+    "title": "Гэрийн гранола",
+    "blurb": "Овъёос, самар, зөгийн балтай, шаржигнуур өглөөний хөнгөн хоол.",
+    "cuisine": "Америк хоол",
+    "meal": "Өглөөний цай",
+    "level": "Хялбар",
+    "kcal": 410,
+    "baseServings": 8,
+    "portions": 8,
+    "tags": [
+      "өглөө",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "овъёос",
+        "label": "Овъёосны ширхэг",
+        "note": "том ширхэгтэй",
+        "amount": 400.0,
+        "unit": "г"
+      },
+      {
+        "name": "грекийн самар",
+        "label": "Грекийн самар",
+        "note": "жижиглэсэн",
+        "amount": 60.0,
+        "unit": "г"
+      },
+      {
+        "name": "бадам",
+        "label": "Бадам",
+        "note": "жижиглэсэн",
+        "amount": 60.0,
+        "unit": "г"
+      },
+      {
+        "name": "элсэн сахар",
+        "label": "Элсэн сахар",
+        "note": "бор сахарын оронд",
+        "amount": 60.0,
+        "unit": "г"
+      },
+      {
+        "name": "ургамлын тос",
+        "label": "Ургамлын тос",
+        "note": "үнэргүй",
+        "amount": 120.0,
+        "unit": "мл"
+      },
+      {
+        "name": "зөгийн бал",
+        "label": "Зөгийн бал",
+        "note": "шингэн",
+        "amount": 150.0,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "үзэм",
+        "label": "Үзэм",
+        "note": "хөргөсний дараа хольно",
+        "amount": 60.0,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Хольж бэлдэх",
+        "body": "Овъёос, самар, бадам, сахар, давс, тос, зөгийн балаа том саванд хийж жигд холино.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Жигнэх",
+        "body": "Жигнэх хавтанд жигд дэлгээд 120 градусын зууханд 1 цаг жигнэнэ. Хэсэг тутамд хутгана.",
+        "timeLabel": "1 цаг",
+        "timerSeconds": 3600
+      },
+      {
+        "title": "Хөргөх",
+        "body": "Зууханд гаргаж тавагтай хамт хөргөнө.",
+        "timeLabel": "20 мин",
+        "timerSeconds": 1200
+      },
+      {
+        "title": "Таваглах",
+        "body": "Үзмээ хольж, хаалттай саванд хийнэ. Сүү, тарагтай өглөө өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Granola",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Granola",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "waffles",
+    "title": "Вафли",
+    "blurb": "Шаржигнуур, хөнгөн вафли. Вафли хийгчээр түргэн бэлддэг өглөөний хоол.",
+    "cuisine": "Америк хоол",
+    "meal": "Өглөөний цай",
+    "level": "Хялбар",
+    "kcal": 340,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "өглөө",
+      "хурдан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "гурил",
+        "label": "Улаан буудайн гурил",
+        "note": "дээд зэргийн улаан буудайн",
+        "amount": 210.0,
+        "unit": "г"
+      },
+      {
+        "name": "жигд нунтаг",
+        "label": "Жигд нунтаг",
+        "note": "гурилтай хамт шигшинэ",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "элсэн сахар",
+        "label": "Элсэн сахар",
+        "note": "цагаан элсэн сахар",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "өндөг",
+        "label": "Өндөг",
+        "note": "шар, цагааныг нь салгана",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "бүрэн тослогтой",
+        "amount": 360.0,
+        "unit": "мл"
+      },
+      {
+        "name": "ургамлын тос",
+        "label": "Ургамлын тос",
+        "note": "зуурмагт ба хэвэнд",
+        "amount": 120.0,
+        "unit": "мл"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Цагаан хөөх",
+        "body": "Өндөгний цагааныг хатуу хөөс болтол цохиж хойш тавина.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Зуурмаг хийх",
+        "body": "Өндөгний шарыг цохиж, сүү, тосоо нэмнэ. Дараа нь гурил, жигд нунтаг, сахар, давсаа нэмж жигд болтол цохино.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Цагаан нэмэх",
+        "body": "Цагаан хөөсийг зөөлөн нугалж хольно.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Жигнэх",
+        "body": "Вафли хийгчийг тосолж халаагаад нэг аяга зуурмаг хийж, хийгчийн зааврын дагуу алтан шаргал болтол жигнэнэ.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Таваглах",
+        "body": "Зөгийн бал, чанамал эсвэл жимстэй халуунаар нь өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Waffles",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Waffles",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "congee",
+    "title": "Хятад будаан шөл",
+    "blurb": "Будааг удаан чанаж зөөлөн шөл болгосон Азийн уламжлалт өглөөний хоол.",
+    "cuisine": "Ази хоол",
+    "meal": "Өглөөний цай",
+    "level": "Хялбар",
+    "kcal": 190,
+    "baseServings": 6,
+    "portions": 6,
+    "tags": [
+      "ази",
+      "өглөө",
+      "цагаан хоол",
+      "эрүүл"
+    ],
+    "ingredients": [
+      {
+        "name": "будаа",
+        "label": "Цагаан будаа",
+        "note": "угааж шүүсэн",
+        "amount": 220.0,
+        "unit": "г"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "цэвэр ус",
+        "amount": 2500.0,
+        "unit": "мл"
+      },
+      {
+        "name": "шар буурцагны соус",
+        "label": "Шар буурцагны соус",
+        "note": "амтлахад",
+        "amount": 30.0,
+        "unit": "мл"
+      },
+      {
+        "name": "кунжутын тос",
+        "label": "Кунжутын тос",
+        "note": "үнэр өгнө",
+        "amount": 10.0,
+        "unit": "мл"
+      },
+      {
+        "name": "цагаан чинжүү",
+        "label": "Цагаан чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "ногоон сонгино",
+        "label": "Ногоон сонгино",
+        "note": "жижиглэсэн",
+        "amount": 30.0,
+        "unit": "г"
+      },
+      {
+        "name": "цагаан гаа",
+        "label": "Цагаан гаа",
+        "note": "нимгэн зүсмэл",
+        "amount": 30.0,
+        "unit": "г"
+      },
+      {
+        "name": "кунжут",
+        "label": "Шарсан кунжут",
+        "note": "цацахад",
+        "amount": 2.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "яншуй",
+        "label": "Яншуй",
+        "note": "жижиглэсэн",
+        "amount": 15.0,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Буцалгах",
+        "body": "Будаа, усаа тогоонд хийж буцалгана.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Удаан чанах",
+        "body": "Бага галд, хааяа хутгаж, будаа жигд нухаш болтол 1 цаг 45 минут чанана.",
+        "timeLabel": "1 цаг 45 мин",
+        "timerSeconds": 6300
+      },
+      {
+        "title": "Амтлах",
+        "body": "Шар буурцагны соус, кунжутын тос, цагаан чинжүүгээр амталж, нэг минут хутгана.",
+        "timeLabel": "1 мин",
+        "timerSeconds": 60
+      },
+      {
+        "title": "Таваглах",
+        "body": "Аяганд хийж ногоон сонгино, яншуй, цагаан гаа, шарсан кунжут дээр нь цацаж өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Chinese Rice Porridge (Congee)",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Chinese_Rice_Porridge_(Congee)",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "grilledcheese",
+    "title": "Бяслагтай шарсан сэндвич",
+    "blurb": "Цөцгийн тосонд шарсан, дотроо бяслаг хайлсан халуун сэндвич.",
+    "cuisine": "Америк хоол",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 380,
+    "baseServings": 2,
+    "portions": 2,
+    "tags": [
+      "хурдан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "талх",
+        "label": "Талх",
+        "note": "зүсмэл",
+        "amount": 4.0,
+        "unit": "зүсэм"
+      },
+      {
+        "name": "цөцгийн тос",
+        "label": "Цөцгийн тос",
+        "note": "зөөлрүүлсэн",
+        "amount": 30.0,
+        "unit": "г"
+      },
+      {
+        "name": "бяслаг",
+        "label": "Хайлдаг бяслаг",
+        "note": "чеддар, гауда зэрэг зүсмэл",
+        "amount": 120.0,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Тос түрхэх",
+        "body": "Талхны нэг талд цөцгийн тос түрхэнэ.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Эхний тал",
+        "body": "Тавганд талхны тос түрхсэн талыг доош харуулан хоёр зүсмэлийг тавьж, 3 минут шарна. Нэгэн дээр бяслаг дэвсэж, нөгөө зүсмэлээр хучна.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Эргүүлэх",
+        "body": "Хутгуураар хөнгөхөн дараад эргүүлж, бяслаг хайлтал нөгөө талыг нь 3 минут шарна.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Таваглах",
+        "body": "Ташуу зүсэж халуунаар нь өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Grilled Cheese Sandwich",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Grilled_Cheese_Sandwich",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "hummus",
+    "title": "Гэрийн хуммус",
+    "blurb": "Туркийн вандуй, тахинитай зөөлөн нухаш. Талх, ногоотой хөнгөн зууш.",
+    "cuisine": "Газар дундын хоол",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 220,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "хурдан",
+      "цагаан хоол",
+      "эрүүл"
+    ],
+    "ingredients": [
+      {
+        "name": "туркийн вандуй",
+        "label": "Туркийн вандуй",
+        "note": "лаазтай, шүүсэн",
+        "amount": 400.0,
+        "unit": "г"
+      },
+      {
+        "name": "сармис",
+        "label": "Сармис",
+        "note": "хальсалсан",
+        "amount": 2.0,
+        "unit": "хумс"
+      },
+      {
+        "name": "тахини",
+        "label": "Тахини",
+        "note": "кунжутын нухаш",
+        "amount": 60.0,
+        "unit": "г"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "шаардлагатай бол",
+        "amount": 60.0,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "зира",
+        "label": "Зира",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "яншуй",
+        "label": "Яншуй",
+        "note": "чимэглэлд",
+        "amount": 10.0,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Нухах",
+        "body": "Вандуй, сармисаа блендерт хийж зөөлөн нухаш болтол 3 минут нухна.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Тахини нэмэх",
+        "body": "Тахини, давсаа нэмж, шаардлагатай бол бага багаар ус хийж хүссэн өтгөнийг гаргана. Дахин 2 минут нухна.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Таваглах",
+        "body": "Тавган дээр хавтгайруулж, зираа цацаж, яншуйгаар чимнэ. Шарсан талх, ногоотой өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Hummus I",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Hummus_I",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "falafel",
+    "title": "Фалафел",
+    "blurb": "Туркийн вандуйгаар хийсэн, гаднаа шаржигнуур, дотроо зөөлөн Газар дундын тэнгисийн орнуудын вандуйн бөмбөлөг.",
+    "cuisine": "Газар дундын хоол",
+    "meal": "Өдрийн хоол",
+    "level": "Дунд",
+    "kcal": 360,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "хурдан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "туркийн вандуй",
+        "label": "Туркийн вандуй",
+        "note": "лаазтай, сайн шүүж хатаасан",
+        "amount": 480.0,
+        "unit": "г"
+      },
+      {
+        "name": "сармис",
+        "label": "Сармис",
+        "note": "хальсалсан",
+        "amount": 4.0,
+        "unit": "хумс"
+      },
+      {
+        "name": "яншуй",
+        "label": "Яншуй",
+        "note": "жижиглэсэн",
+        "amount": 15.0,
+        "unit": "г"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "том хэрчсэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "зира",
+        "label": "Зира",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "жигд нунтаг",
+        "label": "Жигд нунтаг",
+        "note": "гурилтай хамт шигшинэ",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "гурил",
+        "label": "Улаан буудайн гурил",
+        "note": "дээд зэргийн улаан буудайн",
+        "amount": 50.0,
+        "unit": "г"
+      },
+      {
+        "name": "ургамлын тос",
+        "label": "Ургамлын тос",
+        "note": "шарахад",
+        "amount": 120.0,
+        "unit": "мл"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Нухах",
+        "body": "Вандуй, сармис, яншуй, сонгино, зира, жигд нунтагаа блендерт хийж барзгар нухаш болтол нухна.",
+        "timeLabel": "4 мин",
+        "timerSeconds": 240
+      },
+      {
+        "title": "Гурил хольж барих",
+        "body": "Гурилаа хийж жигд хольж, нэг халбага орчим хэмжээтэй бөмбөлөг болгоно.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Шарах",
+        "body": "Халуун тосонд бөмбөлгүүдийг хийж, бүх талаас нь 8 минут бор шаргал болтол шарна.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Таваглах",
+        "body": "Тосыг нь шүүж, пита талх, тарагны соус, ногоотой өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Falafel",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Falafel",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "tabbouleh",
+    "title": "Табуле салат",
+    "blurb": "Булгур, яншуй, улаан лоолийн нимбэгтэй шинэхэн салат.",
+    "cuisine": "Газар дундын хоол",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 260,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "цагаан хоол",
+      "эрүүл"
+    ],
+    "ingredients": [
+      {
+        "name": "булгур",
+        "label": "Булгур",
+        "note": "дунд зэрэг бутлуур",
+        "amount": 150.0,
+        "unit": "г"
+      },
+      {
+        "name": "оливын тос",
+        "label": "Оливын тос",
+        "note": "хүйтэн шахалтын",
+        "amount": 60.0,
+        "unit": "мл"
+      },
+      {
+        "name": "нимбэг",
+        "label": "Нимбэгний шүүс",
+        "note": "шинэхэн шахсан",
+        "amount": 60.0,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "яншуй",
+        "label": "Яншуй",
+        "note": "нарийн жижиглэсэн",
+        "amount": 100.0,
+        "unit": "г"
+      },
+      {
+        "name": "амтат чинжүү",
+        "label": "Амтат чинжүү",
+        "note": "жижиг шоо",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "улаан лооль",
+        "label": "Улаан лооль",
+        "note": "үрийг нь авч жижиг шоо",
+        "amount": 3.0,
+        "unit": "ш"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Булгур дэвтээх",
+        "body": "Булгураа тогоонд хийж, дээгүүр нь буцалж буй ус хийж 5 минут дэвтээгээд шүүнэ.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Амтлах",
+        "body": "Нимбэгний шүүс, оливын тос, давс, чинжүүг хийж хольж, хөргөгчинд хийнэ.",
+        "timeLabel": "1 мин",
+        "timerSeconds": 60
+      },
+      {
+        "title": "Ногоо хэрчих",
+        "body": "Яншуй, чинжүү, улаан лоолиоо жижиг хэрчиж булгуртай нийлүүлнэ.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Хөргөх",
+        "body": "Бүгдийг хольж, хөргөгчинд хийж амтаа авуулна.",
+        "timeLabel": "4 цаг",
+        "timerSeconds": 14400
+      },
+      {
+        "title": "Таваглах",
+        "body": "Хутгаад давсаар амталж, салатны навч эсвэл пита талхтай өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Tabbouleh I",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Tabbouleh_I",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "tunasalad",
+    "title": "Тунатай салат",
+    "blurb": "Лаазтай туна, сонгино, лууван, майонезтой энгийн салат. Талхтай идэхэд тохиромжтой.",
+    "cuisine": "Европ хоол",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 280,
+    "baseServings": 2,
+    "portions": 2,
+    "tags": [
+      "хурдан"
+    ],
+    "ingredients": [
+      {
+        "name": "туна",
+        "label": "Лаазтай туна",
+        "note": "шүүсэн",
+        "amount": 185.0,
+        "unit": "г"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "жижиглэсэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "селдерей",
+        "label": "Селдерейн иш",
+        "note": "жижиглэсэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "лууван",
+        "label": "Лууван",
+        "note": "нарийн үрсэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "майонез",
+        "label": "Майонез",
+        "note": "өөх багатай",
+        "amount": 80.0,
+        "unit": "г"
+      },
+      {
+        "name": "шар буурцагны соус",
+        "label": "Шар буурцагны соус",
+        "note": "давслаг тул бага",
+        "amount": 5.0,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "талх",
+        "label": "Талх",
+        "note": "шарсан",
+        "amount": 4.0,
+        "unit": "зүсэм"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Хольж бэлдэх",
+        "body": "Тунаг сэрээгээр хуваагаад сонгино, селдерей, лууван, майонез, соусаа нэмж хольно.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Амтлах",
+        "body": "Давс, чинжүүгээр амтлаад хөргөгчинд тавина.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Таваглах",
+        "body": "Шарсан талх дээр түрхэж өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Tuna Salad",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Tuna_Salad",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "tzatziki",
+    "title": "Дзадзики соус",
+    "blurb": "Шүүсэн тараг, өргөст хэмх, сармисны Грекийн хүйтэн соус.",
+    "cuisine": "Газар дундын хоол",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 140,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "цагаан хоол",
+      "эрүүл"
+    ],
+    "ingredients": [
+      {
+        "name": "тараг",
+        "label": "Тараг",
+        "note": "амтгүй, өтгөн",
+        "amount": 375.0,
+        "unit": "г"
+      },
+      {
+        "name": "өргөст хэмх",
+        "label": "Өргөст хэмх",
+        "note": "жижиг шоо хэрчсэн",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "сармис",
+        "label": "Сармис",
+        "note": "нарийн хэрчсэн",
+        "amount": 4.0,
+        "unit": "хумс"
+      },
+      {
+        "name": "оливын тос",
+        "label": "Оливын тос",
+        "note": "хүйтэн шахалтын",
+        "amount": 30.0,
+        "unit": "мл"
+      },
+      {
+        "name": "нимбэг",
+        "label": "Нимбэгний шүүс",
+        "note": "шинэхэн шахсан",
+        "amount": 30.0,
+        "unit": "мл"
+      },
+      {
+        "name": "ногоон сонгино",
+        "label": "Ногоон сонгино",
+        "note": "жижиглэсэн",
+        "amount": 15.0,
+        "unit": "г"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "чимх"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Тараг шүүх",
+        "body": "Тарагаа даавуутай шигшүүрт хийж 3 цаг ус нь дусаана.",
+        "timeLabel": "3 цаг",
+        "timerSeconds": 10800
+      },
+      {
+        "title": "Өргөст хэмх давслах",
+        "body": "Өргөст хэмхээ жижиг хэрчиж давслаад 10 минут байлгаж, шингэнийг нь шахна.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Хольж хөргөх",
+        "body": "Тараг, сармис, оливын тос, нимбэгний шүүсийг холиод хөргөгчинд 1 цаг хийнэ.",
+        "timeLabel": "1 цаг",
+        "timerSeconds": 3600
+      },
+      {
+        "title": "Нийлүүлэх",
+        "body": "Өргөст хэмх, ногоон сонгиногоо нэмж жигд хутгана. Давсаар амталж, шарсан мах, хуушуур, пита талхтай өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Tzatziki",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Tzatziki",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "potatosoup",
+    "title": "Сүүтэй төмсний шөл",
+    "blurb": "Төмс, лууван, сонгиноор хийсэн сүүтэй, зөөлөн өтгөн шөл.",
+    "cuisine": "Америк хоол",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 280,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "хурдан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "цөцгийн тос",
+        "label": "Цөцгийн тос",
+        "note": "давсгүй",
+        "amount": 60.0,
+        "unit": "г"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "жижиглэсэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "төмс",
+        "label": "Төмс",
+        "note": "жижиг шоо хэрчсэн",
+        "amount": 6.0,
+        "unit": "ш"
+      },
+      {
+        "name": "лууван",
+        "label": "Лууван",
+        "note": "жижиг шоо хэрчсэн",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "цэвэр ус",
+        "amount": 750.0,
+        "unit": "мл"
+      },
+      {
+        "name": "гурил",
+        "label": "Улаан буудайн гурил",
+        "note": "дээд зэргийн улаан буудайн",
+        "amount": 25.0,
+        "unit": "г"
+      },
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "бүрэн тослогтой",
+        "amount": 750.0,
+        "unit": "мл"
+      },
+      {
+        "name": "яншуй",
+        "label": "Яншуй",
+        "note": "хатаасан эсвэл жижиглэсэн",
+        "amount": 5.0,
+        "unit": "г"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Сонгино зөөлрүүлэх",
+        "body": "Цөцгийн тосонд сонгиногоо зөөлрөх хүртэл 4 минут хуурна.",
+        "timeLabel": "4 мин",
+        "timerSeconds": 240
+      },
+      {
+        "title": "Ногоо чанах",
+        "body": "Тусдаа тогоонд ус, төмс, лууван, давсаа хийж буцалгаад, ногоо зөөлрөх хүртэл 10 минут чанана.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Сүүтэй болгох",
+        "body": "Сонгинод гурил хийж хутгаад, сүү нэмж, өтгөрөх хүртэл 4 минут тасралтгүй хутгана.",
+        "timeLabel": "4 мин",
+        "timerSeconds": 240
+      },
+      {
+        "title": "Нийлүүлэх",
+        "body": "Сүүтэй хольцыг ногоотой шөлд хийж, яншуй, чинжүү нэмээд 2 минут буцалгана.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Таваглах",
+        "body": "Давсаар амталж халуунаар өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Potato Soup",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Potato_Soup",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "vegsoup",
+    "title": "Ногооны энгийн шөл",
+    "blurb": "Манжин, төмс, лууван, сонгиноор хийсэн, цөцгийн тостой талхтай хөнгөн шөл.",
+    "cuisine": "Европ хоол",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 150,
+    "baseServings": 3,
+    "portions": 3,
+    "tags": [
+      "хурдан",
+      "цагаан хоол",
+      "эрүүл"
+    ],
+    "ingredients": [
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "шоо хэрчсэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "манжин",
+        "label": "Манжин",
+        "note": "шоо хэрчсэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "төмс",
+        "label": "Төмс",
+        "note": "хальсалж шоо хэрчсэн",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "лууван",
+        "label": "Лууван",
+        "note": "шоо хэрчсэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "селдерей",
+        "label": "Селдерейн иш",
+        "note": "жижиглэсэн",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "цэвэр ус",
+        "amount": 1700.0,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "талх",
+        "label": "Талх",
+        "note": "цөцгийн тос түрхэж шарсан",
+        "amount": 3.0,
+        "unit": "зүсэм"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Чанах",
+        "body": "Бүх ногоо, усыг тогоонд хийж буцалгаад, ногоо зөөлрөх хүртэл 20 минут чанана.",
+        "timeLabel": "20 мин",
+        "timerSeconds": 1200
+      },
+      {
+        "title": "Таваглах",
+        "body": "Шарсан талхыг аяганд хийж, дээр нь халуун шөл цутгана. Давсаар амтална.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Vegetable Soup",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Vegetable_Soup",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "tomatosoup",
+    "title": "Базиликтай улаан лоолийн шөл",
+    "blurb": "Лаазтай улаан лооль, базилик, бальзамик цуутай хурдан бэлддэг шөл.",
+    "cuisine": "Америк хоол",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 140,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "цагаан хоол",
+      "эрүүл"
+    ],
+    "ingredients": [
+      {
+        "name": "оливын тос",
+        "label": "Оливын тос",
+        "note": "хүйтэн шахалтын",
+        "amount": 15.0,
+        "unit": "мл"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "жижиг шоо",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "улаан лооль",
+        "label": "Лаазтай улаан лооль",
+        "note": "шоо хэрчсэн, 400 гр лаазны",
+        "amount": 400.0,
+        "unit": "г"
+      },
+      {
+        "name": "ногооны шөл",
+        "label": "Ногооны шөл",
+        "note": "халуун",
+        "amount": 350.0,
+        "unit": "мл"
+      },
+      {
+        "name": "улаан лоолийн соус",
+        "label": "Улаан лоолийн соус",
+        "note": "бэлэн",
+        "amount": 450.0,
+        "unit": "г"
+      },
+      {
+        "name": "базилик",
+        "label": "Базилик",
+        "note": "хатаасан",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "бальзамик цуу",
+        "label": "Бальзамик цуу",
+        "note": "дусааж хэрэглэнэ",
+        "amount": 30.0,
+        "unit": "мл"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Сонгино хуурах",
+        "body": "Тогоонд тос халааж, сонгиногоо зөөлрөх хүртэл, шаргал болгохгүйгээр 5 минут хуурна.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Нэмэх",
+        "body": "Улаан лооль, ногооны шөл, улаан лоолийн соус, базилик, чинжүүгээ хийж буцалгана.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Чанах",
+        "body": "Таглаад бага галд 20 минут чанана.",
+        "timeLabel": "20 мин",
+        "timerSeconds": 1200
+      },
+      {
+        "title": "Таваглах",
+        "body": "Бальзамик цууг нэмж хутгана. Аяганд хийж шарсан талхтай халуунаар өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Herbed Tomato Soup",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Herbed_Tomato_Soup",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "beefstroganoff",
+    "title": "Үхрийн махтай строганов",
+    "blurb": "Мөөг, сонгино, исгэлэн цөцгийтэй зөөлөн соустай үхрийн мах. Гоймонтой өгнө.",
+    "cuisine": "Европ хоол",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 560,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "орой",
+      "хурдан",
+      "махтай"
+    ],
+    "ingredients": [
+      {
+        "name": "гоймон",
+        "label": "Өндөгтэй өргөн гоймон",
+        "note": "хатаасан",
+        "amount": 300.0,
+        "unit": "г"
+      },
+      {
+        "name": "оливын тос",
+        "label": "Оливын тос",
+        "note": "хүйтэн шахалтын",
+        "amount": 15.0,
+        "unit": "мл"
+      },
+      {
+        "name": "шампиньон",
+        "label": "Шампиньон",
+        "note": "зүссэн",
+        "amount": 250.0,
+        "unit": "г"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "том, бүдүүн хэрчсэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "үхрийн мах",
+        "label": "Үхрийн зөөлөн мах",
+        "note": "нимгэн туузлан хэрчсэн",
+        "amount": 400.0,
+        "unit": "г"
+      },
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "бүрэн тослогтой",
+        "amount": 60.0,
+        "unit": "мл"
+      },
+      {
+        "name": "сармис",
+        "label": "Сармис",
+        "note": "нухсан",
+        "amount": 2.0,
+        "unit": "хумс"
+      },
+      {
+        "name": "паприка",
+        "label": "Паприка",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "цөцгий",
+        "label": "Исгэлэн цөцгий",
+        "note": "өөх багатай",
+        "amount": 120.0,
+        "unit": "г"
+      },
+      {
+        "name": "яншуй",
+        "label": "Яншуй",
+        "note": "нарийн жижиглэсэн",
+        "amount": 15.0,
+        "unit": "г"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Гоймон чанах",
+        "body": "Давстай буцалж буй усанд гоймноо хийж, зааврын дагуу 8 минут чанаад шүүнэ.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Мөөг хуурах",
+        "body": "Тавганд тос халааж, сонгино, мөөгийг хийж сонгино зөөлрөх хүртэл 3 минут хуурна.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Мах нэмэх",
+        "body": "Махаа нэмж, бүх талыг нь өнгө орох хүртэл 5 минут хуурна.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Соус хийх",
+        "body": "Сүү, сармис, паприка, давс, чинжүү хийж хутгана. Галыг багасгаж, цөцгий нэмээд буцалгахгүйгээр 4 минут зөөлөн халаана.",
+        "timeLabel": "4 мин",
+        "timerSeconds": 240
+      },
+      {
+        "title": "Таваглах",
+        "body": "Гоймон дээр соусыг цутгаж, яншуй цацаад халуунаар өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:20-Minute Beef Stroganoff",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:20-Minute_Beef_Stroganoff",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "bolognese",
+    "title": "Махтай томатын соустай спагетти",
+    "blurb": "Үхрийн татсан мах, улаан лоолийн удаан чанасан соус бүхий спагетти.",
+    "cuisine": "Итали зоог",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 560,
+    "baseServings": 6,
+    "portions": 6,
+    "tags": [
+      "итали",
+      "орой",
+      "махтай"
+    ],
+    "ingredients": [
+      {
+        "name": "үхрийн татсан мах",
+        "label": "Үхрийн татсан мах",
+        "note": "өөх багатай, өрөөний температурт",
+        "amount": 675.0,
+        "unit": "г"
+      },
+      {
+        "name": "өндөг",
+        "label": "Өндөгний цагаан",
+        "note": "зөвхөн цагааныг нь",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "оливын тос",
+        "label": "Оливын тос",
+        "note": "хүйтэн шахалтын",
+        "amount": 30.0,
+        "unit": "мл"
+      },
+      {
+        "name": "сармис",
+        "label": "Сармис",
+        "note": "бүтэн, хальсалсан",
+        "amount": 6.0,
+        "unit": "хумс"
+      },
+      {
+        "name": "улаан лооль",
+        "label": "Лаазтай улаан лооль",
+        "note": "өөрийн шүүстэй, 800 гр лаазны",
+        "amount": 800.0,
+        "unit": "г"
+      },
+      {
+        "name": "улаан лоолийн нухаш",
+        "label": "Улаан лоолийн нухаш",
+        "note": "170 гр сав",
+        "amount": 170.0,
+        "unit": "г"
+      },
+      {
+        "name": "лаврын навч",
+        "label": "Лаврын навч",
+        "note": "хатаасан",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "орегано",
+        "label": "Орегано",
+        "note": "хатаасан",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "спагетти",
+        "label": "Спагетти",
+        "note": "хатуу буудайн",
+        "amount": 500.0,
+        "unit": "г"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 2.0,
+        "unit": "халбага"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Орц бэлдэх",
+        "body": "Махыг өндөгний цагаантай жигд холино. Зузаан ёроолтой тогоонд тос, сармис халааж үнэр нь гартал 2 минут хутгана.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Мах хуурах",
+        "body": "Махаа нэмж, жижиг хэсэг болгон хутгаж, шүүс нь ууршсан хүртэл 12 минут хуурна.",
+        "timeLabel": "12 мин",
+        "timerSeconds": 720
+      },
+      {
+        "title": "Соус чанах",
+        "body": "Улаан лоолийн нухаш, лаазтай улаан лооль, лаврын навч, орегано нэмж, таглаад бага галд 1 цаг чанана. Хааяа хутгана.",
+        "timeLabel": "1 цаг",
+        "timerSeconds": 3600
+      },
+      {
+        "title": "Спагетти чанах",
+        "body": "Давстай буцалж буй усанд спагеттигаа 10 минут чанаж шүүнэ.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Таваглах",
+        "body": "Сармис, лаврын навчийг авч, соусыг спагетти дээр цутгаж өгнө. Пармезан цацаж болно.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Bolognese Sauce",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Bolognese_Sauce",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "chickenfriedrice",
+    "title": "Тахиатай шарсан будаа",
+    "blurb": "Татсан тахиа, лууван, ногоон сонгинотой хэдхэн минутын шарсан будаа.",
+    "cuisine": "Ази хоол",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 520,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "ази",
+      "орой",
+      "хурдан",
+      "махтай"
+    ],
+    "ingredients": [
+      {
+        "name": "цөцгийн тос",
+        "label": "Цөцгийн тос",
+        "note": "давсгүй",
+        "amount": 30.0,
+        "unit": "г"
+      },
+      {
+        "name": "сармис",
+        "label": "Сармис",
+        "note": "нухсан",
+        "amount": 3.0,
+        "unit": "хумс"
+      },
+      {
+        "name": "ногоон сонгино",
+        "label": "Ногоон сонгино",
+        "note": "1 см хэрчсэн",
+        "amount": 40.0,
+        "unit": "г"
+      },
+      {
+        "name": "лууван",
+        "label": "Лууван",
+        "note": "жижиг шоо",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "тахианы татсан мах",
+        "label": "Тахианы татсан мах",
+        "note": "түүхий",
+        "amount": 200.0,
+        "unit": "г"
+      },
+      {
+        "name": "будаа",
+        "label": "Чанасан будаа",
+        "note": "өчигдрийн хөргөсөн",
+        "amount": 550.0,
+        "unit": "г"
+      },
+      {
+        "name": "хясааны соус",
+        "label": "Хясааны соус",
+        "note": "зузаан соус",
+        "amount": 30.0,
+        "unit": "мл"
+      },
+      {
+        "name": "вустерийн соус",
+        "label": "Вустерийн соус",
+        "note": "дусааж хэрэглэнэ",
+        "amount": 20.0,
+        "unit": "мл"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "чимх"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Үнэр гаргах",
+        "body": "Халуун тавганд цөцгийн тос хайлуулж, сармис, ногоон сонгиноо хийж хутгана.",
+        "timeLabel": "1 мин",
+        "timerSeconds": 60
+      },
+      {
+        "title": "Тахиа болгох",
+        "body": "Тахиа, луувангаа нэмж, мах цайртал 6 минут хуурна.",
+        "timeLabel": "6 мин",
+        "timerSeconds": 360
+      },
+      {
+        "title": "Будаа хуурах",
+        "body": "Будаагаа хийж нунтагласан чинжүү, давс, хясааны соус, вустерийн соусыг нэмээд жигд болтол 5 минут хуурна.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Таваглах",
+        "body": "Өргөст хэмх, улаан лооль, шарсан өндөгтэй халуунаар өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Chicken Fried Rice",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Chicken_Fried_Rice",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "beanchili",
+    "title": "Шоштой чили",
+    "blurb": "Улаан, хар шош, улаан лоолийн соустай, махгүй өтгөн хоол.",
+    "cuisine": "Америк хоол",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 360,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "орой",
+      "цагаан хоол",
+      "эрүүл"
+    ],
+    "ingredients": [
+      {
+        "name": "ургамлын тос",
+        "label": "Ургамлын тос",
+        "note": "үнэргүй",
+        "amount": 30.0,
+        "unit": "мл"
+      },
+      {
+        "name": "сармис",
+        "label": "Сармис",
+        "note": "жижиглэсэн",
+        "amount": 2.0,
+        "unit": "хумс"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "жижиглэсэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "амтат чинжүү",
+        "label": "Амтат чинжүү",
+        "note": "ногоон, улаан тус бүр нэг, жижиг шоо",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "улаан лооль",
+        "label": "Бутласан улаан лооль",
+        "note": "лаазтай, 800 гр",
+        "amount": 800.0,
+        "unit": "г"
+      },
+      {
+        "name": "улаан лоолийн нухаш",
+        "label": "Улаан лоолийн нухаш",
+        "note": "лаазтай, өтгөн",
+        "amount": 70.0,
+        "unit": "г"
+      },
+      {
+        "name": "чинжүүний нунтаг",
+        "label": "Чинжүүний нунтаг",
+        "note": "зөөлөн",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "орегано",
+        "label": "Орегано",
+        "note": "хатаасан",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "улаан шош",
+        "label": "Улаан шош",
+        "note": "лаазтай, шүүсэн",
+        "amount": 400.0,
+        "unit": "г"
+      },
+      {
+        "name": "хар шош",
+        "label": "Хар шош",
+        "note": "лаазтай, шүүсэн",
+        "amount": 400.0,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Сонгино хуурах",
+        "body": "Том тогоонд тос халааж, сармис, сонгиногоо тунгалаг болтол 5 минут хуурна.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Чинжүү, лооль нэмэх",
+        "body": "Амтат чинжүү хийж, 3 минут хуурна. Дараа нь улаан лооль, нухаш, чинжүүний нунтаг, орегано хийнэ.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Шош нэмэх",
+        "body": "Буцалж эхэлмэгц галыг багасгаж, шошоо хийж, таглаад 1 цаг чанана. Хааяа хутгана.",
+        "timeLabel": "1 цаг",
+        "timerSeconds": 3600
+      },
+      {
+        "title": "Таваглах",
+        "body": "Давсаар амталж, будаа эсвэл талхтай халуунаар өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Bean Chili",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Bean_Chili",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "hamburger",
+    "title": "Гэрийн бургер",
+    "blurb": "Үхрийн махан котлет, шинэхэн ногоо, зөөлөн талхтай бургер.",
+    "cuisine": "Америк хоол",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 560,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "орой",
+      "хурдан",
+      "махтай"
+    ],
+    "ingredients": [
+      {
+        "name": "үхрийн татсан мах",
+        "label": "Үхрийн татсан мах",
+        "note": "шинэхэн",
+        "amount": 500.0,
+        "unit": "г"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "ургамлын тос",
+        "label": "Ургамлын тос",
+        "note": "тавганд",
+        "amount": 15.0,
+        "unit": "мл"
+      },
+      {
+        "name": "бургерийн талх",
+        "label": "Бургерийн талх",
+        "note": "хагас хуваасан",
+        "amount": 4.0,
+        "unit": "ш"
+      },
+      {
+        "name": "салатны навч",
+        "label": "Салатны навч",
+        "note": "угааж хатаасан",
+        "amount": 4.0,
+        "unit": "ш"
+      },
+      {
+        "name": "улаан лооль",
+        "label": "Улаан лооль",
+        "note": "дугуйлсан",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "цагираг хэлбэртэй",
+        "amount": 1.0,
+        "unit": "ш"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Котлет хэлбэржүүлэх",
+        "body": "Махаа давс, чинжүүтэй хөнгөхөн холиод дөрвөн хавтгай котлет хэлбэртэй барина. Хэт удаан зуурахгүй.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Эхний тал шарах",
+        "body": "Халуун тавганд тос хийж, котлетыг эхний талаар нь 5 минут шарна.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Нөгөө тал шарах",
+        "body": "Эргүүлж, бүрэн болтол нөгөө талыг нь 5 минут шарна.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Амраах",
+        "body": "Таглаад 3 минут амраана.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Таваглах",
+        "body": "Талхны дотор салатны навч, котлет, улаан лооль, сонгино хийж өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Hamburger",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Hamburger",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "lomein",
+    "title": "Гахайн махтай ломейн",
+    "blurb": "Гахайн мах, брокколи, лууван, шар буурцагны соустай Хятадын шарсан гоймон.",
+    "cuisine": "Ази хоол",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 500,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "ази",
+      "орой",
+      "хурдан",
+      "махтай"
+    ],
+    "ingredients": [
+      {
+        "name": "гоймон",
+        "label": "Өндөгтэй гоймон",
+        "note": "хатаасан",
+        "amount": 300.0,
+        "unit": "г"
+      },
+      {
+        "name": "гахайн мах",
+        "label": "Гахайн мах",
+        "note": "нимгэн туузлан хэрчсэн",
+        "amount": 300.0,
+        "unit": "г"
+      },
+      {
+        "name": "брокколи",
+        "label": "Брокколи",
+        "note": "жижиг салаалсан",
+        "amount": 200.0,
+        "unit": "г"
+      },
+      {
+        "name": "лууван",
+        "label": "Лууван",
+        "note": "нимгэн зүссэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "амтат чинжүү",
+        "label": "Амтат чинжүү",
+        "note": "туузлан хэрчсэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "сармис",
+        "label": "Сармис",
+        "note": "нухсан",
+        "amount": 2.0,
+        "unit": "хумс"
+      },
+      {
+        "name": "оливын тос",
+        "label": "Оливын тос",
+        "note": "хүйтэн шахалтын",
+        "amount": 30.0,
+        "unit": "мл"
+      },
+      {
+        "name": "шар буурцагны соус",
+        "label": "Шар буурцагны соус",
+        "note": "давслаг бол бага хийнэ",
+        "amount": 60.0,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Гоймон чанах",
+        "body": "Гоймноо зааврын дагуу 6 минут чанаад шүүнэ.",
+        "timeLabel": "6 мин",
+        "timerSeconds": 360
+      },
+      {
+        "title": "Мах, ногоо хуурах",
+        "body": "Том тавганд тос халааж, сармис, махаа хийнэ. Ногоогоо нэмж, давс, чинжүү нэмээд 8 минут хуурна.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Гоймон нэмэх",
+        "body": "Гоймон, шар буурцагны соусыг нэмж, 1 минут хутгаж хуурна.",
+        "timeLabel": "1 мин",
+        "timerSeconds": 60
+      },
+      {
+        "title": "Таваглах",
+        "body": "Соусаар амталж халуунаар өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Lo Mein",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Lo_Mein",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "maccheese",
+    "title": "Бяслагтай макарон",
+    "blurb": "Сүүтэй бяслагны зөөлөн соустай макарон. Хүүхдийн дуртай хоол.",
+    "cuisine": "Америк хоол",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 620,
+    "baseServings": 6,
+    "portions": 6,
+    "tags": [
+      "орой",
+      "хурдан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "макарон",
+        "label": "Макарон",
+        "note": "тохой хэлбэртэй",
+        "amount": 450.0,
+        "unit": "г"
+      },
+      {
+        "name": "цөцгийн тос",
+        "label": "Цөцгийн тос",
+        "note": "давсгүй",
+        "amount": 125.0,
+        "unit": "г"
+      },
+      {
+        "name": "гурил",
+        "label": "Улаан буудайн гурил",
+        "note": "дээд зэргийн улаан буудайн",
+        "amount": 70.0,
+        "unit": "г"
+      },
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "халаасан",
+        "amount": 1000.0,
+        "unit": "мл"
+      },
+      {
+        "name": "бяслаг",
+        "label": "Чеддар бяслаг",
+        "note": "үрсэн",
+        "amount": 125.0,
+        "unit": "г"
+      },
+      {
+        "name": "пармезан",
+        "label": "Пармезан бяслаг",
+        "note": "үрсэн",
+        "amount": 125.0,
+        "unit": "г"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "гоймон чанах усанд",
+        "amount": 1.0,
+        "unit": "халбага"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Гоймон чанах",
+        "body": "Давстай буцалж буй усанд макаронаа зааврын дагуу 8 минут чанаад шүүнэ.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Гурилан суурь",
+        "body": "Зузаан тогоонд цөцгийн тосыг хайлуулж, гурилаа хийн 2 минут хутгана.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Сүүн соус",
+        "body": "Халуун сүүг нимгэн урсгаж хийж, байнга хутгаж, өтгөн, жигд болтол 5 минут чанана.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Бяслаг хольж",
+        "body": "Галыг унтраагаад бяслагуудыг хийж хайлтал хутгана.",
+        "timeLabel": "1 мин",
+        "timerSeconds": 60
+      },
+      {
+        "title": "Таваглах",
+        "body": "Макаронтой хольж жигд бүрж, халуунаар өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Macaroni and Cheese I",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Macaroni_and_Cheese_I",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "mashedpotatoes",
+    "title": "Төмсний нухаш",
+    "blurb": "Цөцгийн тос, сүүтэй зөөлөн нухаш. Махан хоолны хачир.",
+    "cuisine": "Европ хоол",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 230,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "орой",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "төмс",
+        "label": "Төмс",
+        "note": "хальсалж хэрчсэн",
+        "amount": 1000.0,
+        "unit": "г"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "цэвэр ус",
+        "amount": 1500.0,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "чанах усанд ба амтлахад",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "цөцгийн тос",
+        "label": "Цөцгийн тос",
+        "note": "давсгүй",
+        "amount": 60.0,
+        "unit": "г"
+      },
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "халуун",
+        "amount": 60.0,
+        "unit": "мл"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Төмс чанах",
+        "body": "Төмсөө давстай усанд хийж буцалгаад, зөөлрөх хүртэл 18 минут чанаад шүүнэ.",
+        "timeLabel": "18 мин",
+        "timerSeconds": 1080
+      },
+      {
+        "title": "Нухах",
+        "body": "Цөцгийн тос, халуун сүү нэмж, нухагчаар гөлгөр болтол нухна.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Таваглах",
+        "body": "Давс, чинжүүгээр амталж халуунаар өгнө. Хиам, котлет, мах дагалдуулна.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Mashed Potatoes",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Mashed_Potatoes",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "stuffedpeppers",
+    "title": "Мах, будаатай чинжүү",
+    "blurb": "Амтат чинжүүг мах, будаагаар дүүргэж, улаан лоолийн соусонд чанасан хоол.",
+    "cuisine": "Европ хоол",
+    "meal": "Оройн хоол",
+    "level": "Дунд",
+    "kcal": 450,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "орой",
+      "махтай"
+    ],
+    "ingredients": [
+      {
+        "name": "амтат чинжүү",
+        "label": "Амтат чинжүү",
+        "note": "том, дотор нь хоосолсон",
+        "amount": 4.0,
+        "unit": "ш"
+      },
+      {
+        "name": "будаа",
+        "label": "Цагаан будаа",
+        "note": "угаасан",
+        "amount": 100.0,
+        "unit": "г"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "будаа чанахад",
+        "amount": 200.0,
+        "unit": "мл"
+      },
+      {
+        "name": "үхрийн татсан мах",
+        "label": "Үхрийн татсан мах",
+        "note": "шинэхэн",
+        "amount": 250.0,
+        "unit": "г"
+      },
+      {
+        "name": "гахайн татсан мах",
+        "label": "Гахайн татсан мах",
+        "note": "шинэхэн",
+        "amount": 250.0,
+        "unit": "г"
+      },
+      {
+        "name": "улаан лоолийн соус",
+        "label": "Улаан лоолийн соус",
+        "note": "бэлэн",
+        "amount": 500.0,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Чинжүү бэлдэх",
+        "body": "Чинжүүний ишний тойргоор тайрч, дотрыг нь хоосолж, угаана. Таглааг нь хойш тавина.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Будаа чанах",
+        "body": "Будааг усанд хийж 15 минут чанаад хойш тавина.",
+        "timeLabel": "15 мин",
+        "timerSeconds": 900
+      },
+      {
+        "title": "Мах хуурах",
+        "body": "Хоёр татсан махыг тавганд тосгүйгээр өнгө орох хүртэл 8 минут хуурч, тосыг нь шүүнэ.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Дүүргэх",
+        "body": "Будаа, мах, нэг халбага соус, давс, чинжүүг хольж, чинжүүнүүдийг дүүргээд таглаагаар нь хучина.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Чанах",
+        "body": "Тогоонд босоо байрлуулж, хамт үлдсэн соус, чинжүүний хагас хүртэл ус хийж, таглаад 25 минут чанана.",
+        "timeLabel": "25 мин",
+        "timerSeconds": 1500
+      },
+      {
+        "title": "Таваглах",
+        "body": "Тавган дээр хийж, тогооны соусыг дээр нь цутгаж өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Meat and Rice-Stuffed Bell Peppers",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Meat_and_Rice-Stuffed_Bell_Peppers",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "roastchicken",
+    "title": "Зууханд шарсан тахиа",
+    "blurb": "Нимбэг, давс, чинжүүтэй бүтэн тахиа. Амралтын өдрийн гэр бүлийн оройн хоол.",
+    "cuisine": "Европ хоол",
+    "meal": "Оройн хоол",
+    "level": "Дунд",
+    "kcal": 520,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "орой",
+      "махтай"
+    ],
+    "ingredients": [
+      {
+        "name": "бүтэн тахиа",
+        "label": "Бүтэн тахиа",
+        "note": "дотор эрхтнийг нь авсан, 1.35 кг",
+        "amount": 1350.0,
+        "unit": "г"
+      },
+      {
+        "name": "нимбэг",
+        "label": "Нимбэг",
+        "note": "хоёр хуваасан",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "оливын тос",
+        "label": "Оливын тос",
+        "note": "хүйтэн шахалтын",
+        "amount": 30.0,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 2.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "шинэхэн нунтагласан",
+        "amount": 1.0,
+        "unit": "халбага"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Бэлтгэх",
+        "body": "Зууханг 200 градуст халаана. Тахианы дотор талыг давсаар үрж, хоёр хагас нимбэг хийнэ. Арьсанд тос түрхэж давс, чинжүүгээр сайтар амтална.",
+        "timeLabel": "10 мин",
+        "timerSeconds": 600
+      },
+      {
+        "title": "Шарах",
+        "body": "Тосолсон хавтан дээр тавьж, 1 цаг 30 минут шарна.",
+        "timeLabel": "1 цаг 30 мин",
+        "timerSeconds": 5400
+      },
+      {
+        "title": "Амраах",
+        "body": "Гаргаж, фольгоор сулхан хучаад амраана.",
+        "timeLabel": "20 мин",
+        "timerSeconds": 1200
+      },
+      {
+        "title": "Таваглах",
+        "body": "Хэсэглэж, нухсан төмс, ногоотой өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Roast Chicken",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Roast_Chicken",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "spaghettiaglio",
+    "title": "Сармисны тостой спагетти",
+    "blurb": "Сармис, оливын тос, яншуйтай энгийн, махгүй 15 минутын спагетти.",
+    "cuisine": "Итали зоог",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 480,
+    "baseServings": 2,
+    "portions": 2,
+    "tags": [
+      "итали",
+      "орой",
+      "хурдан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "спагетти",
+        "label": "Спагетти",
+        "note": "хатуу буудайн",
+        "amount": 250.0,
+        "unit": "г"
+      },
+      {
+        "name": "сармис",
+        "label": "Сармис",
+        "note": "хутгын тал дээр цохисон",
+        "amount": 4.0,
+        "unit": "хумс"
+      },
+      {
+        "name": "оливын тос",
+        "label": "Оливын тос",
+        "note": "хүйтэн шахалтын",
+        "amount": 60.0,
+        "unit": "мл"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "яншуй",
+        "label": "Яншуй",
+        "note": "нарийн хэрчсэн",
+        "amount": 15.0,
+        "unit": "г"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "чанах усанд",
+        "amount": 1.0,
+        "unit": "халбага"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Спагетти чанах",
+        "body": "Давстай буцалж буй усанд спагетти хийж, дотор нь бага зэрэг хатуу үлдтэл 9 минут чанаад шүүнэ.",
+        "timeLabel": "9 мин",
+        "timerSeconds": 540
+      },
+      {
+        "title": "Сармис шарах",
+        "body": "Тавганд тосыг халааж, сармисыг бага галд алтан шаргал болтол 3 минут хутгана. Хэт хүрэн болбол гашуун болно.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Нийлүүлэх",
+        "body": "Сармисыг авч, спагеттиг тавганд хийж, чинжүү нэмээд 1 минут хутгана.",
+        "timeLabel": "1 мин",
+        "timerSeconds": 60
+      },
+      {
+        "title": "Таваглах",
+        "body": "Яншуй цацаж шууд өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Spaghetti Aglio e Olio",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Spaghetti_Aglio_e_Olio",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "swedishmeatballs",
+    "title": "Швед махан бөмбөлөг",
+    "blurb": "Үхэр, гахайн махтай, нэрс чанамалтай, тослог шарсан бөмбөлөг.",
+    "cuisine": "Европ хоол",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 480,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "орой",
+      "хурдан",
+      "махтай"
+    ],
+    "ingredients": [
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "бүрэн тослогтой",
+        "amount": 200.0,
+        "unit": "мл"
+      },
+      {
+        "name": "талхны үйрмэг",
+        "label": "Талхны үйрмэг",
+        "note": "хуурай",
+        "amount": 30.0,
+        "unit": "г"
+      },
+      {
+        "name": "үхрийн татсан мах",
+        "label": "Үхрийн татсан мах",
+        "note": "шинэхэн",
+        "amount": 250.0,
+        "unit": "г"
+      },
+      {
+        "name": "гахайн татсан мах",
+        "label": "Гахайн татсан мах",
+        "note": "шинэхэн",
+        "amount": 250.0,
+        "unit": "г"
+      },
+      {
+        "name": "өндөг",
+        "label": "Өндөг",
+        "note": "тахианы өндөг",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "нарийн үрсэн",
+        "amount": 1.0,
+        "unit": "ш"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "хар чинжүү",
+        "label": "Хар чинжүү",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "цөцгийн тос",
+        "label": "Цөцгийн тос",
+        "note": "шарахад",
+        "amount": 40.0,
+        "unit": "г"
+      },
+      {
+        "name": "чанамал",
+        "label": "Нэрсний чанамал",
+        "note": "дагалдуулахад",
+        "amount": 80.0,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Талх дэвтээх",
+        "body": "Талхны үйрмэгийг сүүнд хийж 8 минут дэвтээнэ.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Мах холих",
+        "body": "Хоёр мах, өндөг, сонгино, давс, чинжүүг дэвтээсэн талхтай жигд холино.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      },
+      {
+        "title": "Бөмбөлөг барих",
+        "body": "Хоёр см орчим голчтой бөмбөлөг болгоно.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      },
+      {
+        "title": "Шарах",
+        "body": "Цөцгийн тосонд бөмбөлгүүдийг хийж, тавганг хааяа сэгсэрч бүх талаас нь 12 минут шарна.",
+        "timeLabel": "12 мин",
+        "timerSeconds": 720
+      },
+      {
+        "title": "Таваглах",
+        "body": "Нухсан төмс, нэрсний чанамалтай халуунаар өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Swedish Meatballs I",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Swedish_Meatballs_I",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "applecrisp",
+    "title": "Алимтай овъёосны амттан",
+    "blurb": "Зууханд жигнэсэн алим, овъёос, цөцгийн тосны шаржигнуур гадаргуутай амттан.",
+    "cuisine": "Америк хоол",
+    "meal": "Амттан",
+    "level": "Хялбар",
+    "kcal": 320,
+    "baseServings": 6,
+    "portions": 6,
+    "tags": [
+      "амттан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "алим",
+        "label": "Алим",
+        "note": "хальсалж, цөмийг нь авч зүссэн",
+        "amount": 1000.0,
+        "unit": "г"
+      },
+      {
+        "name": "гурил",
+        "label": "Улаан буудайн гурил",
+        "note": "дээд зэргийн улаан буудайн",
+        "amount": 100.0,
+        "unit": "г"
+      },
+      {
+        "name": "овъёос",
+        "label": "Овъёосны ширхэг",
+        "note": "том ширхэгтэй",
+        "amount": 100.0,
+        "unit": "г"
+      },
+      {
+        "name": "элсэн сахар",
+        "label": "Элсэн сахар",
+        "note": "бор сахар байвал түүгээр",
+        "amount": 130.0,
+        "unit": "г"
+      },
+      {
+        "name": "шанцай",
+        "label": "Шанцай",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "цөцгийн тос",
+        "label": "Цөцгийн тос",
+        "note": "хүйтэн, жижиг шоо",
+        "amount": 75.0,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Алим бэлдэх",
+        "body": "Алимыг хавтгай хэвэнд жигд дэлгэнэ.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Орц хольж",
+        "body": "Гурил, овъёос, сахар, шанцайг хольж, хүйтэн цөцгийн тосыг хуруугаар үйрүүлж, барзгар үйрмэг болгоно.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Жигнэх",
+        "body": "Үйрмэгийг алим дээр цацаж, 190 градусын зууханд дээд тал нь хүрэн болтол 30 минут жигнэнэ.",
+        "timeLabel": "30 мин",
+        "timerSeconds": 1800
+      },
+      {
+        "title": "Таваглах",
+        "body": "Бага зэрэг хөргөж, зайрмаг эсвэл цөцгийтэй өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Apple Crisp I",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Apple_Crisp_I",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "chocolatecookies",
+    "title": "Шоколадтай жигнэмэг",
+    "blurb": "Шоколадтай зөөлөн, шаргал жигнэмэг, нэг порц нь гурван ширхэг. Хүүхдүүдтэй хамт хийхэд тохиромжтой.",
+    "cuisine": "Америк хоол",
+    "meal": "Амттан",
+    "level": "Хялбар",
+    "kcal": 650,
+    "baseServings": 8,
+    "portions": 8,
+    "tags": [
+      "амттан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "цөцгийн тос",
+        "label": "Цөцгийн тос",
+        "note": "зөөлрүүлсэн",
+        "amount": 225.0,
+        "unit": "г"
+      },
+      {
+        "name": "элсэн сахар",
+        "label": "Элсэн сахар",
+        "note": "цагаан элсэн сахар",
+        "amount": 330.0,
+        "unit": "г"
+      },
+      {
+        "name": "ванилийн ханд",
+        "label": "Ванилийн ханд",
+        "note": "үнэр өгнө",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "өндөг",
+        "label": "Өндөг",
+        "note": "тахианы өндөг",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "гурил",
+        "label": "Улаан буудайн гурил",
+        "note": "шигшсэн",
+        "amount": 290.0,
+        "unit": "г"
+      },
+      {
+        "name": "хүнсний сод",
+        "label": "Хүнсний сод",
+        "note": "гурилтай хамт шигшинэ",
+        "amount": 1.0,
+        "unit": "халбага"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтлах хэмжээгээр",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "шоколад",
+        "label": "Шоколадны хэсэг",
+        "note": "хагас чихэрлэг",
+        "amount": 250.0,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Цөцгийн тос цохих",
+        "body": "Цөцгийн тос, сахарыг хөнгөн болтол цохино. Өндгийг нэг нэгээр нь, дараа нь ваниль нэмнэ.",
+        "timeLabel": "6 мин",
+        "timerSeconds": 360
+      },
+      {
+        "title": "Гурил нэмэх",
+        "body": "Гурил, сод, давсыг шигшиж, хоёр удаа хольж нэмнэ. Шоколадны хэсгийг хутгана.",
+        "timeLabel": "4 мин",
+        "timerSeconds": 240
+      },
+      {
+        "title": "Хэвлэх",
+        "body": "Халбагаар хавтан дээр жижиг овоолго болгон тавьж, хоорондоо зай үлдээнэ.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Жигнэх",
+        "body": "180 градусын зууханд 11 минут шаргалтал жигнэнэ.",
+        "timeLabel": "11 мин",
+        "timerSeconds": 660
+      },
+      {
+        "title": "Хөргөх",
+        "body": "Хавтан дээр 1 минут тавиад, тор дээр шилжүүлж, хөрөх хүртэл 10 минут хүлээнэ.",
+        "timeLabel": "11 мин",
+        "timerSeconds": 660
+      },
+      {
+        "title": "Таваглах",
+        "body": "Сүүтэй өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Chocolate Chip Cookies I",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Chocolate_Chip_Cookies_I",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "ricepudding",
+    "title": "Сүүтэй будааны пудинг",
+    "blurb": "Сүү, өндөг, будаа, үзмээр зууханд жигнэсэн зөөлөн амттан.",
+    "cuisine": "Европ хоол",
+    "meal": "Амттан",
+    "level": "Хялбар",
+    "kcal": 300,
+    "baseServings": 6,
+    "portions": 6,
+    "tags": [
+      "амттан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "сүү",
+        "label": "Сүү",
+        "note": "бүрэн тослогтой",
+        "amount": 1400.0,
+        "unit": "мл"
+      },
+      {
+        "name": "өндөг",
+        "label": "Өндөг",
+        "note": "тахианы өндөг",
+        "amount": 2.0,
+        "unit": "ш"
+      },
+      {
+        "name": "элсэн сахар",
+        "label": "Элсэн сахар",
+        "note": "цагаан элсэн сахар",
+        "amount": 80.0,
+        "unit": "г"
+      },
+      {
+        "name": "будаа",
+        "label": "Чанасан будаа",
+        "note": "хөргөсөн",
+        "amount": 340.0,
+        "unit": "г"
+      },
+      {
+        "name": "үзэм",
+        "label": "Үзэм",
+        "note": "угааж хатаасан",
+        "amount": 110.0,
+        "unit": "г"
+      },
+      {
+        "name": "шанцай",
+        "label": "Шанцай",
+        "note": "нунтагласан",
+        "amount": 1.0,
+        "unit": "чимх"
+      },
+      {
+        "name": "ванилийн ханд",
+        "label": "Ванилийн ханд",
+        "note": "үнэр өгнө",
+        "amount": 1.0,
+        "unit": "халбага"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Хольж бэлдэх",
+        "body": "Сүү, өндөг, сахарыг хөөс гартал хольж, шанцай, вааниль хийнэ.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Будаа нэмэх",
+        "body": "Будаагаа хийж холиод жигнэх сав руу цутгаж, үзмийг хутгалгүйгээр дээр нь цацна.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Жигнэх",
+        "body": "Жигнэх савыг ус цутгасан томоохон хавтан дээр тавьж, 165 градусын зууханд 1 цаг 30 минут тогтох хүртэл жигнэнэ.",
+        "timeLabel": "1 цаг 30 мин",
+        "timerSeconds": 5400
+      },
+      {
+        "title": "Таваглах",
+        "body": "Дулаахан эсвэл хүйтэн өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "Cookbook:Rice Pudding",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Rice_Pudding",
+      "author": "Wikibooks contributors",
+      "license": "CC-BY-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": true
+    }
+  },
+  {
+    "id": "pennetomato",
+    "title": "Улаан лоолийн соустай пенне",
+    "blurb": "Лоолийг түүхийгээр нь жижиглэж, халуун гоймон дээр нь богинохон хутгадаг паста.",
+    "cuisine": "Итали зоог",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 370,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "итали",
+      "орой",
+      "хурдан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "макарон",
+        "label": "Пенне гоймон",
+        "note": "хатуу",
+        "amount": 300,
+        "unit": "г"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "усанд",
+        "amount": 1,
+        "unit": "халбага"
+      },
+      {
+        "name": "улаан лооль",
+        "label": "Улаан лооль",
+        "note": "шоо",
+        "amount": 3,
+        "unit": "ш"
+      },
+      {
+        "name": "сармис",
+        "label": "Сармис",
+        "note": "нимгэн",
+        "amount": 2,
+        "unit": "хумс"
+      },
+      {
+        "name": "оливын тос",
+        "label": "Оливын тос",
+        "note": "холиход",
+        "amount": 20,
+        "unit": "мл"
+      },
+      {
+        "name": "пармезан",
+        "label": "Пармезан бяслаг",
+        "note": "үрэх",
+        "amount": 30,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Ус буцалгах",
+        "body": "Их усаа 5 минут буцалгана.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Гоймон хийх",
+        "body": "Давс, пеннегоо хийж 9 минут чанаж шүүнэ.",
+        "timeLabel": "9 мин",
+        "timerSeconds": 540
+      },
+      {
+        "title": "Лооль хэрчих",
+        "body": "Лооль, сармисаа жижиглэж 3 минут бэлдэнэ.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Тос холих",
+        "body": "Халуун гоймон дээр тос, лооль, сармисаа хийж 2 минут хутгана.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Бяслаг үрэх",
+        "body": "Пармезанаа үрж 1 минут холино.",
+        "timeLabel": "1 мин",
+        "timerSeconds": 60
+      },
+      {
+        "title": "Шууд өгөх",
+        "body": "Хөргөхгүйгээр таваглана.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "mushroompasta",
+    "title": "Мөөгтэй цөцгийн соустай паста",
+    "blurb": "Мөөг, цөцгийг гоймонтойгоо нэг тогоонд шингээдэг паста. Соусыг тусад нь бэлдэхгүй.",
+    "cuisine": "Итали зоог",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 430,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "итали",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "спагетти",
+        "label": "Спагетти",
+        "note": "хугалсан",
+        "amount": 280,
+        "unit": "г"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "тогоонд",
+        "amount": 800,
+        "unit": "мл"
+      },
+      {
+        "name": "шампиньон",
+        "label": "Шампиньон",
+        "note": "зүсэм",
+        "amount": 250,
+        "unit": "г"
+      },
+      {
+        "name": "цөцгий",
+        "label": "Цөцгий",
+        "note": "сүүлд",
+        "amount": 150,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтаар",
+        "amount": 1,
+        "unit": "халбага"
+      },
+      {
+        "name": "пармезан",
+        "label": "Пармезан бяслаг",
+        "note": "үрэх",
+        "amount": 25,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Гоймон мөөг хамт",
+        "body": "Ус, спагетти, мөөгөө нэг тогоонд хийж 12 минут чанана.",
+        "timeLabel": "12 мин",
+        "timerSeconds": 720
+      },
+      {
+        "title": "Цөцгий шингээх",
+        "body": "Усных нь ихэнх шингэсэн үед цөцгий, давс нэмж 4 минут хутгана.",
+        "timeLabel": "4 мин",
+        "timerSeconds": 240
+      },
+      {
+        "title": "Бяслагтай өгөх",
+        "body": "Пармезан үрж халуун өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "tomatoegg",
+    "title": "Өндөгтэй улаан лоолийн хуурга",
+    "blurb": "Өндгөө эхлээд гаргаж авдаг хуурга. Лоолийг тусад нь зөөлрүүлээд хамгийн сүүлд нийлүүлнэ.",
+    "cuisine": "Ази хоол",
+    "meal": "Оройн хоол",
+    "level": "Хялбар",
+    "kcal": 190,
+    "baseServings": 3,
+    "portions": 3,
+    "tags": [
+      "ази",
+      "орой",
+      "хурдан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "өндөг",
+        "label": "Өндөг",
+        "note": "тахианы",
+        "amount": 4,
+        "unit": "ш"
+      },
+      {
+        "name": "ургамлын тос",
+        "label": "Ургамлын тос",
+        "note": "хоёр удаа",
+        "amount": 25,
+        "unit": "мл"
+      },
+      {
+        "name": "улаан лооль",
+        "label": "Улаан лооль",
+        "note": "том хэсэг",
+        "amount": 3,
+        "unit": "ш"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "амтаар",
+        "amount": 1,
+        "unit": "чимх"
+      },
+      {
+        "name": "ногоон сонгино",
+        "label": "Ногоон сонгино",
+        "note": "цацах",
+        "amount": 15,
+        "unit": "г"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Өндөг гаргах",
+        "body": "Өндгөө хутгаж халуун тосонд 3 минут хуураад тавагт авна.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Лооль зөөлрүүлэх",
+        "body": "Үлдсэн тосонд лоолийг 4 минут хуурна.",
+        "timeLabel": "4 мин",
+        "timerSeconds": 240
+      },
+      {
+        "title": "Давс хийх",
+        "body": "Давс нэмж 1 минут хутгана.",
+        "timeLabel": "1 мин",
+        "timerSeconds": 60
+      },
+      {
+        "title": "Өндөг буцаах",
+        "body": "Өндгөө буцааж хийж 2 минут хутгана.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Ногоо цацах",
+        "body": "Ногоон сонгино цацаж 1 минут байлгана.",
+        "timeLabel": "1 мин",
+        "timerSeconds": 60
+      },
+      {
+        "title": "Будаагүй өгөх",
+        "body": "Будаагүйгээр халуун өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "steamedegg",
+    "title": "Жигнэсэн зөөлөн өндөг",
+    "blurb": "Шүүхгүйгээр аягандаа шууд хийж, усан дээр богинохон жигнэдэг өндөг.",
+    "cuisine": "Ази хоол",
+    "meal": "Өглөөний цай",
+    "level": "Хялбар",
+    "kcal": 110,
+    "baseServings": 2,
+    "portions": 2,
+    "tags": [
+      "ази",
+      "өглөө",
+      "хурдан",
+      "цагаан хоол"
+    ],
+    "ingredients": [
+      {
+        "name": "өндөг",
+        "label": "Өндөг",
+        "note": "тахианы",
+        "amount": 3,
+        "unit": "ш"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "өндөгтэй тэнцүү",
+        "amount": 150,
+        "unit": "мл"
+      },
+      {
+        "name": "давс",
+        "label": "Давс",
+        "note": "жимхэн",
+        "amount": 1,
+        "unit": "чимх"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Аяганд холих",
+        "body": "Өндөг, ус, давсаа аяганд 2 минут хутгана.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Усан дээр тавих",
+        "body": "Буцалсан усан дээр аягаа тавиад 8 минут жигнэнэ.",
+        "timeLabel": "8 мин",
+        "timerSeconds": 480
+      },
+      {
+        "title": "Халуун өгөх",
+        "body": "Гаргаж шууд өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "tofustirfry",
+    "title": "Тофу, ногоотой шарсан хоол",
+    "blurb": "Тофугаа шарахгүй. Ногоотойгоо хамт соустай нэг хайруулд зөөлөн болгодог.",
+    "cuisine": "Ази хоол",
+    "meal": "Өдрийн хоол",
+    "level": "Хялбар",
+    "kcal": 160,
+    "baseServings": 3,
+    "portions": 3,
+    "tags": [
+      "ази",
+      "цагаан хоол",
+      "эрүүл"
+    ],
+    "ingredients": [
+      {
+        "name": "тофу",
+        "label": "Тофу",
+        "note": "шоо",
+        "amount": 300,
+        "unit": "г"
+      },
+      {
+        "name": "брокколи",
+        "label": "Брокколи",
+        "note": "жижиг",
+        "amount": 150,
+        "unit": "г"
+      },
+      {
+        "name": "лууван",
+        "label": "Лууван",
+        "note": "нимгэн",
+        "amount": 1,
+        "unit": "ш"
+      },
+      {
+        "name": "ургамлын тос",
+        "label": "Ургамлын тос",
+        "note": "хайруул",
+        "amount": 20,
+        "unit": "мл"
+      },
+      {
+        "name": "шар буурцагны соус",
+        "label": "Шар буурцагны соус",
+        "note": "амт",
+        "amount": 20,
+        "unit": "мл"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Ногоо эхлүүлэх",
+        "body": "Тосонд лууван, брокколигоо 4 минут хуурна.",
+        "timeLabel": "4 мин",
+        "timerSeconds": 240
+      },
+      {
+        "title": "Тофу соус",
+        "body": "Тофу, соусоо нэмж эвдэхгүйгээр 5 минут болгоно.",
+        "timeLabel": "5 мин",
+        "timerSeconds": 300
+      },
+      {
+        "title": "Халуун өгөх",
+        "body": "Будаагүйгээр таваглана.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
+  },
+  {
+    "id": "beefbulgogi",
+    "title": "Корей маягийн шарсан үхрийн мах",
+    "blurb": "Махаа даршлахгүй. Халуун тогоонд нимгэн мах, сонгино, соусоо хамт богинохон хуурдаг.",
+    "cuisine": "Ази хоол",
+    "meal": "Оройн хоол",
+    "level": "Дунд",
+    "kcal": 480,
+    "baseServings": 4,
+    "portions": 4,
+    "tags": [
+      "ази",
+      "орой",
+      "махтай"
+    ],
+    "ingredients": [
+      {
+        "name": "үхрийн мах",
+        "label": "Үхрийн мах",
+        "note": "нимгэн тууз",
+        "amount": 400,
+        "unit": "г"
+      },
+      {
+        "name": "сонгино",
+        "label": "Бөөрөнхий сонгино",
+        "note": "нимгэн",
+        "amount": 1,
+        "unit": "ш"
+      },
+      {
+        "name": "сармис",
+        "label": "Сармис",
+        "note": "нимгэн",
+        "amount": 2,
+        "unit": "хумс"
+      },
+      {
+        "name": "шар буурцагны соус",
+        "label": "Шар буурцагны соус",
+        "note": "тогоонд",
+        "amount": 30,
+        "unit": "мл"
+      },
+      {
+        "name": "ургамлын тос",
+        "label": "Ургамлын тос",
+        "note": "халаахад",
+        "amount": 15,
+        "unit": "мл"
+      },
+      {
+        "name": "будаа",
+        "label": "Цагаан будаа",
+        "note": "угаасан",
+        "amount": 200,
+        "unit": "г"
+      },
+      {
+        "name": "ус",
+        "label": "Ус",
+        "note": "будаанд",
+        "amount": 400,
+        "unit": "мл"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Будаа тавих",
+        "body": "Будаа, усаа буцалгаад таглаж 15 минут чанана.",
+        "timeLabel": "15 мин",
+        "timerSeconds": 900
+      },
+      {
+        "title": "Тогоо халаах",
+        "body": "Тосоо халааж 1 минут хүлээнэ.",
+        "timeLabel": "1 мин",
+        "timerSeconds": 60
+      },
+      {
+        "title": "Мах хийх",
+        "body": "Махаа нэг үеэр дэлгэж 3 минут хуурна.",
+        "timeLabel": "3 мин",
+        "timerSeconds": 180
+      },
+      {
+        "title": "Сонгино сармис",
+        "body": "Сонгино, сармисаа нэмж 2 минут хуурна.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Соус цацах",
+        "body": "Соусоо хийж 2 минут хутгана.",
+        "timeLabel": "2 мин",
+        "timerSeconds": 120
+      },
+      {
+        "title": "Будаан дээр өгөх",
+        "body": "Чанасан будаан дээр халуун өгнө.",
+        "timeLabel": "Бэлэн",
+        "timerSeconds": null
+      }
+    ],
+    "source": {
+      "title": "MOGO",
+      "url": null,
+      "author": null,
+      "license": "MOGO-original",
+      "licenseUrl": null,
+      "modified": false
+    }
   }
 ]

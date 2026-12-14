@@ -4,7 +4,7 @@ MOGO translated and adapted the Wikibooks recipes below into Mongolian and adjus
 
 License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-Calories on MOGO-original recipes are per serving, rounded to the nearest 10. They use USDA-style raw values: wheat flour 364 kcal/100 g, ground beef 250, lamb 282, dry rice 365, whole milk 61 kcal/100 ml, butter 717 kcal/100 g, sugar 387, vegetable oil 8 kcal/ml, potato 77 kcal/100 g, cabbage 25, mayonnaise 680, clotted cream 586. One onion is 44 kcal, one carrot 25, one egg 72, one garlic clove 4. Salt and pepper are 0. Deep-frying oil of 200 ml or more is the pan fill; only 10 ml per serving is counted as absorbed fat.
+Calories on MOGO-original recipes are per serving, rounded to the nearest 10. They use USDA-style raw values: wheat flour 364 kcal/100 g, ground beef 250, lamb 282, dry rice 365, whole milk 61 kcal/100 ml, butter 717 kcal/100 g, sugar 387, vegetable oil 8 kcal/ml, potato 77 kcal/100 g, cabbage 25, mayonnaise 680, clotted cream 586, yogurt 63. One onion is 44 kcal, one carrot 25, one egg 72, one garlic clove 4. Salt and pepper are 0. Deep-frying oil of 200 ml or more is the pan fill; only 10 ml per serving is counted as absorbed fat.
 
 ## spaghetticarbonara
 
@@ -272,6 +272,267 @@ Calories on MOGO-original recipes are per serving, rounded to the nearest 10. Th
 - Mongolian title: Чанамалтай нимгэн бин
 - Source title: Cookbook:Crêpes I
 - Source URL: https://en.wikibooks.org/wiki/Cookbook:Cr%C3%AApes_I
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## scrambledeggs
+
+- Mongolian title: Зөөлөн хутгасан өндөг
+- Source title: Cookbook:Basic Scrambled Eggs
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Basic_Scrambled_Eggs
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## cheeseomelette
+
+- Mongolian title: Бяслагтай омлет
+- Source title: Cookbook:Cheese Omelette
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Cheese_Omelette
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## granola
+
+- Mongolian title: Гэрийн гранола
+- Source title: Cookbook:Granola
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Granola
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## waffles
+
+- Mongolian title: Вафли
+- Source title: Cookbook:Waffles
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Waffles
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## congee
+
+- Mongolian title: Хятад будаан шөл
+- Source title: Cookbook:Chinese Rice Porridge (Congee)
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Chinese_Rice_Porridge_(Congee)
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## grilledcheese
+
+- Mongolian title: Бяслагтай шарсан сэндвич
+- Source title: Cookbook:Grilled Cheese Sandwich
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Grilled_Cheese_Sandwich
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## hummus
+
+- Mongolian title: Гэрийн хуммус
+- Source title: Cookbook:Hummus I
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Hummus_I
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## falafel
+
+- Mongolian title: Фалафел
+- Source title: Cookbook:Falafel
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Falafel
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## tabbouleh
+
+- Mongolian title: Табуле салат
+- Source title: Cookbook:Tabbouleh I
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Tabbouleh_I
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## tunasalad
+
+- Mongolian title: Тунатай салат
+- Source title: Cookbook:Tuna Salad
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Tuna_Salad
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## tzatziki
+
+- Mongolian title: Дзадзики соус
+- Source title: Cookbook:Tzatziki
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Tzatziki
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## potatosoup
+
+- Mongolian title: Сүүтэй төмсний шөл
+- Source title: Cookbook:Potato Soup
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Potato_Soup
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## vegsoup
+
+- Mongolian title: Ногооны энгийн шөл
+- Source title: Cookbook:Vegetable Soup
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Vegetable_Soup
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## tomatosoup
+
+- Mongolian title: Базиликтай улаан лоолийн шөл
+- Source title: Cookbook:Herbed Tomato Soup
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Herbed_Tomato_Soup
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## beefstroganoff
+
+- Mongolian title: Үхрийн махтай строганов
+- Source title: Cookbook:20-Minute Beef Stroganoff
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:20-Minute_Beef_Stroganoff
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## bolognese
+
+- Mongolian title: Махтай томатын соустай спагетти
+- Source title: Cookbook:Bolognese Sauce
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Bolognese_Sauce
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## chickenfriedrice
+
+- Mongolian title: Тахиатай шарсан будаа
+- Source title: Cookbook:Chicken Fried Rice
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Chicken_Fried_Rice
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## beanchili
+
+- Mongolian title: Шоштой чили
+- Source title: Cookbook:Bean Chili
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Bean_Chili
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## hamburger
+
+- Mongolian title: Гэрийн бургер
+- Source title: Cookbook:Hamburger
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Hamburger
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## lomein
+
+- Mongolian title: Гахайн махтай ломейн
+- Source title: Cookbook:Lo Mein
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Lo_Mein
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## maccheese
+
+- Mongolian title: Бяслагтай макарон
+- Source title: Cookbook:Macaroni and Cheese I
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Macaroni_and_Cheese_I
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## mashedpotatoes
+
+- Mongolian title: Төмсний нухаш
+- Source title: Cookbook:Mashed Potatoes
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Mashed_Potatoes
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## stuffedpeppers
+
+- Mongolian title: Мах, будаатай чинжүү
+- Source title: Cookbook:Meat and Rice-Stuffed Bell Peppers
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Meat_and_Rice-Stuffed_Bell_Peppers
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## roastchicken
+
+- Mongolian title: Зууханд шарсан тахиа
+- Source title: Cookbook:Roast Chicken
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Roast_Chicken
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## spaghettiaglio
+
+- Mongolian title: Сармисны тостой спагетти
+- Source title: Cookbook:Spaghetti Aglio e Olio
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Spaghetti_Aglio_e_Olio
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## swedishmeatballs
+
+- Mongolian title: Швед махан бөмбөлөг
+- Source title: Cookbook:Swedish Meatballs I
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Swedish_Meatballs_I
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## applecrisp
+
+- Mongolian title: Алимтай овъёосны амттан
+- Source title: Cookbook:Apple Crisp I
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Apple_Crisp_I
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## chocolatecookies
+
+- Mongolian title: Шоколадтай жигнэмэг
+- Source title: Cookbook:Chocolate Chip Cookies I
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Chocolate_Chip_Cookies_I
+- Author: Wikibooks contributors
+- License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+- Note: MOGO translated and adapted this recipe.
+
+## ricepudding
+
+- Mongolian title: Сүүтэй будааны пудинг
+- Source title: Cookbook:Rice Pudding
+- Source URL: https://en.wikibooks.org/wiki/Cookbook:Rice_Pudding
 - Author: Wikibooks contributors
 - License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
 - Note: MOGO translated and adapted this recipe.

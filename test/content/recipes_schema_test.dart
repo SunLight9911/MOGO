@@ -34,8 +34,8 @@ const tagVocabulary = <String>[
 
 const quickSeconds = 20 * 60;
 
-const expectedRecipeCount = 50;
-const expectedMongolCount = 20;
+const expectedRecipeCount = 100;
+const expectedMongolCount = 35;
 const mongolCuisine = 'Монгол амт';
 
 // Approved content cuisines, plus every cuisine string already used by
