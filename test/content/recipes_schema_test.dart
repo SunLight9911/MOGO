@@ -107,6 +107,7 @@ const stepOptionalKeys = <String>{'tip'};
 final idPattern = RegExp(r'^[a-z][a-z0-9]*$');
 final ingredientNamePattern = RegExp(r'^[а-яёөү]+(?: [а-яёөү]+)*$');
 final latinPattern = RegExp(r'[A-Za-z]');
+final oldPepperPattern = RegExp('перец|перц');
 final sourcePattern = RegExp(r'^https?://\S+$');
 
 // License identifiers stored on source.license. CC-BY-SA-4.0 is the
@@ -473,6 +474,12 @@ void main() {
       contains(contains('missing portions')),
     );
 
+    final oldPepper = validRecipe()..['blurb'] = 'Давс, перцтэй шөл.';
+    expect(
+      schemaErrors([oldPepper], const {}).join('\n'),
+      contains('old pepper spelling'),
+    );
+
     final withRating = validRecipe()..['rating'] = 4.9;
     expect(
       schemaErrors([withRating], const {}),
@@ -646,6 +653,9 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
       if (latinPattern.hasMatch(entry.value)) {
         err('$where: latin letters in ${entry.key}: ${entry.value}');
       }
+      if (oldPepperPattern.hasMatch(entry.value)) {
+        err('$where: ${entry.key} uses the old pepper spelling');
+      }
     }
     if (!allowedCuisines.contains(cuisine)) {
       err('$where: cuisine $cuisine is not allowed');
@@ -747,6 +757,9 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
       if (!ingredientNamePattern.hasMatch(name)) {
         err('$w: name $name must be lowercase Mongolian Cyrillic words');
       }
+      if (oldPepperPattern.hasMatch(name)) {
+        err('$w: name uses the old pepper spelling');
+      }
       for (final entry in <String, String>{
         'label': label,
         'note': note,
@@ -757,6 +770,9 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
         }
         if (latinPattern.hasMatch(entry.value)) {
           err('$w: latin letters in ${entry.key}: ${entry.value}');
+        }
+        if (oldPepperPattern.hasMatch(entry.value)) {
+          err('$w: ${entry.key} uses the old pepper spelling');
         }
       }
       if (amount <= 0) {
@@ -820,6 +836,8 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
           err('$w: empty $key');
         } else if (latinPattern.hasMatch(value)) {
           err('$w: latin letters in $key: $value');
+        } else if (oldPepperPattern.hasMatch(value)) {
+          err('$w: $key uses the old pepper spelling');
         }
       }
       final rawSeconds = step['timerSeconds'];
