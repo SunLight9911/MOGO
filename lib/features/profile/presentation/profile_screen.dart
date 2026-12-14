@@ -21,7 +21,7 @@ class ProfileScreen extends StatelessWidget {
     final pantryCount = store.pantry.length;
     final missingGrocery = store.grocery.where((item) => !item.checked).length;
     return MogoScreenScroll(
-      header: const MogoTopBar(pill: 'Discover'),
+      header: const MogoTopBar(pill: 'Профайл'),
       children: [
         Center(
           child: CircleAvatar(
@@ -48,7 +48,7 @@ class ProfileScreen extends StatelessWidget {
         if (MogoFeatures.showFakeProfile)
           Center(
             child: Text(
-              '@anudari.b · Гэрийн тогооч · 142 жор туршсан',
+              '@анударь.б · Гэрийн тогооч · 142 жор туршсан',
               textAlign: TextAlign.center,
               style: MogoTypography.caption,
             ),
@@ -95,7 +95,7 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   const Expanded(
                     child: Text(
-                      'MOGO Premium тун удахгүй · Дэлгэрэнгүй',
+                      'MOGO Премиум тун удахгүй · Дэлгэрэнгүй',
                       style: TextStyle(
                         color: MogoColors.white,
                         fontFamily: 'Nunito Sans',
@@ -202,7 +202,7 @@ class ProfileScreen extends StatelessWidget {
         ],
         const SizedBox(height: 8),
         Text(
-          'MOGO Cooking Companion · Made with care for Mongolian home cooks',
+          'MOGO · Монгол гэрийн тогоочдод зориулав',
           textAlign: TextAlign.center,
           style: MogoTypography.caption,
         ),

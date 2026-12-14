@@ -7,10 +7,10 @@ import 'package:mogo/features/profile/presentation/profile_screen.dart';
 
 void main() {
   const premiumTexts = <String>[
-    'MOGO PREMIUM · ТУН УДАХГҮЙ',
+    'MOGO ПРЕМИУМ · ТУН УДАХГҮЙ',
     'Өдөр бүр хоол сонгох, төлөвлөхөд илүү амар.',
-    'MOGO Premium нь таны амт, цаг, гэрт байгаа орцод тохирсон хоолны санаа, төлөвлөгөөг санал болгох зорилготой.',
-    'Premium-д төлөвлөж буй боломжууд',
+    'MOGO Премиум нь таны амт, цаг, гэрт байгаа орцод тохирсон хоолны санаа, төлөвлөгөөг санал болгох зорилготой.',
+    'Премиумд төлөвлөж буй боломжууд',
     'Хувийн хоолны санал',
     'Цаг, орц, төсөвтөө тохирсон хоол сонгоход тусална.',
     '7 хоногийн төлөвлөгөө',
@@ -19,8 +19,8 @@ void main() {
     'Төлөвлөсөн хоолныхоо орцыг жагсаалт болгон нэгтгэнэ.',
     'Алхамчилсан хоол хийх горим',
     'Таймертай алхмаар хоолоо бэлтгэнэ.',
-    'MOGO Premium тун удахгүй',
-    'Premium одоогоор бэлэн болоогүй байна. Боломжууд бэлэн болмогц эндээс мэдэгдэнэ.',
+    'MOGO Премиум тун удахгүй',
+    'Премиум одоогоор бэлэн болоогүй байна. Боломжууд бэлэн болмогц эндээс мэдэгдэнэ.',
     '"Хоол хийх нь цаг алдах биш, гэр бүлдээ хайраа илэрхийлэх өдөр тутмын бясалгал юм."',
     'Ойлголоо',
     'Энэ бол прототип хуудас. Төлбөр, захиалга хийгдэхгүй.',
@@ -55,7 +55,7 @@ void main() {
       await tester.tap(find.byKey(MogoTab.profile.navKey));
       await tester.pumpAndSettle();
 
-      const banner = 'MOGO Premium тун удахгүй · Дэлгэрэнгүй';
+      const banner = 'MOGO Премиум тун удахгүй · Дэлгэрэнгүй';
       final profileScroll = find.descendant(
         of: find.byType(ProfileScreen),
         matching: find.byType(Scrollable),
@@ -100,10 +100,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.text('Ойлголоо'), findsNothing);
-      expect(find.text('MOGO PREMIUM · ТУН УДАХГҮЙ'), findsNothing);
+      expect(find.text('MOGO ПРЕМИУМ · ТУН УДАХГҮЙ'), findsNothing);
       expect(
         find.text(
-          'Premium одоогоор бэлэн болоогүй байна. Боломжууд бэлэн болмогц эндээс мэдэгдэнэ.',
+          'Премиум одоогоор бэлэн болоогүй байна. Боломжууд бэлэн болмогц эндээс мэдэгдэнэ.',
         ),
         findsNothing,
       );

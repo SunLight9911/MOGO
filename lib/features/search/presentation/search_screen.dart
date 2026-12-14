@@ -18,7 +18,7 @@ class _SearchScreenState extends State<SearchScreen> {
     'Өглөөний цай',
     'Бууз',
     '20 минутын хоол',
-    'Creamy pasta',
+    'Цөцгийтэй паста',
   ];
   static const _quick = <String>[
     'Бүгд',

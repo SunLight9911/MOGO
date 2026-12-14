@@ -79,7 +79,13 @@ void main() {
     expect(MogoAmountLabel.line(0.004, 'халбага'), 'чимх');
     expect(MogoAmountLabel.line(0.004, 'чимх'), 'чимх');
     expect(MogoAmountLabel.line(0.004, 'г'), '<1 г');
-    expect(MogoAmountLabel.line(0.25, 'халбага'), '0.25 халбага');
+    expect(MogoAmountLabel.line(0.25, 'халбага'), '¼ халбага');
+    expect(MogoAmountLabel.line(0.5, 'ш'), '1 ш');
+    expect(MogoAmountLabel.line(1.5, 'ш'), '2 ш');
+    expect(
+      MogoAmountLabel.line(0.25, 'халбага', name: 'давс'),
+      'амтлах хэмжээгээр',
+    );
 
     for (final recipe in MogoDemo.recipes) {
       for (var servings = 1; servings <= 8; servings++) {
@@ -134,7 +140,10 @@ void main() {
     }
 
     expect(find.text('1'), findsWidgets);
-    expect(find.text('0.25 халбага'), findsOneWidget);
+    expect(find.text('амтлах хэмжээгээр'), findsOneWidget);
+    expect(find.text('1 ш'), findsOneWidget);
+    expect(find.text('0.25 халбага'), findsNothing);
+    expect(find.text('0.5 ш'), findsNothing);
     expect(find.text('0 халбага'), findsNothing);
     expect(tester.takeException(), isNull);
   });

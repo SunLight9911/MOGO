@@ -34,7 +34,7 @@ class PantryScreen extends StatelessWidget {
     ];
 
     return MogoScreenScroll(
-      header: const MogoTopBar(pill: 'Home'),
+      header: const MogoTopBar(pill: 'Гал тогоо'),
       children: [
         Text(
           'УХААЛАГ ХӨРГӨГЧ',

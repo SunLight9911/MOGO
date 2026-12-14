@@ -201,7 +201,7 @@ abstract final class MogoDemo {
     ),
     MogoRecipe(
       id: 'noodles',
-      title: 'Байцай, тахиатай шарсан гоймон',
+      title: 'Байцаа, тахиатай шарсан гоймон',
       blurb: 'Шаржигнуур ногоо, өтгөн соус.',
       cuisine: 'Хурдан хоол',
       meal: 'Оройн хоол',
@@ -229,8 +229,8 @@ abstract final class MogoDemo {
           unit: 'г',
         ),
         MogoIngredient(
-          name: 'байцай',
-          label: 'Хятад байцай',
+          name: 'байцаа',
+          label: 'Хятад байцаа',
           note: 'бүдүүн хэрчсэн',
           amount: 150,
           unit: 'г',
@@ -271,11 +271,11 @@ abstract final class MogoDemo {
           timerSeconds: 300,
         ),
         MogoRecipeStep(
-          title: 'Байцай нэмэх',
-          body: 'Сармис, байцайгаа хийж шаржигнуур хэвээр нь богино хуурна.',
+          title: 'Байцаа нэмэх',
+          body: 'Сармис, байцаагаа хийж шаржигнуур хэвээр нь богино хуурна.',
           timeLabel: '3 мин',
           timerSeconds: 180,
-          tip: 'Байцайг хэт удаан хуурвал шүүсээ алдаж зөөлөрнө.',
+          tip: 'Байцааг хэт удаан хуурвал шүүсээ алдаж зөөлөрнө.',
         ),
         MogoRecipeStep(
           title: 'Холих',
@@ -768,7 +768,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Хольж өгөх',
-          body: 'Гоймоныг соустай нэгтгэж, хар перецээр амтална.',
+          body: 'Гоймоныг соустай нэгтгэж, хар чинжүүгээр амтална.',
           timeLabel: 'Бэлэн',
         ),
       ],
@@ -824,8 +824,8 @@ abstract final class MogoDemo {
           unit: 'халбага',
         ),
         MogoIngredient(
-          name: 'хар перец',
-          label: 'Хар перец',
+          name: 'хар чинжүү',
+          label: 'Хар чинжүү',
           note: 'шинэхэн нунтагласан',
           amount: 1,
           unit: 'чимх',
@@ -840,7 +840,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Махаа зуурах',
-          body: 'Хонины мах, сонгино, давс, перец, бага зэрэг усаар шүүслэг зуурна.',
+          body: 'Хонины мах, сонгино, давс, чинжүү, бага зэрэг усаар шүүслэг зуурна.',
           timeLabel: '6 мин',
           timerSeconds: 360,
         ),
@@ -1015,7 +1015,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Амталж өгөх',
-          body: 'Давс, перецээр амталж, халуун талхтай өгнө.',
+          body: 'Давс, чинжүүгээр амталж, халуун талхтай өгнө.',
           timeLabel: 'Бэлэн',
         ),
       ],
@@ -1099,7 +1099,7 @@ abstract final class MogoDemo {
         ),
         MogoRecipeStep(
           title: 'Амтлах',
-          body: 'Давс, перецээр амталж, тахиагаа утаслан аяганд хийж өгнө.',
+          body: 'Давс, чинжүүгээр амталж, тахиагаа утаслан аяганд хийж өгнө.',
           timeLabel: 'Бэлэн',
         ),
       ],
@@ -1176,7 +1176,7 @@ abstract final class MogoDemo {
         ),
         (
           name: 'Пармезан бяслаг',
-          note: 'Бүхэл хэсэг (Parmigiano)',
+          note: 'Бүхэл хэсэг',
           amount: '100 г',
           checked: true,
           group: 'Сүү, цагаан идээ',
@@ -1189,7 +1189,7 @@ abstract final class MogoDemo {
           group: 'Сүү, цагаан идээ',
         ),
         (
-          name: 'Pasta (Tagliatelle)',
+          name: 'Тальятелле гоймон',
           note: 'Өндөгтэй хатуу буудайн',
           amount: '200 г',
           checked: false,
@@ -1211,7 +1211,7 @@ abstract final class MogoDemo {
         ),
         (
           name: 'Будаа',
-          note: 'Teriyaki-д',
+          note: 'Териякид',
           amount: '400 г',
           checked: false,
           group: 'Үр тариа, амтлагч',

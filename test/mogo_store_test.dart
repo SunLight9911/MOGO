@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mogo/core/state/mogo_memory_repository.dart';
 import 'package:mogo/core/state/mogo_repository.dart';
@@ -276,7 +278,34 @@ void main() {
     );
     expect(store.isFavorite('khuushuur'), isFalse);
     expect(repository.favoriteIds, isNot(contains('khuushuur')));
+
+    await expectLater(
+      store.toggleFavorite('khuushuur'),
+      throwsA(isA<StateError>()),
+    );
+    expect(repository.favoriteSaves, 2);
+    expect(store.isFavorite('khuushuur'), isFalse);
   });
+
+  test(
+    'a second favorite tap is ignored while the save is in flight',
+    () async {
+      final repository = _DelayedFavoriteSave();
+      final store = await MogoStore.open(
+        repository: repository,
+        recipes: MogoDemo.recipes,
+      );
+
+      final first = store.toggleFavorite('khuushuur');
+      final second = store.toggleFavorite('khuushuur');
+      repository.release.complete();
+      await Future.wait(<Future<void>>[first, second]);
+
+      expect(store.isFavorite('khuushuur'), isTrue);
+      expect(repository.favoriteSaves, 1);
+      expect(repository.favoriteIds, contains('khuushuur'));
+    },
+  );
 }
 
 class _FakeRepository implements MogoRepository {
@@ -354,5 +383,16 @@ class _FailingFavoriteSave extends _FakeRepository {
   Future<void> saveFavorites(Set<String> ids) async {
     favoriteSaves++;
     throw StateError('disk');
+  }
+}
+
+class _DelayedFavoriteSave extends _FakeRepository {
+  final Completer<void> release = Completer<void>();
+
+  @override
+  Future<void> saveFavorites(Set<String> ids) async {
+    favoriteSaves++;
+    await release.future;
+    favoriteIds = Set<String>.of(ids);
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app/navigation/mogo_router.dart';
@@ -7,8 +9,24 @@ import '../../core/theme/colors/mogo_colors.dart';
 import '../../core/theme/radius/mogo_radius.dart';
 import '../../core/theme/typography/mogo_typography.dart';
 import '../../shared/widgets/buttons/mogo_pressable.dart';
+import '../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../shared/widgets/media/mogo_photo.dart';
 import 'mogo_recipe.dart';
+
+const String favoriteSaveFailedMessage =
+    'Дуртайд хадгалж чадсангүй. Дахин оролдоно уу.';
+
+/// Saves a favorite toggle and tells the cook when storage rejects it.
+/// The store keeps the previous set when the save fails.
+Future<void> saveFavoriteToggle(BuildContext context, String recipeId) async {
+  try {
+    await MogoStoreScope.read(context).toggleFavorite(recipeId);
+  } catch (_) {
+    if (context.mounted) {
+      mogoToast(context, favoriteSaveFailedMessage);
+    }
+  }
+}
 
 class RecipeTile extends StatelessWidget {
   const RecipeTile({super.key, required this.recipe});
@@ -160,7 +178,9 @@ class RecipeFavoriteButton extends StatelessWidget {
         selected: saved,
         excludeChildSemantics: true,
         borderRadius: BorderRadius.circular(99),
-        onPressed: () => store.toggleFavorite(recipeId),
+        onPressed: () {
+          unawaited(saveFavoriteToggle(context, recipeId));
+        },
         child: SizedBox(
           width: 48,
           height: 48,

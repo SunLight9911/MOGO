@@ -43,7 +43,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     }).toList();
 
     return MogoScreenScroll(
-      header: const MogoTopBar(pill: 'Discover'),
+      header: const MogoTopBar(pill: 'Нээх'),
       children: [
         Text(
           'ХАДГАЛСАН ЖОРУУД',

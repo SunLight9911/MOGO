@@ -154,6 +154,20 @@ void main() {
     expect(find.text('Хугацаа дууслаа.'), findsOneWidget);
     expect(find.text('Дууссан'), findsOneWidget);
     expect(find.text('Эхлүүлэх'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(CookingScreen),
+        matching: find.byIcon(Icons.check_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(CookingScreen),
+        matching: find.byIcon(Icons.play_arrow_rounded),
+      ),
+      findsNothing,
+    );
 
     await tester.tap(find.text('Дууссан'));
     await tester.pump(const Duration(seconds: 2));

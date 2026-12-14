@@ -86,6 +86,9 @@ class MogoStore extends ChangeNotifier {
   int _grocerySerial;
   int _pantrySerial;
 
+  /// Recipe ids whose favorite save has not finished. Extra taps are ignored.
+  final Set<String> _favoriteSaveInFlight = <String>{};
+
   List<MogoRecipe> get recipes => _recipes;
 
   MogoRecipe? tryRecipeById(String id) {
@@ -113,19 +116,30 @@ class MogoStore extends ChangeNotifier {
 
   /// Adds [id] when it is missing, or removes it when it is already saved.
   /// Ids that are not in the catalog are ignored.
+  ///
+  /// A second tap for the same id is ignored until the in-flight save
+  /// finishes, so rapid taps cannot race ahead of storage. The in-memory
+  /// set changes only after a successful save.
   Future<void> toggleFavorite(String id) async {
     if (!_recipeIds.contains(id)) {
+      return;
+    }
+    if (!_favoriteSaveInFlight.add(id)) {
       return;
     }
     final next = Set<String>.of(_favorites);
     if (!next.add(id)) {
       next.remove(id);
     }
-    await _repository.saveFavorites(next);
-    _favorites
-      ..clear()
-      ..addAll(next);
-    notifyListeners();
+    try {
+      await _repository.saveFavorites(next);
+      _favorites
+        ..clear()
+        ..addAll(next);
+      notifyListeners();
+    } finally {
+      _favoriteSaveInFlight.remove(id);
+    }
   }
 
   List<MogoGroceryItem> get grocery =>
@@ -184,6 +198,7 @@ class MogoStore extends ChangeNotifier {
           amount: MogoAmountLabel.line(
             ingredient.amount * factor,
             ingredient.unit,
+            name: ingredient.name,
           ),
           checked: false,
           group: 'Жороос',

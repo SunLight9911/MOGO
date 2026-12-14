@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return MogoScreenScroll(
-      header: const MogoTopBar(pill: 'Home'),
+      header: const MogoTopBar(pill: 'Нүүр'),
       children: [
         Row(
           children: [
@@ -283,7 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Text('Өнөөдрийн онцлох', style: MogoTypography.h3),
             ),
             Text(
-              "CHEF'S CHOICE",
+              'ТОГООЧИЙН СОНГОЛТ',
               style: MogoTypography.caption.copyWith(
                 letterSpacing: 0.6,
                 fontWeight: FontWeight.w700,

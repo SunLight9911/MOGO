@@ -77,7 +77,7 @@ void main() {
       expect(heart(tile, MogoCopy.addFavorite), findsOneWidget);
       expect(
         heart(
-          find.widgetWithText(RecipeTile, 'Байцай, тахиатай шарсан гоймон'),
+          find.widgetWithText(RecipeTile, 'Байцаа, тахиатай шарсан гоймон'),
           MogoCopy.removeFavorite,
         ),
         findsOneWidget,
