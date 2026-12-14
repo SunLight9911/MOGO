@@ -229,7 +229,7 @@ abstract final class MogoDemo {
           unit: 'г',
         ),
         MogoIngredient(
-          name: 'байцаа',
+          name: 'хятад байцаа',
           label: 'Хятад байцаа',
           note: 'бүдүүн хэрчсэн',
           amount: 150,

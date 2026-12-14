@@ -48,7 +48,9 @@ class ProfileScreen extends StatelessWidget {
         if (MogoFeatures.showFakeProfile)
           Center(
             child: Text(
-              '@анударь.б · Гэрийн тогооч · 142 жор туршсан',
+              MogoFeatures.showFakeCookedCount
+                  ? '@anudari.b · Гэрийн тогооч · 142 жор туршсан'
+                  : '@anudari.b · Гэрийн тогооч',
               textAlign: TextAlign.center,
               style: MogoTypography.caption,
             ),

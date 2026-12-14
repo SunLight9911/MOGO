@@ -306,6 +306,97 @@ void main() {
       expect(repository.favoriteIds, contains('khuushuur'));
     },
   );
+
+  test('old pepper names alias to чинжүү without a second row', () async {
+    expect(
+      MogoDemo.byId('noodles').ingredients
+          .firstWhere((item) => item.label == 'Хятад байцаа')
+          .name,
+      'хятад байцаа',
+    );
+    expect(mogoCanonicalName('Хар перец'), 'хар чинжүү');
+    expect(mogoCanonicalName('перец'), 'чинжүү');
+    expect(mogoCanonicalName('перц'), 'чинжүү');
+    expect(mogoCanonicalName('хар чинжүү'), 'хар чинжүү');
+
+    final repository = _FakeRepository(
+      pantry: const <MogoPantryItem>[
+        MogoPantryItem(
+          id: 'pepper',
+          name: 'хар чинжүү',
+          label: 'Хар чинжүү',
+          detail: 'нунтаг',
+        ),
+        MogoPantryItem(
+          id: 'legacy',
+          name: 'хар перец',
+          label: 'Хар перец',
+          detail: 'хуучин',
+        ),
+      ],
+      grocery: const <MogoGroceryItem>[
+        MogoGroceryItem(
+          id: 'g-pepper',
+          name: 'Хар чинжүү',
+          note: 'нунтаг',
+          amount: '1 чимх',
+          checked: false,
+          group: 'Амтлагч',
+          ingredientName: 'хар чинжүү',
+        ),
+        MogoGroceryItem(
+          id: 'g-legacy',
+          name: 'Хар перец',
+          note: 'хуучин',
+          amount: '1 чимх',
+          checked: false,
+          group: 'Амтлагч',
+          ingredientName: 'хар перец',
+        ),
+      ],
+    );
+    final store = await MogoStore.open(
+      repository: repository,
+      recipes: MogoDemo.recipes,
+    );
+
+    expect(store.pantry, hasLength(1));
+    expect(store.pantry.single.name, 'хар чинжүү');
+    expect(store.pantryHas('хар перец'), isTrue);
+    expect(store.grocery, hasLength(1));
+    expect(store.grocery.single.ingredientName, 'хар чинжүү');
+
+    expect(
+      await store.addPantryItem(name: 'перец', label: 'Чинжүү', detail: 'шимт'),
+      isTrue,
+    );
+    expect(
+      await store.addPantryItem(
+        name: 'перц',
+        label: 'Чинжүү',
+        detail: 'давхар',
+      ),
+      isFalse,
+    );
+    expect(store.pantry.map((item) => item.name), <String>[
+      'хар чинжүү',
+      'чинжүү',
+    ]);
+
+    expect(
+      await store.addIngredientsToGrocery(<MogoIngredient>[
+        const MogoIngredient(
+          name: 'хар перец',
+          label: 'Хар перец',
+          note: 'нунтаг',
+          amount: 1,
+          unit: 'чимх',
+        ),
+      ], factor: 1),
+      0,
+    );
+    expect(store.grocery, hasLength(1));
+  });
 }
 
 class _FakeRepository implements MogoRepository {

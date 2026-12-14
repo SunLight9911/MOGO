@@ -36,25 +36,75 @@ void main() {
     expect(MogoAmountLabel.line(0.25, 'аяга').contains('0.25'), isFalse);
   });
 
-  test('salt and spices read to taste, bell pepper stays counted', () {
+  test('salt and black pepper are to taste only up to half a spoon', () {
     expect(
-      MogoAmountLabel.line(1, 'халбага', name: 'давс'),
+      MogoAmountLabel.line(0.5, 'халбага', name: 'давс'),
+      'амтлах хэмжээгээр',
+    );
+    expect(MogoAmountLabel.line(0.75, 'халбага', name: 'давс'), '¾ халбага');
+    expect(MogoAmountLabel.line(1, 'халбага', name: 'давс'), '1 халбага');
+    expect(
+      MogoAmountLabel.line(0.25, 'халбага', name: 'хар перец'),
       'амтлах хэмжээгээр',
     );
     expect(
-      MogoAmountLabel.line(0.25, 'чимх', name: 'хар чинжүү'),
+      MogoAmountLabel.line(1, 'чимх', name: 'хар чинжүү'),
       'амтлах хэмжээгээр',
     );
-    expect(
-      MogoAmountLabel.line(1, 'халбага', name: 'зира'),
-      'амтлах хэмжээгээр',
-    );
-    expect(
-      MogoAmountLabel.line(1.5, 'халбага', name: 'паприка'),
-      'амтлах хэмжээгээр',
-    );
+    expect(MogoAmountLabel.line(1, 'халбага', name: 'зира'), '1 халбага');
+    expect(MogoAmountLabel.line(1.5, 'халбага', name: 'паприка'), '1½ халбага');
+    expect(MogoAmountLabel.line(1, 'чимх', name: 'шанцай'), '1 чимх');
+    expect(MogoAmountLabel.line(1, 'халбага', name: 'орегано'), '1 халбага');
+    expect(MogoAmountLabel.line(1, 'чимх', name: 'задь'), '1 чимх');
+    expect(MogoAmountLabel.line(15, 'г', name: 'карри нунтаг'), '15 г');
+    expect(MogoAmountLabel.line(2, 'ш', name: 'лаврын навч'), '2 ш');
     expect(MogoAmountLabel.line(1.5, 'ш', name: 'амтат чинжүү'), '2 ш');
     expect(MogoAmountLabel.line(4, 'ш', name: 'хатаасан чинжүү'), '4 ш');
+  });
+
+  test('dough salt above half a spoon stays a numbered spoon', () {
+    final dough = MogoDemo.recipes.where((recipe) {
+      final title = recipe.title;
+      return recipe.id == 'khuushuur' ||
+          recipe.id == 'buuz' ||
+          title.contains('ул боов') ||
+          title.contains('боорцог') ||
+          title.contains('пицца') ||
+          title.contains('талх');
+    });
+    expect(
+      dough.map((recipe) => recipe.id),
+      containsAll(<String>['khuushuur', 'buuz']),
+    );
+
+    var checked = 0;
+    for (final recipe in dough) {
+      for (final item in recipe.ingredients) {
+        if (item.name != 'давс' || item.unit != 'халбага') {
+          continue;
+        }
+        for (var servings = 1; servings <= 8; servings++) {
+          final scaled = item.amount * servings / recipe.baseServings;
+          final text = MogoAmountLabel.line(scaled, item.unit, name: item.name);
+          if (scaled > 0.5 + 1e-9) {
+            checked++;
+            expect(
+              text,
+              isNot('амтлах хэмжээгээр'),
+              reason: '${recipe.id} x$servings $scaled',
+            );
+            expect(
+              text,
+              contains('халбага'),
+              reason: '${recipe.id} x$servings',
+            );
+            expect(text.contains('0.25'), isFalse);
+            expect(text.contains('0.5'), isFalse);
+          }
+        }
+      }
+    }
+    expect(checked, greaterThan(0));
   });
 
   test('grams and millilitres stay numeric and a positive amount is not 0', () {

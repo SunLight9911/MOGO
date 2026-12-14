@@ -68,8 +68,8 @@ class MogoStore extends ChangeNotifier {
         for (final id in loadedFavorites)
           if (ids.contains(id)) id,
       },
-      grocery: List<MogoGroceryItem>.of(await repository.loadGrocery()),
-      pantry: List<MogoPantryItem>.of(await repository.loadPantry()),
+      grocery: _canonicalGrocery(await repository.loadGrocery()),
+      pantry: _canonicalPantry(await repository.loadPantry()),
       preferences: await repository.loadPreferences(),
       onboardingSeen: await repository.loadOnboardingSeen(),
     );
@@ -182,12 +182,15 @@ class MogoStore extends ChangeNotifier {
     List<MogoIngredient> ingredients, {
     required double factor,
   }) async {
-    final present = <String>{for (final item in _grocery) item.ingredientName};
+    final present = <String>{
+      for (final item in _grocery) mogoCanonicalName(item.ingredientName),
+    };
     final next = List<MogoGroceryItem>.of(_grocery);
     var serial = _grocerySerial;
     var added = 0;
     for (final ingredient in ingredients) {
-      if (ingredient.name.isEmpty || !present.add(ingredient.name)) {
+      final key = mogoCanonicalName(ingredient.name);
+      if (key.isEmpty || !present.add(key)) {
         continue;
       }
       next.add(
@@ -198,11 +201,11 @@ class MogoStore extends ChangeNotifier {
           amount: MogoAmountLabel.line(
             ingredient.amount * factor,
             ingredient.unit,
-            name: ingredient.name,
+            name: key,
           ),
           checked: false,
           group: 'Жороос',
-          ingredientName: ingredient.name,
+          ingredientName: key,
         ),
       );
       added++;
@@ -321,6 +324,50 @@ class MogoStore extends ChangeNotifier {
   }
 
   bool get onboardingSeen => _onboardingSeen;
+
+  static List<MogoPantryItem> _canonicalPantry(List<MogoPantryItem> items) {
+    final seen = <String>{};
+    final out = <MogoPantryItem>[];
+    for (final item in items) {
+      final name = mogoCanonicalName(item.name);
+      if (name.isNotEmpty && !seen.add(name)) {
+        continue;
+      }
+      out.add(
+        MogoPantryItem(
+          id: item.id,
+          name: name,
+          label: item.label,
+          detail: item.detail,
+          expiryLabel: item.expiryLabel,
+        ),
+      );
+    }
+    return out;
+  }
+
+  static List<MogoGroceryItem> _canonicalGrocery(List<MogoGroceryItem> items) {
+    final seen = <String>{};
+    final out = <MogoGroceryItem>[];
+    for (final item in items) {
+      final name = mogoCanonicalName(item.ingredientName);
+      if (name.isNotEmpty && !seen.add(name)) {
+        continue;
+      }
+      out.add(
+        MogoGroceryItem(
+          id: item.id,
+          name: item.name,
+          note: item.note,
+          amount: item.amount,
+          checked: item.checked,
+          group: item.group,
+          ingredientName: name,
+        ),
+      );
+    }
+    return out;
+  }
 
   Future<void> markOnboardingSeen() async {
     if (_onboardingSeen) {

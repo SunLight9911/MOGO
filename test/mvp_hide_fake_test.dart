@@ -67,9 +67,10 @@ void main() {
     expect(find.text('Хэлний сонголт'), findsOneWidget);
     expect(find.text('Анударь Батбаяр'), findsNothing);
     expect(
-      find.text('@анударь.б · Гэрийн тогооч · 142 жор туршсан'),
+      find.text('@anudari.b · Гэрийн тогооч · 142 жор туршсан'),
       findsNothing,
     );
+    expect(find.textContaining('142 жор туршсан'), findsNothing);
     expect(find.text('Хийсэн хоол'), findsNothing);
     expect(find.text('Цуглуулга'), findsNothing);
     expect(find.text('12 өдөр дараалсан'), findsNothing);

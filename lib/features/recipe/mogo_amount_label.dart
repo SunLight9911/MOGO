@@ -1,3 +1,5 @@
+import '../../core/state/mogo_user_state.dart';
+
 /// Text for a scaled ingredient quantity on the recipe screen.
 abstract final class MogoAmountLabel {
   /// Spoon and cup measures. A trace below ¼ is a pinch, not a decimal.
@@ -8,20 +10,9 @@ abstract final class MogoAmountLabel {
     'чимх',
   };
 
-  /// Salt and spices are shown to taste, not as a scaled number.
-  ///
-  /// Bell pepper («амтат чинжүү») and dried chilies stay measurable.
-  static const Set<String> saltAndSpices = <String>{
-    'давс',
-    'хар чинжүү',
-    'зира',
-    'паприка',
-    'карри нунтаг',
-    'орегано',
-    'шанцай',
-    'задь',
-    'лаврын навч',
-  };
+  /// Salt and black pepper. «хар перец» reaches this set through
+  /// [mogoCanonicalName]. Other spices, including bay leaf, stay numeric.
+  static const Set<String> saltAndSpices = <String>{'давс', 'хар чинжүү'};
 
   /// Whole amounts from 1 up round to the nearest number.
   /// A positive amount below 1 keeps a short decimal, or "<1" when two
@@ -48,9 +39,10 @@ abstract final class MogoAmountLabel {
   ///
   /// Pieces («ш») are whole numbers, at least 1 when the amount is positive.
   /// Spoons and cups use ¼, ½, and ¾. A spoon or cup below ¼ is «чимх».
-  /// Salt and spices, matched by [name], read «амтлах хэмжээгээр».
+  /// Salt and black pepper read «амтлах хэмжээгээр» only for a pinch, or for
+  /// half a spoon or less. A larger spoon amount keeps the fraction.
   static String line(double amount, String unit, {String? name}) {
-    if (amount > 0 && _isSaltOrSpice(name)) {
+    if (amount > 0 && _isToTaste(amount, unit, name)) {
       return 'амтлах хэмжээгээр';
     }
     if (amount > 0 && unit == 'ш') {
@@ -68,12 +60,22 @@ abstract final class MogoAmountLabel {
     return '$number $unit';
   }
 
-  static bool _isSaltOrSpice(String? name) {
+  static bool _isToTaste(double amount, String unit, String? name) {
     if (name == null) {
       return false;
     }
-    final key = name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-    return saltAndSpices.contains(key);
+    final key = mogoCanonicalName(name);
+    if (!saltAndSpices.contains(key)) {
+      return false;
+    }
+    if (unit == 'чимх') {
+      return true;
+    }
+    return _isSpoon(unit) && amount <= 0.5 + 1e-9;
+  }
+
+  static bool _isSpoon(String unit) {
+    return unit == 'халбага' || unit.contains('халбага');
   }
 
   static bool _isSpoonOrCup(String unit) {

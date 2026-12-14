@@ -1,6 +1,16 @@
+/// Older pepper keys saved before the canonical rename.
+const Map<String, String> mogoIngredientAliases = <String, String>{
+  'хар перец': 'хар чинжүү',
+  'перец': 'чинжүү',
+  'перц': 'чинжүү',
+};
+
 /// Canonical ingredient key: lowercase, trimmed, single spaces.
+///
+/// «хар перец» becomes «хар чинжүү». Bare «перец» and «перц» become «чинжүү».
 String mogoCanonicalName(String value) {
-  return value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  final key = value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  return mogoIngredientAliases[key] ?? key;
 }
 
 /// One line on the grocery list.
