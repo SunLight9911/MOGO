@@ -1414,6 +1414,44 @@ components:
         total:
           type: integer
           minimum: 0
+    RecipeSource:
+      type: object
+      additionalProperties: false
+      description: |
+        Attribution object from the recipe catalog. `modified` is a boolean
+        flag, true when MOGO translated or adapted the work. It is not a
+        timestamp. `MOGO-original` keeps `url`, `author`, and `licenseUrl` null.
+      required: [title, url, author, license, licenseUrl, modified]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 300
+        url:
+          type: string
+          format: uri
+          nullable: true
+          description: Page that was used. Null for an original MOGO recipe.
+        author:
+          type: string
+          minLength: 1
+          maxLength: 200
+          nullable: true
+        license:
+          type: string
+          enum:
+            - CC-BY-4.0
+            - CC-BY-SA-3.0
+            - CC-BY-SA-4.0
+            - CC0-1.0
+            - public-domain
+            - MOGO-original
+        licenseUrl:
+          type: string
+          format: uri
+          nullable: true
+        modified:
+          type: boolean
     Recipe:
       type: object
       additionalProperties: false
@@ -1424,6 +1462,7 @@ components:
         This contract has no request body that includes `minutes`.
       required:
         - id
+        - source
         - title
         - blurb
         - cuisine
@@ -1446,6 +1485,16 @@ components:
           maxLength: 64
           pattern: "^[a-z][a-z0-9]*$"
           example: pasta
+        source:
+          description: |
+            Attribution for the recipe. Older catalog files store a string.
+            Current files store a RecipeSource object. The API returns the
+            same shape that was stored.
+          oneOf:
+            - type: string
+              minLength: 1
+              maxLength: 2000
+            - $ref: "#/components/schemas/RecipeSource"
         title:
           type: string
           minLength: 1

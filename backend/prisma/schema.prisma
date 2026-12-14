@@ -46,23 +46,31 @@ model RefreshToken {
   @@index([userId])
 }
 
-/// Catalog recipe. `source` is the content origin (Mia's recipes.json).
+/// Catalog recipe. `source` keeps the legacy string (a URL, or the title
+/// when an object has no URL). The source* columns hold the attribution
+/// object and stay null for a string source.
 /// `minutes` is derived from steps and is not a column.
 model Recipe {
-  id           String   @id
-  source       String
-  title        String
-  blurb        String
-  cuisine      String
-  meal         String
-  level        String
-  kcal         Int
+  id               String   @id
+  source           String
+  sourceTitle      String?
+  sourceUrl        String?
+  sourceAuthor     String?
+  sourceLicense    String?
+  sourceLicenseUrl String?
+  sourceModified   Boolean?
+  title            String
+  blurb            String
+  cuisine          String
+  meal             String
+  level            String
+  kcal             Int
   /// Null when the catalog has no rating. Never a placeholder score.
-  rating       Decimal? @db.Decimal(3, 1)
+  rating           Decimal? @db.Decimal(3, 1)
   /// Null until a licensed image exists. Never a placeholder URL.
-  image        String?
-  portions     String
-  baseServings Int
+  image            String?
+  portions         String
+  baseServings     Int
 
   ingredients  Ingredient[]
   steps        RecipeStep[]

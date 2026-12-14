@@ -2,7 +2,10 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { parseCatalog } from "../src/recipes/recipe-catalog";
+import {
+  parseCatalog,
+  recipeSourceColumns,
+} from "../src/recipes/recipe-catalog";
 import { assertQuickTag } from "../src/recipes/recipe-minutes";
 
 const catalogPath = path.resolve(
@@ -50,7 +53,7 @@ async function main(): Promise<void> {
     await prisma.$transaction(async (tx) => {
       for (const recipe of recipes) {
         const data = {
-          source: recipe.source,
+          ...recipeSourceColumns(recipe.source),
           title: recipe.title,
           blurb: recipe.blurb,
           cuisine: recipe.cuisine,
