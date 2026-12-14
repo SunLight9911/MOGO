@@ -129,6 +129,15 @@ const sourceKeys = <String>{
   'licenseUrl',
   'modified',
 };
+
+// Deed URL for each CC identifier. A CC recipe's licenseUrl must be exactly
+// the URL for its license.
+const licenseUrls = <String, String>{
+  'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/',
+  'CC-BY-SA-3.0': 'https://creativecommons.org/licenses/by-sa/3.0/',
+  'CC-BY-SA-4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+  'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+};
 final rangePattern = RegExp(r'\d+\s*[–—-]\s*\d+');
 final durationPattern = RegExp(r'(\d+(?:[.,]\d+)?)\s*(цаг|минут|мин|секунд)');
 
@@ -197,6 +206,28 @@ void main() {
         );
       }
     }
+  });
+
+  test('NOTICE.md attributes every CC recipe', () {
+    final notice = File('content/NOTICE.md').readAsStringSync();
+    final decoded =
+        jsonDecode(File(recipeFilePath).readAsStringSync()) as List<dynamic>;
+    var covered = 0;
+    for (final item in decoded) {
+      final recipe = item as Map<String, dynamic>;
+      final source = recipe['source'] as Map<String, dynamic>;
+      final license = source['license'];
+      if (license is! String || !license.startsWith('CC-')) continue;
+      covered += 1;
+      expect(notice, contains('## ${recipe['id']}'));
+      expect(notice, contains(recipe['title'] as String));
+      expect(notice, contains(source['title'] as String));
+      expect(notice, contains(source['url'] as String));
+      expect(notice, contains('Wikibooks contributors'));
+      expect(notice, contains(source['licenseUrl'] as String));
+      expect(notice, contains('MOGO translated and adapted'));
+    }
+    expect(covered, greaterThan(0));
   });
 
   test('allowed cuisines cover the demo catalog', () {
@@ -282,6 +313,32 @@ void main() {
     expect(ccErrors, contains('source url'));
     expect(ccErrors, contains('author'));
     expect(ccErrors, contains('licenseUrl'));
+
+    final notModified = _ccRecipe()..['modified'] = false;
+    expect(
+      schemaErrors([_recipeWithSource(notModified)], const {}).join('\n'),
+      contains('modified must be true'),
+    );
+
+    final otherHost = _ccRecipe()
+      ..['url'] = 'https://soupfestivals.com/soups/example';
+    expect(
+      schemaErrors([_recipeWithSource(otherHost)], const {}).join('\n'),
+      contains('en.wikibooks.org'),
+    );
+
+    final wrongDeed = _ccRecipe()
+      ..['licenseUrl'] = 'https://example.com/not-a-license';
+    expect(
+      schemaErrors([_recipeWithSource(wrongDeed)], const {}).join('\n'),
+      contains('licenseUrl must match'),
+    );
+
+    final bareTitle = _ccRecipe()..['title'] = 'Example dish';
+    expect(
+      schemaErrors([_recipeWithSource(bareTitle)], const {}).join('\n'),
+      contains('Cookbook:'),
+    );
 
     final storedMinutes = validRecipe()..['minutes'] = 5;
     expect(
@@ -475,6 +532,21 @@ Map<String, dynamic> validRecipe() {
       'modified': false,
     },
   };
+}
+
+Map<String, Object?> _ccRecipe() {
+  return <String, Object?>{
+    'title': 'Cookbook:Example',
+    'url': 'https://en.wikibooks.org/wiki/Cookbook:Example',
+    'author': 'Wikibooks contributors',
+    'license': 'CC-BY-SA-4.0',
+    'licenseUrl': 'https://creativecommons.org/licenses/by-sa/4.0/',
+    'modified': true,
+  };
+}
+
+Map<String, dynamic> _recipeWithSource(Map<String, Object?> source) {
+  return validRecipe()..['source'] = source;
 }
 
 List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
@@ -846,6 +918,27 @@ void _checkSource(
     err('$where: license $license is not allowed');
     return;
   }
+  final url = raw['url'];
+  final author = raw['author'];
+  final licenseUrl = raw['licenseUrl'];
+  if (license.startsWith('CC-')) {
+    if (raw['modified'] != true) {
+      err('$where: CC license requires modified must be true');
+    }
+    if (title is! String || !title.startsWith('Cookbook:')) {
+      err('$where: CC source title must start with Cookbook:');
+    }
+    if (url is String) {
+      final host = Uri.tryParse(url)?.host;
+      if (host != 'en.wikibooks.org') {
+        err('$where: CC source url host must be en.wikibooks.org');
+      }
+    }
+    final expectedDeed = licenseUrls[license];
+    if (expectedDeed != null && licenseUrl != expectedDeed) {
+      err('$where: licenseUrl must match $license');
+    }
+  }
   if (license == 'MOGO-original') {
     if (raw['url'] != null) {
       err('$where: original recipe must not have a url');
@@ -861,9 +954,6 @@ void _checkSource(
     }
     return;
   }
-  final url = raw['url'];
-  final author = raw['author'];
-  final licenseUrl = raw['licenseUrl'];
   if (url is! String || !sourcePattern.hasMatch(url)) {
     err('$where: license requires a source url');
   }
