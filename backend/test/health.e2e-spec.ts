@@ -18,7 +18,7 @@ describe("GET /health", () => {
   });
 
   afterAll(async () => {
-    await app.close();
+    await app?.close();
   });
 
   it("reports that the database is up", async () => {
