@@ -16,9 +16,48 @@ export type StepJson = {
   tip?: string | null;
 };
 
+export const RECIPE_LICENSES = [
+  "CC-BY-4.0",
+  "CC-BY-SA-3.0",
+  "CC-BY-SA-4.0",
+  "CC0-1.0",
+  "public-domain",
+  "MOGO-original",
+] as const;
+
+export type RecipeLicense = (typeof RECIPE_LICENSES)[number];
+
+export type RecipeSourceObject = {
+  title: string;
+  url: string | null;
+  author: string | null;
+  license: RecipeLicense;
+  licenseUrl: string | null;
+  modified: boolean;
+};
+
+export type RecipeSourceColumns = {
+  source: string;
+  sourceTitle: string | null;
+  sourceUrl: string | null;
+  sourceAuthor: string | null;
+  sourceLicense: string | null;
+  sourceLicenseUrl: string | null;
+  sourceModified: boolean | null;
+};
+
+const SOURCE_KEYS = [
+  "title",
+  "url",
+  "author",
+  "license",
+  "licenseUrl",
+  "modified",
+] as const;
+
 export type RecipeJson = {
   id: string;
-  source: string;
+  source: string | RecipeSourceObject;
   title: string;
   blurb: string;
   cuisine: string;
@@ -108,6 +147,121 @@ function portionsText(
   );
 }
 
+function httpUrl(value: string, label: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error(`${label} must be an http(s) URL`);
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error(`${label} must be an http(s) URL`);
+  }
+  return value;
+}
+
+function parseSource(
+  value: unknown,
+  label: string,
+): string | RecipeSourceObject {
+  if (typeof value === "string") {
+    if (value.length === 0) {
+      throw new Error(`${label}.source must be a non-empty string`);
+    }
+    return value;
+  }
+  const record = asRecord(value, `${label}.source`);
+  const extra = Object.keys(record).filter(
+    (key) => !SOURCE_KEYS.includes(key as (typeof SOURCE_KEYS)[number]),
+  );
+  if (extra.length > 0) {
+    throw new Error(
+      `${label}.source has unexpected fields: ${extra.join(", ")}`,
+    );
+  }
+  const title = requiredString(record, "title", `${label}.source`);
+  const licenseValue = requiredString(record, "license", `${label}.source`);
+  if (!RECIPE_LICENSES.includes(licenseValue as RecipeLicense)) {
+    throw new Error(
+      `${label}.source.license must be one of: ${RECIPE_LICENSES.join(", ")}`,
+    );
+  }
+  const license = licenseValue as RecipeLicense;
+  if (typeof record.modified !== "boolean") {
+    throw new Error(`${label}.source.modified must be a boolean`);
+  }
+  const url = nullableHttpUrl(record.url, `${label}.source.url`);
+  const licenseUrl = nullableHttpUrl(
+    record.licenseUrl,
+    `${label}.source.licenseUrl`,
+  );
+  const author = nullableText(record.author, `${label}.source.author`);
+  if (license === "MOGO-original") {
+    if (url !== null || author !== null || licenseUrl !== null) {
+      throw new Error(
+        `${label}.source keeps url, author, and licenseUrl null for MOGO-original`,
+      );
+    }
+  } else if (url === null || author === null || licenseUrl === null) {
+    throw new Error(
+      `${label}.source requires url, author, and licenseUrl for ${license}`,
+    );
+  }
+  return {
+    title,
+    url,
+    author,
+    license,
+    licenseUrl,
+    modified: record.modified,
+  };
+}
+
+function nullableText(value: unknown, label: string): string | null {
+  if (value === null) {
+    return null;
+  }
+  if (typeof value !== "string" || value.length === 0) {
+    throw new Error(`${label} must be a non-empty string or null`);
+  }
+  return value;
+}
+
+function nullableHttpUrl(value: unknown, label: string): string | null {
+  if (value === null) {
+    return null;
+  }
+  if (typeof value !== "string" || value.length === 0) {
+    throw new Error(`${label} must be an http(s) URL or null`);
+  }
+  return httpUrl(value, label);
+}
+
+export function recipeSourceColumns(
+  source: string | RecipeSourceObject,
+): RecipeSourceColumns {
+  if (typeof source === "string") {
+    return {
+      source,
+      sourceTitle: null,
+      sourceUrl: null,
+      sourceAuthor: null,
+      sourceLicense: null,
+      sourceLicenseUrl: null,
+      sourceModified: null,
+    };
+  }
+  return {
+    source: source.url ?? source.title,
+    sourceTitle: source.title,
+    sourceUrl: source.url,
+    sourceAuthor: source.author,
+    sourceLicense: source.license,
+    sourceLicenseUrl: source.licenseUrl,
+    sourceModified: source.modified,
+  };
+}
+
 function parseIngredient(value: unknown, label: string): IngredientJson {
   const record = asRecord(value, label);
   const note = record.note;
@@ -156,7 +310,7 @@ export function parseRecipe(value: unknown, index: number): RecipeJson {
   }
   return {
     id: requiredString(record, "id", label),
-    source: requiredString(record, "source", label),
+    source: parseSource(record.source, label),
     title: requiredString(record, "title", label),
     blurb: requiredString(record, "blurb", label),
     cuisine: requiredString(record, "cuisine", label),
