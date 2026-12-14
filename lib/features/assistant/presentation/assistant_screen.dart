@@ -161,7 +161,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () => router.open(MogoPlace.cooking),
+                        onPressed: () =>
+                            router.open(MogoPlace.cooking, recipeId: 'pasta'),
                         child: const Text('Алхамт горим'),
                       ),
                     ),
