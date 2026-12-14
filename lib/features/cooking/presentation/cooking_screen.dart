@@ -9,7 +9,7 @@ import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
-import '../../catalog/mogo_recipe.dart';
+import '../../catalog/mogo_demo.dart';
 
 class CookingScreen extends StatefulWidget {
   const CookingScreen({super.key, required this.recipeId});
