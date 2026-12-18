@@ -1,0 +1,17 @@
+import { INestApplication } from "@nestjs/common";
+import { Test } from "@nestjs/testing";
+import { AppModule } from "../src/app.module";
+import { configureApp } from "../src/configure-app";
+
+export async function createApp(): Promise<INestApplication> {
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is required");
+  }
+  const moduleRef = await Test.createTestingModule({
+    imports: [AppModule],
+  }).compile();
+  const app = moduleRef.createNestApplication();
+  configureApp(app);
+  await app.init();
+  return app;
+}
