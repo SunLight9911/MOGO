@@ -118,6 +118,9 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://mogo:mogo@localhost:5432/mogo
+      JWT_SECRET: ci-test-jwt-secret-not-for-production
+      ACCESS_TOKEN_TTL_SECONDS: "900"
+      REFRESH_TOKEN_TTL_SECONDS: "2592000"
     steps:
       - name: Checkout
         uses: actions/checkout@v6
