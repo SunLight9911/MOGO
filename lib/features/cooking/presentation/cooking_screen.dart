@@ -172,7 +172,9 @@ class _CookingScreenState extends State<CookingScreen> {
                             : _timer == null
                             ? 'Эхлүүлэх'
                             : 'Зогсоох',
-                        icon: _timer == null
+                        icon: _seconds == 0
+                            ? Icons.check_rounded
+                            : _timer == null
                             ? Icons.play_arrow_rounded
                             : Icons.pause_rounded,
                         onPressed: _seconds == 0 ? null : _toggle,

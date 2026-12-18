@@ -23,7 +23,9 @@ void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const MogoApp(skipOnboarding: true));
+    await tester.pumpWidget(
+      MogoApp(skipOnboarding: true, repository: MogoMemoryRepository.seeded()),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -77,7 +79,7 @@ void main() {
       expect(heart(tile, MogoCopy.addFavorite), findsOneWidget);
       expect(
         heart(
-          find.widgetWithText(RecipeTile, 'Байцай, тахиатай шарсан гоймон'),
+          find.widgetWithText(RecipeTile, 'Байцаа, тахиатай шарсан гоймон'),
           MogoCopy.removeFavorite,
         ),
         findsOneWidget,

@@ -4,6 +4,9 @@
 abstract final class MogoFeatures {
   static const bool showAssistant = false;
   static const bool showFakeProfile = false;
+
+  /// «142 жор туршсан» is a painted count, not a stored total.
+  static const bool showFakeCookedCount = false;
   static const bool showStreak = false;
   static const bool showFakeHomeSocial = false;
   static const bool showIngredientAiCard = false;

@@ -37,11 +37,11 @@ class PremiumScreen extends StatelessWidget {
 
     return MogoScreenScroll(
       bottom: 28,
-      header: const MogoBackBar(title: 'MOGO Premium'),
+      header: const MogoBackBar(title: 'MOGO Премиум'),
       children: [
         Center(
           child: Text(
-            'MOGO PREMIUM · ТУН УДАХГҮЙ',
+            'MOGO ПРЕМИУМ · ТУН УДАХГҮЙ',
             textAlign: TextAlign.center,
             style: MogoTypography.caption.copyWith(
               color: MogoColors.coral,
@@ -58,7 +58,7 @@ class PremiumScreen extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'MOGO Premium нь таны амт, цаг, гэрт байгаа орцод тохирсон хоолны санаа, төлөвлөгөөг санал болгох зорилготой.',
+          'MOGO Премиум нь таны амт, цаг, гэрт байгаа орцод тохирсон хоолны санаа, төлөвлөгөөг санал болгох зорилготой.',
           textAlign: TextAlign.center,
           style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
         ),
@@ -72,10 +72,7 @@ class PremiumScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
-          'Premium-д төлөвлөж буй боломжууд',
-          style: MogoTypography.h3,
-        ),
+        const Text('Премиумд төлөвлөж буй боломжууд', style: MogoTypography.h3),
         const SizedBox(height: 8),
         for (final perk in perks)
           Padding(
@@ -99,10 +96,10 @@ class PremiumScreen extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 8),
-        const Text('MOGO Premium тун удахгүй', style: MogoTypography.h3),
+        const Text('MOGO Премиум тун удахгүй', style: MogoTypography.h3),
         const SizedBox(height: 8),
         Text(
-          'Premium одоогоор бэлэн болоогүй байна. Боломжууд бэлэн болмогц эндээс мэдэгдэнэ.',
+          'Премиум одоогоор бэлэн болоогүй байна. Боломжууд бэлэн болмогц эндээс мэдэгдэнэ.',
           style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
         ),
         const SizedBox(height: 14),

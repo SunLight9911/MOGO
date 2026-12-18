@@ -4,11 +4,12 @@ import '../../../core/theme/colors/mogo_colors.dart';
 
 /// Food photography from the Stitch export, with a warm plate if it cannot load.
 ///
+/// A null or blank [url] paints the plate and never starts a request.
 /// Widget tests skip the network so image failures do not fail the suite.
 class MogoPhoto extends StatelessWidget {
   const MogoPhoto({super.key, required this.url, this.fit = BoxFit.cover});
 
-  final String url;
+  final String? url;
   final BoxFit fit;
 
   static bool get _allowNetwork {
@@ -18,11 +19,12 @@ class MogoPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!_allowNetwork || url.isEmpty) {
+    final address = url?.trim() ?? '';
+    if (!_allowNetwork || address.isEmpty) {
       return const _Plate();
     }
     return Image.network(
-      url,
+      address,
       fit: fit,
       gaplessPlayback: true,
       errorBuilder: (context, error, stackTrace) => const _Plate(),

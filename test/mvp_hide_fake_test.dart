@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mogo/app/mogo_app.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mogo/app/navigation/mogo_tab.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
   Future<void> pumpShell(WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -70,6 +75,7 @@ void main() {
       find.text('@anudari.b · Гэрийн тогооч · 142 жор туршсан'),
       findsNothing,
     );
+    expect(find.textContaining('142 жор туршсан'), findsNothing);
     expect(find.text('Хийсэн хоол'), findsNothing);
     expect(find.text('Цуглуулга'), findsNothing);
     expect(find.text('12 өдөр дараалсан'), findsNothing);
@@ -142,12 +148,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('УХААЛАГ ХӨРГӨГЧ'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('Орц шинээр нэмэх'),
-      300,
-      scrollable: visibleVerticalList(),
-    );
-    await tester.tap(find.text('Орц шинээр нэмэх'));
+    final addIngredient = find.text('Орц шинээр нэмэх');
+    final scrollable = visibleVerticalList();
+    await tester.scrollUntilVisible(addIngredient, 300, scrollable: scrollable);
+    // The 50-recipe pantry list is long, so the button can stop under the bar.
+    await tester.drag(scrollable, const Offset(0, -140));
+    await tester.pumpAndSettle();
+    await tester.tap(addIngredient);
     await tester.pumpAndSettle();
 
     expect(find.text('Орцын нэр'), findsOneWidget);

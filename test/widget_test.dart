@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mogo/app/mogo_app.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mogo/app/navigation/mogo_tab.dart';
 import 'package:mogo/core/constants/mogo_copy.dart';
 import 'package:mogo/core/theme/colors/mogo_colors.dart';
 import 'package:mogo/core/theme/typography/mogo_typography.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
   Future<void> useSize(WidgetTester tester, Size size) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));

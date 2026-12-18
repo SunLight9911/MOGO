@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mogo/app/mogo_app.dart';
 import 'package:mogo/app/navigation/mogo_router.dart';
 import 'package:mogo/app/navigation/mogo_shell.dart';
+import 'package:mogo/core/state/mogo_memory_repository.dart';
 import 'package:mogo/features/catalog/mogo_demo.dart';
 import 'package:mogo/features/cooking/presentation/cooking_screen.dart';
 import 'package:mogo/features/recipe/presentation/recipe_detail_screen.dart';
@@ -17,7 +18,9 @@ void main() {
     tester,
   ) async {
     await usePhone(tester);
-    await tester.pumpWidget(const MogoApp(skipOnboarding: true));
+    await tester.pumpWidget(
+      MogoApp(skipOnboarding: true, repository: MogoMemoryRepository.seeded()),
+    );
     await tester.pumpAndSettle();
 
     final router = MogoScope.of(tester.element(find.byType(MogoShell)));
@@ -108,7 +111,9 @@ void main() {
     tester,
   ) async {
     await usePhone(tester);
-    await tester.pumpWidget(const MogoApp(skipOnboarding: true));
+    await tester.pumpWidget(
+      MogoApp(skipOnboarding: true, repository: MogoMemoryRepository.seeded()),
+    );
     await tester.pumpAndSettle();
 
     final router = MogoScope.of(tester.element(find.byType(MogoShell)));
@@ -137,7 +142,9 @@ void main() {
     tester,
   ) async {
     await usePhone(tester);
-    await tester.pumpWidget(const MogoApp(skipOnboarding: true));
+    await tester.pumpWidget(
+      MogoApp(skipOnboarding: true, repository: MogoMemoryRepository.seeded()),
+    );
     await tester.pumpAndSettle();
 
     final router = MogoScope.of(tester.element(find.byType(MogoShell)));
@@ -154,6 +161,20 @@ void main() {
     expect(find.text('Хугацаа дууслаа.'), findsOneWidget);
     expect(find.text('Дууссан'), findsOneWidget);
     expect(find.text('Эхлүүлэх'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(CookingScreen),
+        matching: find.byIcon(Icons.check_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(CookingScreen),
+        matching: find.byIcon(Icons.play_arrow_rounded),
+      ),
+      findsNothing,
+    );
 
     await tester.tap(find.text('Дууссан'));
     await tester.pump(const Duration(seconds: 2));

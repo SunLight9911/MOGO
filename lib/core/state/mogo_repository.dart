@@ -4,10 +4,10 @@ import 'mogo_user_state.dart';
 ///
 /// [MogoStore] loads each collection once and saves the whole new value
 /// of the collection that changed. [MogoMemoryRepository] is the seeded
-/// in-memory implementation. A later change can add shared_preferences,
-/// and after that an API client, without changing the store. This
-/// interface does not describe HTTP endpoints; those wait for a published
-/// contract.
+/// in-memory implementation. [MogoPrefsRepository] stores the same
+/// collections in shared_preferences. An API client can follow later
+/// without changing the store. This interface does not describe HTTP
+/// endpoints; those wait for a published contract.
 ///
 /// Load and save return futures so a shared_preferences or HTTP
 /// implementation can do real I/O. The in-memory repository completes

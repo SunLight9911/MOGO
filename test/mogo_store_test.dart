@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mogo/core/state/mogo_memory_repository.dart';
 import 'package:mogo/core/state/mogo_repository.dart';
@@ -276,6 +278,151 @@ void main() {
     );
     expect(store.isFavorite('khuushuur'), isFalse);
     expect(repository.favoriteIds, isNot(contains('khuushuur')));
+
+    await expectLater(
+      store.toggleFavorite('khuushuur'),
+      throwsA(isA<StateError>()),
+    );
+    expect(repository.favoriteSaves, 2);
+    expect(store.isFavorite('khuushuur'), isFalse);
+  });
+
+  test('queued favorite toggles of two recipes both persist', () async {
+    final repository = _GatedFavoriteSave();
+    final store = await MogoStore.open(
+      repository: repository,
+      recipes: MogoDemo.recipes,
+    );
+
+    final first = store.toggleFavorite('pasta');
+    final second = store.toggleFavorite('khuushuur');
+    await pumpEventQueue();
+    expect(repository.gates, hasLength(1));
+    repository.gates[0].complete();
+    await first;
+    await pumpEventQueue();
+    expect(repository.gates, hasLength(2));
+    repository.gates[1].complete();
+    await second;
+
+    expect(store.isFavorite('pasta'), isTrue);
+    expect(store.isFavorite('khuushuur'), isTrue);
+    expect(repository.favoriteIds, store.favorites);
+    expect(repository.favoriteSaves, 2);
+  });
+
+  test('a failed favorite save rolls back only that recipe', () async {
+    final repository = _GatedFavoriteSave(failFirst: true);
+    final store = await MogoStore.open(
+      repository: repository,
+      recipes: MogoDemo.recipes,
+    );
+
+    final pasta = store.toggleFavorite('pasta');
+    final khuushuur = store.toggleFavorite('khuushuur');
+    await pumpEventQueue();
+    final pastaFailed = expectLater(pasta, throwsA(isA<StateError>()));
+    repository.gates[0].complete();
+    await pastaFailed;
+    await pumpEventQueue();
+    repository.gates[1].complete();
+    await khuushuur;
+
+    expect(store.isFavorite('pasta'), isFalse);
+    expect(store.isFavorite('khuushuur'), isTrue);
+    expect(repository.favoriteIds, <String>{'khuushuur'});
+    expect(store.favorites, repository.favoriteIds);
+  });
+
+  test('old pepper names alias to чинжүү without a second row', () async {
+    expect(
+      MogoDemo.byId('noodles').ingredients
+          .firstWhere((item) => item.label == 'Хятад байцаа')
+          .name,
+      'хятад байцаа',
+    );
+    expect(mogoCanonicalName('Хар перец'), 'хар чинжүү');
+    expect(mogoCanonicalName('перец'), 'чинжүү');
+    expect(mogoCanonicalName('перц'), 'чинжүү');
+    expect(mogoCanonicalName('хар чинжүү'), 'хар чинжүү');
+
+    final repository = _FakeRepository(
+      pantry: const <MogoPantryItem>[
+        MogoPantryItem(
+          id: 'pepper',
+          name: 'хар чинжүү',
+          label: 'Хар чинжүү',
+          detail: 'нунтаг',
+        ),
+        MogoPantryItem(
+          id: 'legacy',
+          name: 'хар перец',
+          label: 'Хар перец',
+          detail: 'хуучин',
+        ),
+      ],
+      grocery: const <MogoGroceryItem>[
+        MogoGroceryItem(
+          id: 'g-pepper',
+          name: 'Хар чинжүү',
+          note: 'нунтаг',
+          amount: '1 чимх',
+          checked: false,
+          group: 'Амтлагч',
+          ingredientName: 'хар чинжүү',
+        ),
+        MogoGroceryItem(
+          id: 'g-legacy',
+          name: 'Хар перец',
+          note: 'хуучин',
+          amount: '1 чимх',
+          checked: false,
+          group: 'Амтлагч',
+          ingredientName: 'хар перец',
+        ),
+      ],
+    );
+    final store = await MogoStore.open(
+      repository: repository,
+      recipes: MogoDemo.recipes,
+    );
+
+    expect(store.pantry, hasLength(1));
+    expect(store.pantry.single.name, 'хар чинжүү');
+    expect(store.pantryHas('хар перец'), isTrue);
+    expect(store.grocery, hasLength(1));
+    expect(store.grocery.single.ingredientName, 'хар чинжүү');
+
+    expect(
+      await store.addPantryItem(name: 'перец', label: 'Чинжүү', detail: 'шимт'),
+      isTrue,
+    );
+    expect(
+      await store.addPantryItem(
+        name: 'перц',
+        label: 'Чинжүү',
+        detail: 'давхар',
+      ),
+      isFalse,
+    );
+    expect(store.pantry.map((item) => item.name), <String>[
+      'хар чинжүү',
+      'чинжүү',
+    ]);
+
+    expect(
+      await store.addIngredientsToGrocery(<MogoIngredient>[
+        const MogoIngredient(
+          name: 'хар перец',
+          label: 'Хар перец',
+          note: 'нунтаг',
+          amount: 1,
+          unit: 'чимх',
+        ),
+      ], factor: 1),
+      0,
+    );
+    expect(store.grocery, hasLength(1));
   });
 }
 
@@ -354,5 +501,27 @@ class _FailingFavoriteSave extends _FakeRepository {
   Future<void> saveFavorites(Set<String> ids) async {
     favoriteSaves++;
     throw StateError('disk');
+  }
+}
+
+class _GatedFavoriteSave extends _FakeRepository {
+  _GatedFavoriteSave({this.failFirst = false});
+
+  final bool failFirst;
+  final List<Completer<void>> gates = <Completer<void>>[];
+  int _calls = 0;
+
+  @override
+  Future<void> saveFavorites(Set<String> ids) async {
+    _calls++;
+    final call = _calls;
+    final gate = Completer<void>();
+    gates.add(gate);
+    await gate.future;
+    if (failFirst && call == 1) {
+      throw StateError('disk');
+    }
+    favoriteIds = Set<String>.of(ids);
+    favoriteSaves++;
   }
 }

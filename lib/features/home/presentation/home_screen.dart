@@ -10,6 +10,7 @@ import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
 import '../../catalog/mogo_recipe.dart';
+import '../../catalog/mogo_recipe_catalog.dart';
 import '../../catalog/recipe_tile.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -41,14 +42,20 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final router = MogoScope.of(context);
     final store = MogoStoreScope.of(context);
-    final pasta = store.recipeById('pasta');
+    final used = <String>{};
+    final hero = MogoRecipeCatalog.pick(store.recipes, id: 'pasta', used: used);
     final picks = <MogoRecipe>[
-      store.recipeById('khuushuur'),
-      store.recipeById('noodles'),
+      MogoRecipeCatalog.pick(store.recipes, id: 'khuushuur', used: used),
+      MogoRecipeCatalog.pick(store.recipes, id: 'noodles', used: used),
     ];
+    final dinner = MogoRecipeCatalog.pick(
+      store.recipes,
+      id: 'pasta',
+      meal: 'Оройн хоол',
+    );
 
     return MogoScreenScroll(
-      header: const MogoTopBar(pill: 'Home'),
+      header: const MogoTopBar(pill: 'Нүүр'),
       children: [
         Row(
           children: [
@@ -283,7 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Text('Өнөөдрийн онцлох', style: MogoTypography.h3),
             ),
             Text(
-              "CHEF'S CHOICE",
+              'ТОГООЧИЙН СОНГОЛТ',
               style: MogoTypography.caption.copyWith(
                 letterSpacing: 0.6,
                 fontWeight: FontWeight.w700,
@@ -292,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         const SizedBox(height: 10),
-        _Hero(recipe: pasta),
+        _Hero(recipe: hero),
         const SizedBox(height: 14),
         MogoSoftCard(
           color: MogoColors.oat.withValues(alpha: 0.55),
@@ -344,7 +351,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: MogoTypography.caption,
                     ),
                     Text(
-                      'Салмон & шарах шүүгээний ногоо',
+                      dinner.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: MogoTypography.label,
@@ -472,7 +479,7 @@ class _Hero extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Positioned(
+                Positioned(
                   left: 12,
                   right: 12,
                   bottom: 12,
@@ -480,9 +487,19 @@ class _Hero extends StatelessWidget {
                     spacing: 6,
                     runSpacing: 6,
                     children: [
-                      _Badge(icon: Icons.schedule_rounded, label: '25 мин'),
-                      _Badge(icon: Icons.soup_kitchen_rounded, label: 'Хялбар'),
-                      _Badge(icon: Icons.star_rounded, label: '4.9'),
+                      _Badge(
+                        icon: Icons.schedule_rounded,
+                        label: '${recipe.minutes} мин',
+                      ),
+                      _Badge(
+                        icon: Icons.soup_kitchen_rounded,
+                        label: recipe.level,
+                      ),
+                      if (recipe.rating != null)
+                        _Badge(
+                          icon: Icons.star_rounded,
+                          label: recipe.rating!.toStringAsFixed(1),
+                        ),
                     ],
                   ),
                 ),
@@ -495,7 +512,7 @@ class _Hero extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ИТАЛИ ЗООГ  ·  2 хүний порц',
+                  '${recipe.cuisine.toUpperCase()}  ·  ${recipe.portions}',
                   style: MogoTypography.caption.copyWith(
                     color: MogoColors.sageDark,
                     fontWeight: FontWeight.w800,

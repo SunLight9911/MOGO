@@ -8,6 +8,8 @@ import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
+import '../../catalog/mogo_recipe.dart';
+import '../../catalog/mogo_recipe_catalog.dart';
 
 class MealPlanScreen extends StatefulWidget {
   const MealPlanScreen({super.key});
@@ -22,6 +24,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
   @override
   Widget build(BuildContext context) {
     final router = MogoScope.of(context);
+    final store = MogoStoreScope.of(context);
     const days = <(String, String)>[
       ('Да', '22'),
       ('Мя', '23'),
@@ -31,10 +34,38 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
       ('Бя', '27'),
       ('Ня', '28'),
     ];
-    final meals = <(String, String, String, String, String)>[
-      ('Өглөөний цай', '08:00', 'avocado', '320 ккал', 'Бэлэн'),
-      ('Өдрийн хоол', '13:00', 'teriyaki', '540 ккал', 'Уураг ихтэй'),
-      ('Оройн хоол', '19:30', 'pasta', '580 ккал', '2 хүний порц'),
+    final used = <String>{};
+    final meals = <(String, String, MogoRecipe)>[
+      (
+        'Өглөөний цай',
+        '08:00',
+        MogoRecipeCatalog.pick(
+          store.recipes,
+          id: 'avocado',
+          meal: 'Өглөөний цай',
+          used: used,
+        ),
+      ),
+      (
+        'Өдрийн хоол',
+        '13:00',
+        MogoRecipeCatalog.pick(
+          store.recipes,
+          id: 'teriyaki',
+          meal: 'Өдрийн хоол',
+          used: used,
+        ),
+      ),
+      (
+        'Оройн хоол',
+        '19:30',
+        MogoRecipeCatalog.pick(
+          store.recipes,
+          id: 'pasta',
+          meal: 'Оройн хоол',
+          used: used,
+        ),
+      ),
     ];
 
     return MogoScreenScroll(
@@ -180,11 +211,11 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
 class _MealRow extends StatelessWidget {
   const _MealRow({required this.meal});
 
-  final (String, String, String, String, String) meal;
+  final (String, String, MogoRecipe) meal;
 
   @override
   Widget build(BuildContext context) {
-    final recipe = MogoStoreScope.read(context).recipeById(meal.$3);
+    final recipe = meal.$3;
     return MogoSoftCard(
       onTap: () =>
           MogoScope.of(context).open(MogoPlace.recipe, recipeId: recipe.id),
@@ -213,7 +244,7 @@ class _MealRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${recipe.minutes} мин · ${meal.$4} · ${meal.$5}',
+                  '${recipe.minutes} мин · ${recipe.kcal} ккал · ${recipe.portions}',
                   style: MogoTypography.caption.copyWith(
                     color: MogoColors.sageDark,
                   ),

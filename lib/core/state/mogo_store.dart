@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../features/catalog/mogo_recipe.dart';
@@ -68,8 +70,8 @@ class MogoStore extends ChangeNotifier {
         for (final id in loadedFavorites)
           if (ids.contains(id)) id,
       },
-      grocery: List<MogoGroceryItem>.of(await repository.loadGrocery()),
-      pantry: List<MogoPantryItem>.of(await repository.loadPantry()),
+      grocery: mogoCanonicalGrocery(await repository.loadGrocery()),
+      pantry: mogoCanonicalPantry(await repository.loadPantry()),
       preferences: await repository.loadPreferences(),
       onboardingSeen: await repository.loadOnboardingSeen(),
     );
@@ -85,6 +87,10 @@ class MogoStore extends ChangeNotifier {
   bool _onboardingSeen;
   int _grocerySerial;
   int _pantrySerial;
+
+  /// Favorite saves run one after another. Each save reads [_favorites]
+  /// when it starts, so a toggle of another recipe is not lost.
+  Future<void> _favoriteQueue = Future<void>.value();
 
   List<MogoRecipe> get recipes => _recipes;
 
@@ -113,19 +119,37 @@ class MogoStore extends ChangeNotifier {
 
   /// Adds [id] when it is missing, or removes it when it is already saved.
   /// Ids that are not in the catalog are ignored.
-  Future<void> toggleFavorite(String id) async {
+  ///
+  /// Saves are queued store-wide. Each one copies [_favorites] when it
+  /// starts, not when it was scheduled, then writes that full set. A failed
+  /// save leaves memory unchanged and the queue continues.
+  Future<void> toggleFavorite(String id) {
     if (!_recipeIds.contains(id)) {
-      return;
+      return Future<void>.value();
     }
-    final next = Set<String>.of(_favorites);
-    if (!next.add(id)) {
-      next.remove(id);
-    }
-    await _repository.saveFavorites(next);
-    _favorites
-      ..clear()
-      ..addAll(next);
-    notifyListeners();
+    final gate = Completer<void>();
+    _favoriteQueue = _favoriteQueue.then((_) async {
+      final next = Set<String>.of(_favorites);
+      if (!next.add(id)) {
+        next.remove(id);
+      }
+      try {
+        await _repository.saveFavorites(next);
+      } catch (error, stackTrace) {
+        if (!gate.isCompleted) {
+          gate.completeError(error, stackTrace);
+        }
+        return;
+      }
+      _favorites
+        ..clear()
+        ..addAll(next);
+      notifyListeners();
+      if (!gate.isCompleted) {
+        gate.complete();
+      }
+    });
+    return gate.future;
   }
 
   List<MogoGroceryItem> get grocery =>
@@ -168,12 +192,15 @@ class MogoStore extends ChangeNotifier {
     List<MogoIngredient> ingredients, {
     required double factor,
   }) async {
-    final present = <String>{for (final item in _grocery) item.ingredientName};
+    final present = <String>{
+      for (final item in _grocery) mogoCanonicalName(item.ingredientName),
+    };
     final next = List<MogoGroceryItem>.of(_grocery);
     var serial = _grocerySerial;
     var added = 0;
     for (final ingredient in ingredients) {
-      if (ingredient.name.isEmpty || !present.add(ingredient.name)) {
+      final key = mogoCanonicalName(ingredient.name);
+      if (key.isEmpty || !present.add(key)) {
         continue;
       }
       next.add(
@@ -184,10 +211,11 @@ class MogoStore extends ChangeNotifier {
           amount: MogoAmountLabel.line(
             ingredient.amount * factor,
             ingredient.unit,
+            name: key,
           ),
           checked: false,
           group: 'Жороос',
-          ingredientName: ingredient.name,
+          ingredientName: key,
         ),
       );
       added++;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
@@ -8,7 +10,9 @@ import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
 import '../../catalog/mogo_demo.dart';
+import '../../catalog/recipe_tile.dart';
 import '../mogo_amount_label.dart';
+import '../recipe_attribution.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({super.key, required this.recipeId});
@@ -65,7 +69,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         title: 'Жор',
         trailing: IconButton(
           tooltip: saved ? 'Хадгалснаас хасах' : 'Хадгалах',
-          onPressed: () => store.toggleFavorite(widget.recipeId),
+          onPressed: () {
+            unawaited(saveFavoriteToggle(context, widget.recipeId));
+          },
           icon: Icon(
             saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
           ),
@@ -95,6 +101,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           recipe.blurb,
           style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
         ),
+        if (recipe.source != null) ...[
+          const SizedBox(height: 12),
+          RecipeAttribution(source: recipe.source),
+        ],
         const SizedBox(height: 14),
         Row(
           children: [
@@ -172,6 +182,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               MogoAmountLabel.line(
                 ingredients[i].amount * factor,
                 ingredients[i].unit,
+                name: ingredients[i].name,
               ),
               style: MogoTypography.caption,
             ),

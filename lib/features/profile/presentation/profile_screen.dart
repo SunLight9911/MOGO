@@ -9,6 +9,8 @@ import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
+import '../../recipe/recipe_attribution.dart';
+import 'recipe_sources_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -21,7 +23,7 @@ class ProfileScreen extends StatelessWidget {
     final pantryCount = store.pantry.length;
     final missingGrocery = store.grocery.where((item) => !item.checked).length;
     return MogoScreenScroll(
-      header: const MogoTopBar(pill: 'Discover'),
+      header: const MogoTopBar(pill: 'Профайл'),
       children: [
         Center(
           child: CircleAvatar(
@@ -48,7 +50,9 @@ class ProfileScreen extends StatelessWidget {
         if (MogoFeatures.showFakeProfile)
           Center(
             child: Text(
-              '@anudari.b · Гэрийн тогооч · 142 жор туршсан',
+              MogoFeatures.showFakeCookedCount
+                  ? '@anudari.b · Гэрийн тогооч · 142 жор туршсан'
+                  : '@anudari.b · Гэрийн тогооч',
               textAlign: TextAlign.center,
               style: MogoTypography.caption,
             ),
@@ -95,7 +99,7 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   const Expanded(
                     child: Text(
-                      'MOGO Premium тун удахгүй · Дэлгэрэнгүй',
+                      'MOGO Премиум тун удахгүй · Дэлгэрэнгүй',
                       style: TextStyle(
                         color: MogoColors.white,
                         fontFamily: 'Nunito Sans',
@@ -175,6 +179,18 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         const Text('Тохиргоо & систем', style: MogoTypography.h3),
+        _Link(
+          icon: Icons.menu_book_outlined,
+          title: mogoSourcesTitle,
+          subtitle: 'CC BY-SA орчуулга',
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => const RecipeSourcesScreen(),
+              ),
+            );
+          },
+        ),
         if (MogoFeatures.showProfileAccountActions)
           _Link(
             icon: Icons.notifications_none_rounded,
@@ -202,7 +218,7 @@ class ProfileScreen extends StatelessWidget {
         ],
         const SizedBox(height: 8),
         Text(
-          'MOGO Cooking Companion · Made with care for Mongolian home cooks',
+          'MOGO · Монгол гэрийн тогоочдод зориулав',
           textAlign: TextAlign.center,
           style: MogoTypography.caption,
         ),

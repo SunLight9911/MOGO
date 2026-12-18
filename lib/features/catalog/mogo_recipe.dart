@@ -20,6 +20,45 @@ class MogoIngredient {
   final String unit;
 }
 
+/// Where a recipe came from. CC recipes keep the upstream title, author,
+/// and license. MOGO-original recipes have no third-party source.
+class MogoRecipeSource {
+  const MogoRecipeSource({
+    required this.title,
+    required this.license,
+    this.url,
+    this.author,
+    this.licenseUrl,
+    this.modified = false,
+  });
+
+  final String title;
+  final String? url;
+  final String? author;
+  final String license;
+  final String? licenseUrl;
+
+  /// True when MOGO translated or adapted the upstream text.
+  final bool modified;
+
+  bool get isOriginal => license == 'MOGO-original';
+
+  bool get isCreativeCommons => license.startsWith('CC');
+
+  /// Short license name for the cook, such as «CC BY-SA 4.0».
+  String get licenseLabel {
+    return switch (license) {
+      'CC-BY-4.0' => 'CC BY 4.0',
+      'CC-BY-SA-3.0' => 'CC BY-SA 3.0',
+      'CC-BY-SA-4.0' => 'CC BY-SA 4.0',
+      'CC0-1.0' => 'CC0 1.0',
+      'public-domain' => 'Нийтийн эзэмшил',
+      'MOGO-original' => 'MOGO жор',
+      _ => license,
+    };
+  }
+}
+
 /// One cooking step. [timerSeconds] is omitted when the step has no countdown.
 class MogoRecipeStep {
   const MogoRecipeStep({
@@ -46,13 +85,14 @@ class MogoRecipe {
     required this.meal,
     required this.level,
     required this.kcal,
-    required this.rating,
-    required this.image,
     required this.portions,
     required this.baseServings,
     required this.ingredients,
     required this.steps,
     required this.tags,
+    this.rating,
+    this.image,
+    this.source,
     this.favorite = false,
   }) : assert(baseServings > 0);
 
@@ -63,8 +103,13 @@ class MogoRecipe {
   final String meal;
   final String level;
   final int kcal;
-  final double rating;
-  final String image;
+
+  /// Omitted when the recipe has no reviewed score. The catalog JSON does
+  /// not carry ratings, so loaded recipes leave this null.
+  final double? rating;
+
+  /// Photo URL. Null or blank surfaces use the plate fallback.
+  final String? image;
   final String portions;
 
   /// Portion count the [ingredients] amounts are written for.
@@ -85,4 +130,7 @@ class MogoRecipe {
   /// Lowercase filter tags. `хурдан` is only for a short active time.
   final List<String> tags;
   final bool favorite;
+
+  /// Attribution. Null on the in-memory demo fixtures.
+  final MogoRecipeSource? source;
 }

@@ -16,7 +16,7 @@ class DiscoverScreen extends StatefulWidget {
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
   static const _filters = <String>[
-    'Бүгд 12',
+    'Бүгд',
     'Өглөөний цай',
     'Өдрийн хоол',
     'Оройн хоол',
@@ -43,7 +43,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     }).toList();
 
     return MogoScreenScroll(
-      header: const MogoTopBar(pill: 'Discover'),
+      header: const MogoTopBar(pill: 'Нээх'),
       children: [
         Text(
           'ХАДГАЛСАН ЖОРУУД',

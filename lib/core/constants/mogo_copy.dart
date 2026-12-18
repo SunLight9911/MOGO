@@ -3,7 +3,7 @@
 /// Kept in one place so localization can replace it later.
 abstract final class MogoCopy {
   static const String appName = 'MOGO';
-  static const String tagline = 'Smart Food Life';
+  static const String tagline = 'Ухаалаг хоолны амьдрал';
 
   static const String navHome = 'Нүүр';
   static const String navDiscover = 'Нээх';
@@ -53,5 +53,5 @@ abstract final class MogoCopy {
   static const String searchHint = 'Хайх';
   static const String addFavorite = 'Дуртайд нэмэх';
   static const String removeFavorite = 'Дуртайгаас хасах';
-  static const String premiumBadge = 'MOGO Premium';
+  static const String premiumBadge = 'MOGO Премиум';
 }

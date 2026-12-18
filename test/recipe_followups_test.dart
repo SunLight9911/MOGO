@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mogo/app/mogo_app.dart';
 import 'package:mogo/app/navigation/mogo_router.dart';
 import 'package:mogo/app/navigation/mogo_shell.dart';
+import 'package:mogo/core/state/mogo_memory_repository.dart';
 import 'package:mogo/features/catalog/mogo_demo.dart';
 import 'package:mogo/features/recipe/mogo_amount_label.dart';
 import 'package:mogo/features/recipe/presentation/recipe_detail_screen.dart';
@@ -78,8 +79,15 @@ void main() {
     expect(MogoAmountLabel.format(0), '0');
     expect(MogoAmountLabel.line(0.004, 'халбага'), 'чимх');
     expect(MogoAmountLabel.line(0.004, 'чимх'), 'чимх');
-    expect(MogoAmountLabel.line(0.004, 'г'), '<1 г');
-    expect(MogoAmountLabel.line(0.25, 'халбага'), '0.25 халбага');
+    expect(MogoAmountLabel.line(0.004, 'г'), 'бага зэрэг');
+    expect(MogoAmountLabel.line(0.5, 'хумс'), '1 хумс');
+    expect(MogoAmountLabel.line(0.25, 'халбага'), '¼ халбага');
+    expect(MogoAmountLabel.line(0.5, 'ш'), '1 ш');
+    expect(MogoAmountLabel.line(1.5, 'ш'), '2 ш');
+    expect(
+      MogoAmountLabel.line(0.25, 'халбага', name: 'давс'),
+      'амтлах хэмжээгээр',
+    );
 
     for (final recipe in MogoDemo.recipes) {
       for (var servings = 1; servings <= 8; servings++) {
@@ -104,7 +112,9 @@ void main() {
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const MogoApp(skipOnboarding: true));
+    await tester.pumpWidget(
+      MogoApp(skipOnboarding: true, repository: MogoMemoryRepository.seeded()),
+    );
     await tester.pumpAndSettle();
 
     final router = MogoScope.of(tester.element(find.byType(MogoShell)));
@@ -134,7 +144,10 @@ void main() {
     }
 
     expect(find.text('1'), findsWidgets);
-    expect(find.text('0.25 халбага'), findsOneWidget);
+    expect(find.text('амтлах хэмжээгээр'), findsOneWidget);
+    expect(find.text('1 ш'), findsOneWidget);
+    expect(find.text('0.25 халбага'), findsNothing);
+    expect(find.text('0.5 ш'), findsNothing);
     expect(find.text('0 халбага'), findsNothing);
     expect(tester.takeException(), isNull);
   });
