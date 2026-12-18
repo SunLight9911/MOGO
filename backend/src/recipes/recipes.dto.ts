@@ -1,5 +1,6 @@
 import { Transform, Type } from "class-transformer";
 import {
+  ArrayMaxSize,
   IsBoolean,
   IsIn,
   IsInt,
@@ -51,6 +52,7 @@ export class ListRecipesQuery {
   @Transform(({ value }) => asArray(value))
   @IsString({ each: true })
   @IsIn(RECIPE_TAGS, { each: true })
+  @ArrayMaxSize(10)
   tags?: string[];
 
   @IsOptional()
@@ -58,6 +60,7 @@ export class ListRecipesQuery {
   @IsString({ each: true })
   @MinLength(1, { each: true })
   @MaxLength(80, { each: true })
+  @ArrayMaxSize(40)
   ingredients?: string[];
 
   @IsOptional()

@@ -73,5 +73,11 @@ describe("users", () => {
       .get("/v1/users/me")
       .set("Authorization", `Bearer ${access}`);
     expect(after.status).toBe(401);
+
+    const deletedAgain = await request(app.getHttpServer())
+      .delete("/v1/users/me")
+      .set("Authorization", `Bearer ${access}`);
+    expect(deletedAgain.status).toBe(401);
+    expect(deletedAgain.body.error.code).toBe("unauthorized");
   });
 });

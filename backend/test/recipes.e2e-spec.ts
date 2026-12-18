@@ -222,6 +222,31 @@ describe("recipes", () => {
     expect(badId.status).toBe(400);
     expect(badId.body.error.code).toBe("validation_error");
 
+    const tooManyTags = await request(app.getHttpServer())
+      .get("/v1/recipes")
+      .query({ tags: Array.from({ length: 11 }, () => "монгол") });
+    expect(tooManyTags.status).toBe(400);
+    expect(tooManyTags.body.error.code).toBe("validation_error");
+
+    const tooManyIngredients = await request(app.getHttpServer())
+      .get("/v1/recipes")
+      .query({ ingredients: Array.from({ length: 41 }, (_, index) => `n${index}`) });
+    expect(tooManyIngredients.status).toBe(400);
+    expect(tooManyIngredients.body.error.code).toBe("validation_error");
+
+    const missingRoute = await request(app.getHttpServer()).get(
+      "/v1/does-not-exist",
+    );
+    expect(missingRoute.status).toBe(404);
+    expect(missingRoute.body.error.code).toBe("not_found");
+
+    const badJson = await request(app.getHttpServer())
+      .post("/v1/auth/login")
+      .set("Content-Type", "application/json")
+      .send("{");
+    expect(badJson.status).toBe(400);
+    expect(badJson.body.error.code).toBe("validation_error");
+
     const favorites = await request(app.getHttpServer())
       .get("/v1/recipes")
       .query({ favorite: true });

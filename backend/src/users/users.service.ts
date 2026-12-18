@@ -46,6 +46,9 @@ export class UsersService {
   }
 
   async deleteMe(userId: string): Promise<void> {
-    await this.prisma.user.deleteMany({ where: { id: userId } });
+    const deleted = await this.prisma.user.deleteMany({ where: { id: userId } });
+    if (deleted.count === 0) {
+      throw apiException(401, "unauthorized", "Authentication is required.");
+    }
   }
 }

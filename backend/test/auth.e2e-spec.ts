@@ -76,6 +76,34 @@ describe("auth", () => {
     expect(family.body.error.code).toBe("invalid_refresh");
   });
 
+  it("lets only one of two simultaneous refreshes succeed", async () => {
+    const registered = await request(app.getHttpServer())
+      .post("/v1/auth/register")
+      .send({
+        email: `race-${Date.now()}@example.com`,
+        password,
+      });
+    expect(registered.status).toBe(201);
+    const refreshToken = registered.body.tokens.refreshToken as string;
+    const [first, second] = await Promise.all([
+      request(app.getHttpServer())
+        .post("/v1/auth/refresh")
+        .send({ refreshToken }),
+      request(app.getHttpServer())
+        .post("/v1/auth/refresh")
+        .send({ refreshToken }),
+    ]);
+    const statuses = [first.status, second.status].sort();
+    expect(statuses).toEqual([200, 401]);
+    const rejected = first.status === 401 ? first : second;
+    expect(rejected.body.error.code).toBe("invalid_refresh");
+    const again = await request(app.getHttpServer())
+      .post("/v1/auth/refresh")
+      .send({ refreshToken });
+    expect(again.status).toBe(401);
+    expect(again.body.error.code).toBe("invalid_refresh");
+  });
+
   it("rejects a short password and logs out idempotently", async () => {
     const invalid = await request(app.getHttpServer())
       .post("/v1/auth/register")

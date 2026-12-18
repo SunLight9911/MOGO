@@ -77,27 +77,29 @@ export class AuthService {
 
   async refresh(refreshToken: string): Promise<TokenPairBody> {
     const claims = this.tokens.readRefresh(refreshToken);
+    const now = new Date();
+    const claimed = await this.prisma.refreshToken.updateMany({
+      where: {
+        jti: claims.jti,
+        userId: claims.userId,
+        revokedAt: null,
+        expiresAt: { gt: now },
+      },
+      data: { revokedAt: now },
+    });
+    if (claimed.count === 1) {
+      return this.issueTokens(claims.userId);
+    }
     const stored = await this.prisma.refreshToken.findUnique({
       where: { jti: claims.jti },
     });
-    if (!stored || stored.userId !== claims.userId) {
-      throw apiException(401, "invalid_refresh", "Refresh token is invalid.");
-    }
-    if (stored.revokedAt) {
+    if (stored && stored.userId === claims.userId && stored.revokedAt) {
       await this.prisma.refreshToken.updateMany({
         where: { userId: stored.userId, revokedAt: null },
         data: { revokedAt: new Date() },
       });
-      throw apiException(401, "invalid_refresh", "Refresh token is invalid.");
     }
-    if (stored.expiresAt.getTime() <= Date.now()) {
-      throw apiException(401, "invalid_refresh", "Refresh token is invalid.");
-    }
-    await this.prisma.refreshToken.update({
-      where: { jti: stored.jti },
-      data: { revokedAt: new Date() },
-    });
-    return this.issueTokens(stored.userId);
+    throw apiException(401, "invalid_refresh", "Refresh token is invalid.");
   }
 
   async logout(refreshToken: string): Promise<void> {

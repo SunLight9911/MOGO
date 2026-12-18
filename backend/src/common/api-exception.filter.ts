@@ -12,6 +12,50 @@ type JsonResponse = {
   json(body: unknown): void;
 };
 
+function fallbackClientError(status: number): {
+  code: string;
+  message: string;
+} {
+  switch (status) {
+    case 400:
+      return {
+        code: "validation_error",
+        message: "Request validation failed.",
+      };
+    case 401:
+      return {
+        code: "unauthorized",
+        message: "Authentication is required.",
+      };
+    case 404:
+      return {
+        code: "not_found",
+        message: "The resource was not found.",
+      };
+    case 409:
+      return {
+        code: "email_taken",
+        message: "Email is already registered.",
+      };
+    case 429:
+      return {
+        code: "rate_limited",
+        message: "Too many attempts.",
+      };
+    default:
+      if (status >= 400 && status < 500) {
+        return {
+          code: "validation_error",
+          message: "Request validation failed.",
+        };
+      }
+      return {
+        code: "internal_error",
+        message: "Unexpected server failure.",
+      };
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -36,13 +80,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
         return;
       }
       response.status(status).json({
-        error: {
-          code: status === 401 ? "unauthorized" : "internal_error",
-          message:
-            status === 401
-              ? "Authentication is required."
-              : "Unexpected server failure.",
-        },
+        error: fallbackClientError(status),
       });
       return;
     }
