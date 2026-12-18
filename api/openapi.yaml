@@ -1216,6 +1216,7 @@ components:
             - invalid_refresh
             - unauthorized
             - email_taken
+            - conflict
             - recipe_not_found
             - not_found
             - payments_unconfigured
