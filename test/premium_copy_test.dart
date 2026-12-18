@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mogo/app/mogo_app.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mogo/app/navigation/mogo_tab.dart';
 import 'package:mogo/features/premium/presentation/premium_screen.dart';
 import 'package:mogo/features/profile/presentation/profile_screen.dart';
@@ -42,6 +43,10 @@ void main() {
     '7 хоног үнэгүй турших',
     'туршилт эхэллээ',
   ];
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
 
   testWidgets(
     'premium prototype copy drops prices and the CTA pops without a toast',

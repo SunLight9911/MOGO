@@ -9,6 +9,8 @@ import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
+import '../../recipe/recipe_attribution.dart';
+import 'recipe_sources_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -177,6 +179,18 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         const Text('Тохиргоо & систем', style: MogoTypography.h3),
+        _Link(
+          icon: Icons.menu_book_outlined,
+          title: mogoSourcesTitle,
+          subtitle: 'CC BY-SA орчуулга',
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => const RecipeSourcesScreen(),
+              ),
+            );
+          },
+        ),
         if (MogoFeatures.showProfileAccountActions)
           _Link(
             icon: Icons.notifications_none_rounded,

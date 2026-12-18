@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -40,9 +41,15 @@ class _AssistantScreenState extends State<AssistantScreen> {
     });
   }
 
+  String _suggestionId(BuildContext context) {
+    final store = MogoStoreScope.of(context);
+    return store.tryRecipeById('pasta')?.id ?? store.recipes.first.id;
+  }
+
   @override
   Widget build(BuildContext context) {
     final router = MogoScope.of(context);
+    final suggestionId = _suggestionId(context);
     return SafeArea(
       bottom: false,
       child: Column(
@@ -144,7 +151,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                               label: 'Жор дэлгэрэнгүй үзэх',
                               onPressed: () => router.open(
                                 MogoPlace.recipe,
-                                recipeId: 'pasta',
+                                recipeId: suggestionId,
                               ),
                             ),
                           ],
@@ -161,8 +168,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () =>
-                            router.open(MogoPlace.cooking, recipeId: 'pasta'),
+                        onPressed: () => router.open(
+                          MogoPlace.cooking,
+                          recipeId: suggestionId,
+                        ),
                         child: const Text('Алхамт горим'),
                       ),
                     ),

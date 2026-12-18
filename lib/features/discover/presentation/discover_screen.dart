@@ -16,7 +16,7 @@ class DiscoverScreen extends StatefulWidget {
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
   static const _filters = <String>[
-    'Бүгд 12',
+    'Бүгд',
     'Өглөөний цай',
     'Өдрийн хоол',
     'Оройн хоол',

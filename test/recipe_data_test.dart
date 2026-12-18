@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mogo/app/mogo_app.dart';
 import 'package:mogo/app/navigation/mogo_router.dart';
 import 'package:mogo/app/navigation/mogo_shell.dart';
+import 'package:mogo/core/state/mogo_memory_repository.dart';
 import 'package:mogo/features/catalog/mogo_demo.dart';
 import 'package:mogo/features/recipe/presentation/recipe_detail_screen.dart';
 
@@ -79,7 +80,9 @@ void main() {
     tester,
   ) async {
     await usePhone(tester);
-    await tester.pumpWidget(const MogoApp(skipOnboarding: true));
+    await tester.pumpWidget(
+      MogoApp(skipOnboarding: true, repository: MogoMemoryRepository.seeded()),
+    );
     await tester.pumpAndSettle();
 
     final router = MogoScope.of(tester.element(find.byType(MogoShell)));
@@ -97,7 +100,9 @@ void main() {
 
   testWidgets('stacked recipe overlays keep their own recipe', (tester) async {
     await usePhone(tester);
-    await tester.pumpWidget(const MogoApp(skipOnboarding: true));
+    await tester.pumpWidget(
+      MogoApp(skipOnboarding: true, repository: MogoMemoryRepository.seeded()),
+    );
     await tester.pumpAndSettle();
 
     final router = MogoScope.of(tester.element(find.byType(MogoShell)));

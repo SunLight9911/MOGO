@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mogo/app/mogo_app.dart';
 import 'package:mogo/app/navigation/mogo_router.dart';
 import 'package:mogo/app/navigation/mogo_shell.dart';
+import 'package:mogo/core/state/mogo_memory_repository.dart';
 import 'package:mogo/features/catalog/mogo_demo.dart';
 import 'package:mogo/features/recipe/mogo_amount_label.dart';
 import 'package:mogo/features/recipe/presentation/recipe_detail_screen.dart';
@@ -111,7 +112,9 @@ void main() {
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const MogoApp(skipOnboarding: true));
+    await tester.pumpWidget(
+      MogoApp(skipOnboarding: true, repository: MogoMemoryRepository.seeded()),
+    );
     await tester.pumpAndSettle();
 
     final router = MogoScope.of(tester.element(find.byType(MogoShell)));

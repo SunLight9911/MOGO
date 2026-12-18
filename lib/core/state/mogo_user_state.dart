@@ -13,6 +13,52 @@ String mogoCanonicalName(String value) {
   return mogoIngredientAliases[key] ?? key;
 }
 
+/// One row per canonical pantry name. The first row wins.
+List<MogoPantryItem> mogoCanonicalPantry(List<MogoPantryItem> items) {
+  final seen = <String>{};
+  final out = <MogoPantryItem>[];
+  for (final item in items) {
+    final name = mogoCanonicalName(item.name);
+    if (name.isNotEmpty && !seen.add(name)) {
+      continue;
+    }
+    out.add(
+      MogoPantryItem(
+        id: item.id,
+        name: name,
+        label: item.label,
+        detail: item.detail,
+        expiryLabel: item.expiryLabel,
+      ),
+    );
+  }
+  return out;
+}
+
+/// One grocery row per canonical ingredient. The first row wins.
+List<MogoGroceryItem> mogoCanonicalGrocery(List<MogoGroceryItem> items) {
+  final seen = <String>{};
+  final out = <MogoGroceryItem>[];
+  for (final item in items) {
+    final name = mogoCanonicalName(item.ingredientName);
+    if (name.isNotEmpty && !seen.add(name)) {
+      continue;
+    }
+    out.add(
+      MogoGroceryItem(
+        id: item.id,
+        name: item.name,
+        note: item.note,
+        amount: item.amount,
+        checked: item.checked,
+        group: item.group,
+        ingredientName: name,
+      ),
+    );
+  }
+  return out;
+}
+
 /// One line on the grocery list.
 class MogoGroceryItem {
   const MogoGroceryItem({

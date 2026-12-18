@@ -114,23 +114,27 @@ class RecipeTile extends StatelessWidget {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Icon(
-                          Icons.star_rounded,
-                          size: 14,
-                          color: MogoColors.terracotta,
-                        ),
-                        const SizedBox(width: 2),
-                        Text(
-                          recipe.rating.toStringAsFixed(1),
-                          style: MogoTypography.caption,
-                        ),
-                        const SizedBox(width: 6),
+                        if (recipe.rating != null) ...[
+                          const Icon(
+                            Icons.star_rounded,
+                            size: 14,
+                            color: MogoColors.terracotta,
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            recipe.rating!.toStringAsFixed(1),
+                            style: MogoTypography.caption,
+                          ),
+                          const SizedBox(width: 6),
+                        ],
                         Expanded(
                           child: Text(
                             recipe.level,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.end,
+                            textAlign: recipe.rating == null
+                                ? TextAlign.start
+                                : TextAlign.end,
                             style: MogoTypography.caption.copyWith(
                               color: MogoColors.sageDark,
                               fontWeight: FontWeight.w700,

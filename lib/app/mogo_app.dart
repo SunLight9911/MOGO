@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/mogo_copy.dart';
 import '../core/state/mogo_memory_repository.dart';
+import '../core/state/mogo_prefs_repository.dart';
 import '../core/state/mogo_repository.dart';
 import '../core/state/mogo_store.dart';
 import '../core/theme/colors/mogo_colors.dart';
 import '../core/theme/theme/mogo_theme.dart';
+import '../features/catalog/mogo_recipe_catalog.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import 'navigation/mogo_router.dart';
 import 'navigation/mogo_shell.dart';
@@ -15,7 +17,9 @@ class MogoApp extends StatefulWidget {
 
   final bool skipOnboarding;
 
-  /// When null, the app seeds an in-memory repository from the demo catalog.
+  /// When null, user state is stored with [MogoPrefsRepository] and the
+  /// recipe catalog is loaded from [MogoRecipeCatalog]. Tests pass a
+  /// [MogoMemoryRepository] to keep a fixture catalog.
   final MogoRepository? repository;
 
   @override
@@ -35,10 +39,10 @@ class _MogoAppState extends State<MogoApp> {
   }
 
   Future<void> _loadStore() async {
-    final repository = widget.repository ?? MogoMemoryRepository.seeded();
+    final repository = widget.repository ?? await MogoPrefsRepository.open();
     final recipes = repository is MogoMemoryRepository
         ? repository.catalog
-        : MogoMemoryRepository.seeded().catalog;
+        : await MogoRecipeCatalog.load();
     try {
       final store = await MogoStore.open(
         repository: repository,

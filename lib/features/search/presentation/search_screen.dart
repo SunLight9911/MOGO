@@ -27,7 +27,7 @@ class _SearchScreenState extends State<SearchScreen> {
     'Гэрт байгаа орцоор',
   ];
 
-  final TextEditingController _query = TextEditingController(text: 'Паста');
+  final TextEditingController _query = TextEditingController();
   int _quickIndex = 0;
 
   @override
@@ -38,16 +38,24 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final store = MogoStoreScope.of(context);
     final text = _query.text.trim().toLowerCase();
-    final results = MogoStoreScope.of(context).recipes.where((recipe) {
+    final results = store.recipes.where((recipe) {
       final matchesText =
           text.isEmpty ||
           recipe.title.toLowerCase().contains(text) ||
           recipe.cuisine.toLowerCase().contains(text) ||
-          recipe.meal.toLowerCase().contains(text);
+          recipe.meal.toLowerCase().contains(text) ||
+          recipe.tags.any((tag) => tag.contains(text)) ||
+          recipe.ingredients.any(
+            (item) =>
+                item.name.contains(text) ||
+                item.label.toLowerCase().contains(text),
+          );
       final quick = switch (_quickIndex) {
         1 => recipe.minutes < 25,
         2 => recipe.level == 'Хялбар',
+        3 => store.isReady(recipe.id),
         _ => true,
       };
       return matchesText && quick;
