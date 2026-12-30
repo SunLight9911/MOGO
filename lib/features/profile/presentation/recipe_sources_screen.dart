@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/mogo_copy.dart';
 import '../../../core/state/mogo_store.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
+import '../../../shared/widgets/feedback/mogo_empty_state.dart';
 import '../../catalog/mogo_recipe.dart';
 import '../../recipe/recipe_attribution.dart';
 
@@ -13,6 +15,7 @@ class RecipeSourcesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     final credited = <MogoRecipe>[
       for (final recipe in MogoStoreScope.of(context).recipes)
         if (recipe.source?.isCreativeCommons ?? false) recipe,
@@ -37,6 +40,7 @@ class RecipeSourcesScreen extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: MogoTypography.label.copyWith(
                     fontWeight: FontWeight.w700,
+                    color: palette.text,
                   ),
                 ),
               ),
@@ -45,18 +49,15 @@ class RecipeSourcesScreen extends StatelessWidget {
         ),
         children: [
           Text(
-            'Creative Commons жорыг MOGO монгол хэлээр орчуулж найруулсан.',
-            style: MogoTypography.body.copyWith(
-              color: MogoColors.textSecondary,
-            ),
+            MogoCopy.sourcesIntro,
+            style: MogoTypography.body.copyWith(color: palette.textSecondary),
           ),
           const SizedBox(height: 12),
           if (credited.isEmpty)
-            const MogoSoftCard(
-              child: Text(
-                'CC лицензтэй жор одоогоор алга.',
-                style: MogoTypography.body,
-              ),
+            const MogoEmptyState(
+              title: 'Лицензтэй жор алга',
+              message: 'Нийтийн лицензтэй жор одоогоор алга.',
+              icon: Icons.menu_book_outlined,
             )
           else
             for (final recipe in credited) ...[
@@ -78,6 +79,7 @@ class _Credit extends StatelessWidget {
   Widget build(BuildContext context) {
     final source = recipe.source!;
     final author = source.author;
+    final palette = MogoPalette.of(context);
     return MogoSoftCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,9 +90,14 @@ class _Credit extends StatelessWidget {
           if (author != null && author.isNotEmpty)
             Text('Зохиогч: $author', style: MogoTypography.caption),
           Text('Лиценз: ${source.licenseLabel}', style: MogoTypography.caption),
+          MogoAttributionLink(label: MogoCopy.sourceLink, url: source.url),
+          MogoAttributionLink(
+            label: '${MogoCopy.licenseLink} · ${source.licenseLabel}',
+            url: source.licenseUrl,
+          ),
           Text(
             'орчуулж найруулсан',
-            style: MogoTypography.caption.copyWith(color: MogoColors.sageDark),
+            style: MogoTypography.caption.copyWith(color: palette.sage),
           ),
         ],
       ),

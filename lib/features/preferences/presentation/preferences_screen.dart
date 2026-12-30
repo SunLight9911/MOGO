@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/state/mogo_store.dart';
 import '../../../core/state/mogo_user_state.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 
@@ -67,6 +67,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return MogoScreenScroll(
       bottom: 24,
       header: const MogoBackBar(title: 'Хоолны сонголт'),
@@ -74,17 +75,17 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         Text(
           'УХААЛАГ ТОХИРУУЛГА',
           style: MogoTypography.caption.copyWith(
-            color: MogoColors.coral,
+            color: palette.coral,
             fontWeight: FontWeight.w800,
           ),
         ),
-        const Text(
+        Text(
           'Таны амтлах мэдрэмж, бидний ухаалаг зөвлөмж',
-          style: MogoTypography.h1,
+          style: MogoTypography.h1.copyWith(color: palette.text),
         ),
         Text(
           'Таны өдөр тутмын хоолны сонирхолд нийцүүлэн MOGO төгс жор, цэсийг санал болгоно.',
-          style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
+          style: MogoTypography.body.copyWith(color: palette.textSecondary),
         ),
         const SizedBox(height: 16),
         Text(
@@ -96,9 +97,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: MogoSoftCard(
-              color: _cuisine.contains(i)
-                  ? MogoColors.coralSoft
-                  : MogoColors.white,
+              color: _cuisine.contains(i) ? palette.coralSoft : palette.card,
               onTap: () => setState(() {
                 if (!_cuisine.add(i)) {
                   _cuisine.remove(i);
@@ -110,16 +109,23 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(_cuisines[i].$1, style: MogoTypography.label),
-                        Text(_cuisines[i].$2, style: MogoTypography.caption),
+                        Text(
+                          _cuisines[i].$1,
+                          style: MogoTypography.label.copyWith(
+                            color: palette.text,
+                          ),
+                        ),
+                        Text(
+                          _cuisines[i].$2,
+                          style: MogoTypography.caption.copyWith(
+                            color: palette.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   if (_cuisine.contains(i))
-                    const Icon(
-                      Icons.check_circle_rounded,
-                      color: MogoColors.coral,
-                    ),
+                    Icon(Icons.check_circle_rounded, color: palette.coral),
                 ],
               ),
             ),
@@ -185,13 +191,21 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: MogoSoftCard(
-              color: _time == i ? MogoColors.oat : MogoColors.white,
+              color: _time == i ? palette.oat : palette.card,
               onTap: () => setState(() => _time = i),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(_times[i].$1, style: MogoTypography.label),
-                  Text(_times[i].$2, style: MogoTypography.caption),
+                  Text(
+                    _times[i].$1,
+                    style: MogoTypography.label.copyWith(color: palette.text),
+                  ),
+                  Text(
+                    _times[i].$2,
+                    style: MogoTypography.caption.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             ),

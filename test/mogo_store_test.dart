@@ -18,15 +18,7 @@ void main() {
       );
 
       expect(store.recipes, hasLength(MogoDemo.recipes.length));
-      expect(store.favorites, <String>{
-        'pasta',
-        'noodles',
-        'avocado',
-        'teriyaki',
-        'salmon',
-        'buuz',
-        'cake',
-      });
+      expect(store.favorites, isEmpty);
       expect(store.grocery, hasLength(15));
       expect(store.pantry, hasLength(8));
       expect(store.pantry.where((item) => item.expiring), hasLength(3));
@@ -77,7 +69,7 @@ void main() {
         recipes: repository.catalog,
       );
       expect(again.isFavorite('khuushuur'), isTrue);
-      expect(again.favorites, hasLength(8));
+      expect(again.favorites, hasLength(1));
       expect(again.isFavorite('deleted-id'), isFalse);
       expect(
         again.grocery.firstWhere((item) => item.name == 'Сармис').checked,

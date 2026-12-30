@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/state/mogo_store.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -50,6 +50,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   Widget build(BuildContext context) {
     final router = MogoScope.of(context);
     final suggestionId = _suggestionId(context);
+    final palette = MogoPalette.of(context);
     return SafeArea(
       bottom: false,
       child: Column(
@@ -59,12 +60,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               children: [
-                const Row(
+                Row(
                   children: [
                     MogoIconDisc(
                       icon: Icons.soup_kitchen_rounded,
-                      background: MogoColors.mint,
-                      foreground: MogoColors.sageDark,
+                      background: palette.mint,
+                      foreground: palette.sage,
                     ),
                     SizedBox(width: 10),
                     Expanded(
@@ -135,7 +136,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                             Text(
                               '90% орц бэлэн · Итали жор',
                               style: MogoTypography.caption.copyWith(
-                                color: MogoColors.sageDark,
+                                color: palette.sage,
                               ),
                             ),
                             const Text(
@@ -224,6 +225,7 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -231,14 +233,14 @@ class _Bubble extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         constraints: const BoxConstraints(maxWidth: 320),
         decoration: BoxDecoration(
-          color: mine ? MogoColors.coral : MogoColors.white,
+          color: mine ? palette.coral : palette.card,
           borderRadius: MogoRadius.cardAll,
-          border: mine ? null : Border.all(color: MogoColors.border),
+          border: mine ? null : Border.all(color: palette.border),
         ),
         child: Text(
           text,
           style: MogoTypography.body.copyWith(
-            color: mine ? MogoColors.white : MogoColors.text,
+            color: mine ? palette.onAccent : palette.text,
           ),
         ),
       ),

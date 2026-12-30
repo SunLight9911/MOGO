@@ -5,6 +5,7 @@ import '../../../core/constants/mogo_copy.dart';
 import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -22,13 +23,14 @@ class ProfileScreen extends StatelessWidget {
     final savedCount = store.favorites.length;
     final pantryCount = store.pantry.length;
     final missingGrocery = store.grocery.where((item) => !item.checked).length;
+    final palette = MogoPalette.of(context);
     return MogoScreenScroll(
       header: const MogoTopBar(pill: 'Профайл'),
       children: [
         Center(
           child: CircleAvatar(
             radius: 64,
-            backgroundColor: MogoColors.sand,
+            backgroundColor: palette.sand,
             child: const ClipOval(
               child: SizedBox(
                 width: 128,
@@ -278,9 +280,9 @@ class _Link extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
-              color: MogoColors.textMuted,
+              color: MogoPalette.of(context).textMuted,
             ),
           ],
         ),

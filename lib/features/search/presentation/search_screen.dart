@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/mogo_copy.dart';
 import '../../../core/state/mogo_store.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
+import '../../../shared/widgets/feedback/mogo_empty_state.dart';
 import '../../catalog/recipe_tile.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -38,6 +41,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     final store = MogoStoreScope.of(context);
     final text = _query.text.trim().toLowerCase();
     final results = store.recipes.where((recipe) {
@@ -81,7 +85,10 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        const Text('Сүүлийн хайлтууд', style: MogoTypography.h3),
+        Text(
+          'Сүүлийн хайлтууд',
+          style: MogoTypography.h3.copyWith(color: palette.text),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -98,7 +105,10 @@ class _SearchScreenState extends State<SearchScreen> {
           ],
         ),
         const SizedBox(height: 14),
-        const Text('Хурдан шүүлтүүр', style: MogoTypography.h3),
+        Text(
+          'Хурдан шүүлтүүр',
+          style: MogoTypography.h3.copyWith(color: palette.text),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -113,14 +123,16 @@ class _SearchScreenState extends State<SearchScreen> {
           ],
         ),
         const SizedBox(height: 16),
-        Text('Хайлтын илэрц (${results.length} жор)', style: MogoTypography.h3),
+        Text(
+          'Хайлтын илэрц (${results.length} жор)',
+          style: MogoTypography.h3.copyWith(color: palette.text),
+        ),
         const SizedBox(height: 10),
         if (results.isEmpty)
-          const MogoSoftCard(
-            child: Text(
-              'Хайж буй жороо олсонгүй. MOGO AI тогоочоос асууж болно.',
-              style: MogoTypography.body,
-            ),
+          const MogoEmptyState(
+            title: MogoCopy.searchEmptyTitle,
+            message: MogoCopy.searchEmptyMessage,
+            icon: Icons.search_off_rounded,
           )
         else
           for (var i = 0; i < results.length; i += 2)

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/mogo_copy.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/spacing/mogo_spacing.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../buttons/mogo_icon_button.dart';
@@ -36,6 +36,7 @@ class MogoRecipeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return MogoCard(
       onTap: onTap,
       padding: EdgeInsets.zero,
@@ -57,11 +58,9 @@ class MogoRecipeCard extends StatelessWidget {
                       : MogoCopy.addFavorite,
                   selected: isFavorite,
                   backgroundColor: isFavorite
-                      ? MogoColors.pink
-                      : MogoColors.white,
-                  iconColor: isFavorite
-                      ? MogoColors.coralDark
-                      : MogoColors.text,
+                      ? palette.coralSoft
+                      : palette.card,
+                  iconColor: isFavorite ? palette.coral : palette.text,
                   outlined: !isFavorite,
                   onPressed: onFavoriteToggle,
                 ),

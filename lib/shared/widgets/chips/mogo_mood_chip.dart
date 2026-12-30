@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/spacing/mogo_spacing.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -26,21 +26,22 @@ class MogoMoodChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = enabled && onSelected != null;
+    final palette = MogoPalette.of(context);
     final background = !active
-        ? MogoColors.sand
+        ? palette.sand
         : selected
-        ? MogoColors.coralSoft
-        : MogoColors.white;
+        ? palette.coralSoft
+        : palette.card;
     final foreground = !active
-        ? MogoColors.textMuted
+        ? palette.textMuted
         : selected
-        ? MogoColors.coralDark
-        : MogoColors.text;
+        ? palette.coral
+        : palette.text;
     final borderColor = !active
-        ? MogoColors.sand
+        ? palette.sand
         : selected
-        ? MogoColors.coral
-        : MogoColors.border;
+        ? palette.coral
+        : palette.border;
 
     return MogoPressable(
       enabled: active,
@@ -53,7 +54,7 @@ class MogoMoodChip extends StatelessWidget {
         duration: Duration(
           milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 120,
         ),
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.symmetric(
           horizontal: MogoSpacing.space12,
           vertical: MogoSpacing.space8,

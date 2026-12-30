@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/spacing/mogo_spacing.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../buttons/mogo_button.dart';
@@ -28,6 +28,7 @@ class MogoStatusLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final padding = MogoSpacing.screenOf(context);
@@ -60,14 +61,14 @@ class MogoStatusLayout extends StatelessWidget {
                 const SizedBox(height: MogoSpacing.space20),
                 Text(
                   title,
-                  style: MogoTypography.h2,
+                  style: MogoTypography.h2.copyWith(color: palette.text),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: MogoSpacing.space8),
                 Text(
                   message,
                   style: MogoTypography.body.copyWith(
-                    color: MogoColors.textSecondary,
+                    color: palette.textSecondary,
                   ),
                   textAlign: TextAlign.center,
                 ),

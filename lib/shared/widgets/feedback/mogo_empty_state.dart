@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import 'mogo_status_layout.dart';
 
 /// Centered empty content with an optional action.
@@ -22,10 +22,11 @@ class MogoEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return MogoStatusLayout(
       icon: icon,
-      iconColor: MogoColors.sageDark,
-      iconBackground: MogoColors.mint,
+      iconColor: palette.sage,
+      iconBackground: palette.mint,
       title: title,
       message: message,
       actionLabel: actionLabel,

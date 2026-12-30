@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 
 /// Press scale and a focus ring, without a Material ripple.
 class MogoPressable extends StatefulWidget {
@@ -37,6 +37,7 @@ class _MogoPressableState extends State<MogoPressable> {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final palette = MogoPalette.of(context);
     final canPress = widget.enabled && widget.onPressed != null;
     Widget content = AnimatedScale(
       scale: _pressed && canPress && !reduceMotion ? 0.98 : 1,
@@ -66,8 +67,8 @@ class _MogoPressableState extends State<MogoPressable> {
           borderRadius: widget.borderRadius,
           splashFactory: NoSplash.splashFactory,
           highlightColor: Colors.transparent,
-          hoverColor: MogoColors.coral.withValues(alpha: 0.06),
-          focusColor: MogoColors.coralSoft,
+          hoverColor: palette.coral.withValues(alpha: 0.06),
+          focusColor: palette.coralSoft,
           child: content,
         ),
       ),

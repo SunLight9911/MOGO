@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 
 /// Quiet placeholder block. Motion stops when the system asks for it.
@@ -52,10 +52,11 @@ class _MogoLoadingSkeletonState extends State<MogoLoadingSkeleton>
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final box = DecoratedBox(
       decoration: BoxDecoration(
-        color: MogoColors.sand,
+        color: palette.sand,
         borderRadius: BorderRadius.circular(widget.radius),
       ),
       child: SizedBox(width: widget.width, height: widget.height),
@@ -74,11 +75,7 @@ class _MogoLoadingSkeletonState extends State<MogoLoadingSkeleton>
             return LinearGradient(
               begin: Alignment(slide - 1, 0),
               end: Alignment(slide + 1, 0),
-              colors: const [
-                MogoColors.sand,
-                MogoColors.cream,
-                MogoColors.sand,
-              ],
+              colors: [palette.sand, palette.background, palette.sand],
             ).createShader(bounds);
           },
           child: child,

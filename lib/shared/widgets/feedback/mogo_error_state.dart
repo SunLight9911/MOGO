@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/mogo_copy.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import 'mogo_status_layout.dart';
 
 /// Error message with an icon and a retry action.
@@ -23,10 +23,11 @@ class MogoErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return MogoStatusLayout(
       icon: Icons.error_outline_rounded,
-      iconColor: MogoColors.error,
-      iconBackground: MogoColors.coralSoft,
+      iconColor: palette.error,
+      iconBackground: palette.coralSoft,
       title: title,
       message: message,
       actionLabel: onRetry == null ? null : retryLabel,

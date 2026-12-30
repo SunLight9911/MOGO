@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/mogo_copy.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/spacing/mogo_spacing.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -25,6 +26,7 @@ class MogoPremiumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return MogoCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,9 +52,7 @@ class MogoPremiumCard extends StatelessWidget {
           const SizedBox(height: MogoSpacing.space8),
           Text(
             description,
-            style: MogoTypography.body.copyWith(
-              color: MogoColors.textSecondary,
-            ),
+            style: MogoTypography.body.copyWith(color: palette.textSecondary),
           ),
           if (actionLabel != null) ...[
             const SizedBox(height: MogoSpacing.space16),

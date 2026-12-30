@@ -74,7 +74,7 @@ void main() {
   });
 
   testWidgets('shell fits a compact phone without overflow', (tester) async {
-    await useSize(tester, const Size(320, 640));
+    await useSize(tester, const Size(320, 568));
     await tester.pumpWidget(const MogoApp(skipOnboarding: true));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

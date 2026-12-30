@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/mogo_features.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -37,7 +38,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       MogoImages.salmon,
     ),
     (
-      'AI тогоочоос хүссэн үедээ зөвлөгөө аваарай.',
+      'MOGO AI тогоочоос хүссэн үедээ зөвлөгөө аваарай.',
       'Цаг, төсөв, орцоо хэлэхэд тохирох жороо санал болгоно.',
       MogoImages.assistant,
     ),
@@ -63,23 +64,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final slide = _slides[_index];
+    final palette = MogoPalette.of(context);
     return Scaffold(
-      backgroundColor: MogoColors.cream,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
           children: [
             Row(
               children: [
-                const MogoIconDisc(
+                MogoIconDisc(
                   icon: Icons.soup_kitchen_rounded,
-                  background: MogoColors.coral,
-                  foreground: MogoColors.white,
+                  background: palette.coral,
+                  foreground: palette.onAccent,
                   size: 36,
                   iconSize: 18,
                 ),
                 const SizedBox(width: 8),
-                const Text('MOGO', style: MogoTypography.h3),
+                Text(
+                  'MOGO',
+                  style: MogoTypography.h3.copyWith(color: palette.text),
+                ),
                 const Spacer(),
                 TextButton(
                   onPressed: widget.onFinished,
@@ -142,13 +147,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(slide.$1, style: MogoTypography.h2),
+            Text(
+              slide.$1,
+              style: MogoTypography.h2.copyWith(color: palette.text),
+            ),
             const SizedBox(height: 8),
             Text(
               slide.$2,
-              style: MogoTypography.body.copyWith(
-                color: MogoColors.textSecondary,
-              ),
+              style: MogoTypography.body.copyWith(color: palette.textSecondary),
             ),
             if (_index == 0) ...[
               const SizedBox(height: 12),
@@ -167,8 +173,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               const _Point(
                 icon: Icons.auto_awesome_rounded,
                 title: 'MOGO AI',
-                detail: 'AI тогоочоос хүссэн үедээ зөвлөгөө авах',
-                badge: '24/7',
+                detail: 'MOGO AI тогоочоос хүссэн үедээ зөвлөгөө авах',
+                badge: 'Үргэлж',
               ),
             ],
             const SizedBox(height: 16),
