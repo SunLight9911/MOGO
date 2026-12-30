@@ -275,3 +275,471 @@ Calories on MOGO-original recipes are per serving, rounded to the nearest 10. Th
 - Author: Wikibooks contributors
 - License: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
 - Note: MOGO translated and adapted this recipe.
+
+## Recipe photos
+
+Each photo below was cropped to 4:3, resized to 1200×900, and converted to WebP.
+Recipes with a photo set `image` to `assets/images/recipes/<recipeId>.webp`.
+
+### bansh
+
+- recipeId: bansh
+- title: Банш
+- file: assets/images/recipes/bansh.webp
+- author: LittleT889
+- source page: https://commons.wikimedia.org/wiki/File:Bansh.jpg
+- license: CC BY 4.0
+- license URL: https://creativecommons.org/licenses/by/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### tsuivan
+
+- recipeId: tsuivan
+- title: Цуйван
+- file: assets/images/recipes/tsuivan.webp
+- author: Marcin Konsek
+- source page: https://commons.wikimedia.org/wiki/File:Cujwan.JPG
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### guriltaishul
+
+- recipeId: guriltaishul
+- title: Гурилтай шөл
+- file: assets/images/recipes/guriltaishul.webp
+- author: Brücke-Osteuropa
+- source page: https://commons.wikimedia.org/wiki/File:Mongolian_noodle_soup_with_mutton.JPG
+- license: Public domain
+- license URL: https://creativecommons.org/publicdomain/mark/1.0/
+- changes: cropped, resized, and converted to WebP
+
+### suuteitsai
+
+- recipeId: suuteitsai
+- title: Сүүтэй цай
+- file: assets/images/recipes/suuteitsai.webp
+- author: takoradee
+- source page: https://commons.wikimedia.org/wiki/File:Tsai.JPG
+- license: CC BY-SA 3.0
+- license URL: https://creativecommons.org/licenses/by-sa/3.0/
+- changes: cropped, resized, and converted to WebP
+
+### ulboov
+
+- recipeId: ulboov
+- title: Ул боов
+- file: assets/images/recipes/ulboov.webp
+- author: Satdeep Gill
+- source page: https://commons.wikimedia.org/wiki/File:Mongolian_biscuit_Ul_boov_at_World_Heritage_Cuisine_Summit_&_Food_Festival_2018.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### niislelsalat
+
+- recipeId: niislelsalat
+- title: Нийслэл салат
+- file: assets/images/recipes/niislelsalat.webp
+- author: Pannet
+- source page: https://commons.wikimedia.org/wiki/File:Салат_Оливье_03.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### suuteibudaa
+
+- recipeId: suuteibudaa
+- title: Сүүтэй будаа
+- file: assets/images/recipes/suuteibudaa.webp
+- author: anonyme
+- source page: https://commons.wikimedia.org/wiki/File:Bol_de_riz_au_lait.jpg
+- license: CC BY-SA 3.0
+- license URL: https://creativecommons.org/licenses/by-sa/3.0/
+- changes: cropped, resized, and converted to WebP
+
+### piroshki
+
+- recipeId: piroshki
+- title: Махтай пирошки
+- file: assets/images/recipes/piroshki.webp
+- author: Aw58
+- source page: https://commons.wikimedia.org/wiki/File:Paszteciki_z_mięsem_-_2024.01.16.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### mantuu
+
+- recipeId: mantuu
+- title: Мантуу
+- file: assets/images/recipes/mantuu.webp
+- author: SoHome Jacaranda Lilau
+- source page: https://commons.wikimedia.org/wiki/File:Handmade_mantou.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### banshtaishul
+
+- recipeId: banshtaishul
+- title: Банштай шөл
+- file: assets/images/recipes/banshtaishul.webp
+- author: Brücke-Osteuropa
+- source page: https://commons.wikimedia.org/wiki/File:Mutton_soup_with_bansh.JPG
+- license: Public domain
+- license URL: https://creativecommons.org/publicdomain/mark/1.0/
+- changes: cropped, resized, and converted to WebP
+
+### banshtaitsai
+
+- recipeId: banshtaitsai
+- title: Банштай цай
+- file: assets/images/recipes/banshtaitsai.webp
+- author: KQuhen
+- source page: https://commons.wikimedia.org/wiki/File:Banshtai_tsai_Modern_Nomads_02.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### spaghetticarbonara
+
+- recipeId: spaghetticarbonara
+- title: Карбонара спагетти
+- file: assets/images/recipes/spaghetticarbonara.webp
+- author: Ed Hawco
+- source page: https://commons.wikimedia.org/wiki/File:Classic-spaghetti-carbonara.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### lasagne
+
+- recipeId: lasagne
+- title: Махтай лазанья
+- file: assets/images/recipes/lasagne.webp
+- author: Ricettario di Mamidoli
+- source page: https://commons.wikimedia.org/wiki/File:Lasagne_al_forno.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### minestrone
+
+- recipeId: minestrone
+- title: Минестроне шөл
+- file: assets/images/recipes/minestrone.webp
+- author: Alpha from Melbourne, Australia
+- source page: https://commons.wikimedia.org/wiki/File:Spring_Vegetable_and_Rice_Minestrone_Soup_(2903961824).jpg
+- license: CC BY-SA 2.0
+- license URL: https://creativecommons.org/licenses/by-sa/2.0/
+- changes: cropped, resized, and converted to WebP
+
+### mushroomrisotto
+
+- recipeId: mushroomrisotto
+- title: Мөөгтэй ризотто
+- file: assets/images/recipes/mushroomrisotto.webp
+- author: Karen and Brad Emerson
+- source page: https://commons.wikimedia.org/wiki/File:Mushroom_risotto_(3990739885).jpg
+- license: CC BY 2.0
+- license URL: https://creativecommons.org/licenses/by/2.0/
+- changes: cropped, resized, and converted to WebP
+
+### bruschetta
+
+- recipeId: bruschetta
+- title: Улаан лоолийн брускетта
+- file: assets/images/recipes/bruschetta.webp
+- author: Takeaway
+- source page: https://commons.wikimedia.org/wiki/File:2014_Bruschetta_The_Larder_Chiang_Mai.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### pannacotta
+
+- recipeId: pannacotta
+- title: Жимсний соустай панна котта
+- file: assets/images/recipes/pannacotta.webp
+- author: lowsource
+- source page: https://commons.wikimedia.org/wiki/File:Panna_Cotta_with_strawberry_sauce.jpg
+- license: CC BY-SA 3.0
+- license URL: https://creativecommons.org/licenses/by-sa/3.0/
+- changes: cropped, resized, and converted to WebP
+
+### capresesalad
+
+- recipeId: capresesalad
+- title: Капрезе салат
+- file: assets/images/recipes/capresesalad.webp
+- author: Rainer Zenz
+- source page: https://commons.wikimedia.org/wiki/File:Caprese-1_(tigher_crop).jpg
+- license: CC BY-SA 3.0
+- license URL: https://creativecommons.org/licenses/by-sa/3.0/
+- changes: cropped, resized, and converted to WebP
+
+### veggiepizza
+
+- recipeId: veggiepizza
+- title: Ногоотой пицца
+- file: assets/images/recipes/veggiepizza.webp
+- author: Karen and Brad Emerson
+- source page: https://commons.wikimedia.org/wiki/File:Spinach_and_mushroom_pizza_(3398047194).jpg
+- license: CC BY 2.0
+- license URL: https://creativecommons.org/licenses/by/2.0/
+- changes: cropped, resized, and converted to WebP
+
+### eggfriedrice
+
+- recipeId: eggfriedrice
+- title: Өндөгтэй шарсан будаа
+- file: assets/images/recipes/eggfriedrice.webp
+- author: Gary Dee
+- source page: https://commons.wikimedia.org/wiki/File:Fried_Rice_1_(Eggs_&_Vegetables).jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### padthai
+
+- recipeId: padthai
+- title: Тахиатай пад тай
+- file: assets/images/recipes/padthai.webp
+- author: Chris Olszewski
+- source page: https://commons.wikimedia.org/wiki/File:Chicken_Pad_Thai_dish_served_at_Indooroopilly_Shopping_Centre,_Brisbane.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### misosoup
+
+- recipeId: misosoup
+- title: Тофутай мисо шөл
+- file: assets/images/recipes/misosoup.webp
+- author: Ocdp
+- source page: https://commons.wikimedia.org/wiki/File:Miso_Soup_001.jpg
+- license: CC0
+- license URL: https://creativecommons.org/publicdomain/zero/1.0/
+- changes: cropped, resized, and converted to WebP
+
+### japanesechickencurry
+
+- recipeId: japanesechickencurry
+- title: Япон маягийн тахианы карри
+- file: assets/images/recipes/japanesechickencurry.webp
+- author: Ceeseven
+- source page: https://commons.wikimedia.org/wiki/File:Japanese_Curry_Chicken_and_Fried_Egg_with_Rice.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### bibimbap
+
+- recipeId: bibimbap
+- title: Бибимбап
+- file: assets/images/recipes/bibimbap.webp
+- author: Sous Chef
+- source page: https://commons.wikimedia.org/wiki/File:Dolsot-bibimbap.jpg
+- license: CC BY 2.0
+- license URL: https://creativecommons.org/licenses/by/2.0/
+- changes: cropped, resized, and converted to WebP
+
+### gyoza
+
+- recipeId: gyoza
+- title: Гёза
+- file: assets/images/recipes/gyoza.webp
+- author: Guilhem Vellut from Annecy, France
+- source page: https://commons.wikimedia.org/wiki/File:12_gyozas_@_Gyoza_no_ho_@_Genève_(52727245414).jpg
+- license: CC BY 2.0
+- license URL: https://creativecommons.org/licenses/by/2.0/
+- changes: cropped, resized, and converted to WebP
+
+### kungpaochicken
+
+- recipeId: kungpaochicken
+- title: Кун пао тахиа
+- file: assets/images/recipes/kungpaochicken.webp
+- author: Steven G. Johnson
+- source page: https://commons.wikimedia.org/wiki/File:Kung-pao-shanghai.jpg
+- license: CC BY-SA 3.0
+- license URL: https://creativecommons.org/licenses/by-sa/3.0/
+- changes: cropped, resized, and converted to WebP
+
+### fluffypancakes
+
+- recipeId: fluffypancakes
+- title: Хөвсгөр панкейк
+- file: assets/images/recipes/fluffypancakes.webp
+- author: Andy Li
+- source page: https://commons.wikimedia.org/wiki/File:Beginner_Pancake_Club_-_Nowhere_Man_2025-07-10.jpg
+- license: CC0
+- license URL: https://creativecommons.org/publicdomain/zero/1.0/
+- changes: cropped, resized, and converted to WebP
+
+### oatporridge
+
+- recipeId: oatporridge
+- title: Гадилтай овъёосны будаа
+- file: assets/images/recipes/oatporridge.webp
+- author: Shisma
+- source page: https://commons.wikimedia.org/wiki/File:Banana_oatmeal.jpg
+- license: CC BY 4.0
+- license URL: https://creativecommons.org/licenses/by/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### frenchomelette
+
+- recipeId: frenchomelette
+- title: Франц омлет
+- file: assets/images/recipes/frenchomelette.webp
+- author: Valereee
+- source page: https://commons.wikimedia.org/wiki/File:Omelet_de_la_Mere_Poulard.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### shakshuka
+
+- recipeId: shakshuka
+- title: Шакшука
+- file: assets/images/recipes/shakshuka.webp
+- author: Calliopejen1
+- source page: https://commons.wikimedia.org/wiki/File:Shakshuka_by_Calliopejen1.jpg
+- license: CC BY-SA 3.0
+- license URL: https://creativecommons.org/licenses/by-sa/3.0/
+- changes: cropped, resized, and converted to WebP
+
+### frenchtoast
+
+- recipeId: frenchtoast
+- title: Франц шарсан талх
+- file: assets/images/recipes/frenchtoast.webp
+- author: Jonathunder
+- source page: https://commons.wikimedia.org/wiki/File:FrenchToast.JPG
+- license: CC BY-SA 3.0
+- license URL: https://creativecommons.org/licenses/by-sa/3.0/
+- changes: cropped, resized, and converted to WebP
+
+### greeksalad
+
+- recipeId: greeksalad
+- title: Грек салат
+- file: assets/images/recipes/greeksalad.webp
+- author: Jpatokal
+- source page: https://commons.wikimedia.org/wiki/File:Greece_Food_Horiatiki.JPG
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### chickencaesarsalad
+
+- recipeId: chickencaesarsalad
+- title: Тахиатай цезарь салат
+- file: assets/images/recipes/chickencaesarsalad.webp
+- author: pattyonflickr
+- source page: https://commons.wikimedia.org/wiki/File:Chicken_Caesar_Salad_at_French_Market_Restaurant.jpg
+- license: CC BY 2.0
+- license URL: https://creativecommons.org/licenses/by/2.0/
+- changes: cropped, resized, and converted to WebP
+
+### cucumbertomatosalad
+
+- recipeId: cucumbertomatosalad
+- title: Өргөст хэмх, улаан лоолийн салат
+- file: assets/images/recipes/cucumbertomatosalad.webp
+- author: LoopZilla
+- source page: https://commons.wikimedia.org/wiki/File:Tomato_Cucumber_Salad.jpg
+- license: CC BY-SA 1.0
+- license URL: https://creativecommons.org/licenses/by-sa/1.0/
+- changes: cropped, resized, and converted to WebP
+
+### borscht
+
+- recipeId: borscht
+- title: Борщ
+- file: assets/images/recipes/borscht.webp
+- author: liz west from Boxborough, MA
+- source page: https://commons.wikimedia.org/wiki/File:Borscht_served.jpg
+- license: CC BY 2.0
+- license URL: https://creativecommons.org/licenses/by/2.0/
+- changes: cropped, resized, and converted to WebP
+
+### pumpkinsoup
+
+- recipeId: pumpkinsoup
+- title: Хулууны нухаш шөл
+- file: assets/images/recipes/pumpkinsoup.webp
+- author: Wald1siedel
+- source page: https://commons.wikimedia.org/wiki/File:Kürbissuppe_mit_Kernöl.JPG
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### redlentilsoup
+
+- recipeId: redlentilsoup
+- title: Улаан сэвэг зарамтай шөл
+- file: assets/images/recipes/redlentilsoup.webp
+- author: E4024
+- source page: https://commons.wikimedia.org/wiki/File:Red_lentil_soup_from_Turkey.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### fudgebrownies
+
+- recipeId: fudgebrownies
+- title: Шоколадтай брауни
+- file: assets/images/recipes/fudgebrownies.webp
+- author: Ɱ
+- source page: https://commons.wikimedia.org/wiki/File:Chocolatebrownie.JPG
+- license: CC BY-SA 3.0
+- license URL: https://creativecommons.org/licenses/by-sa/3.0/
+- changes: cropped, resized, and converted to WebP
+
+### bananabread
+
+- recipeId: bananabread
+- title: Гадилтай кекс
+- file: assets/images/recipes/bananabread.webp
+- author: Shisma
+- source page: https://commons.wikimedia.org/wiki/File:Banana_bread_slices.jpg
+- license: CC BY 4.0
+- license URL: https://creativecommons.org/licenses/by/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### applecake
+
+- recipeId: applecake
+- title: Алимтай бялуу
+- file: assets/images/recipes/applecake.webp
+- author: Scarlet Skye
+- source page: https://commons.wikimedia.org/wiki/File:Apple_Cake.jpg
+- license: CC0
+- license URL: https://creativecommons.org/publicdomain/zero/1.0/
+- changes: cropped, resized, and converted to WebP
+
+### crepes
+
+- recipeId: crepes
+- title: Чанамалтай нимгэн бин
+- file: assets/images/recipes/crepes.webp
+- author: Tiia Monto
+- source page: https://commons.wikimedia.org/wiki/File:Pancake_with_jam.jpg
+- license: CC BY-SA 4.0
+- license URL: https://creativecommons.org/licenses/by-sa/4.0/
+- changes: cropped, resized, and converted to WebP
+
+### Recipes without a photo
+
+- bantan (Бантан): The only Commons photos labeled bantan are 434×438 and 800×600, below the ~1200 px width target.
+- khorkhoghome (Гэрийн хорхог): The previous photo was a cluttered flash shot. Other Commons khorkhog photos were stomach presentations, sparse plates, or bone-heavy bowls, so none was clearly better.
+- boortsog (Боорцог): The previous photo was dominated by a Japanese sign. Other Commons boortsog photos show round, square, or stick shapes, or mix the dough with other foods, rather than the recipe's twisted strips.
+- chanasanmakh (Чанасан мах): The previous photo was mostly greasy bones. Remaining Commons files labeled chanasan makh are Chinese hand-grabbed mutton, not Mongolian boiled mutton with potato and carrot.
+- budaataikhuurga (Будаатай хуурга): No freely licensed photo of Mongolian rice stir-fry with mutton, carrot, and onion was found. Generic fried rice was rejected.
+- eezgii (Ээзгий): No freely licensed photo identified as eezgii was found. Festival dairy shots are unlabeled or show other dairy foods.
+- khailmag (Хайлмаг): No freely licensed photo of cooked cream with raisins was found. Festival dairy cubes are unlabeled.
+- gambir (Гамбир): No freely licensed photo of Mongolian gambir flatbread was found.
+- makhankhuurga (Махан хуурга): No freely licensed photo of Mongolian meat stir-fry served with rice was found. Generic stir-fries were rejected.

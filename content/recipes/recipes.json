@@ -1,6 +1,13 @@
 [
   {
     "id": "bansh",
+    "image": "assets/images/recipes/bansh.webp",
+    "imageCredit": {
+      "author": "LittleT889",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bansh.jpg"
+    },
     "title": "Банш",
     "blurb": "Оройн хоолонд зориулсан бүтэн банш. Махыг эхэлж амталж, хальсыг нь дараа нь богинохон амраана.",
     "cuisine": "Монгол амт",
@@ -96,6 +103,13 @@
   },
   {
     "id": "tsuivan",
+    "image": "assets/images/recipes/tsuivan.webp",
+    "imageCredit": {
+      "author": "Marcin Konsek",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cujwan.JPG"
+    },
     "title": "Цуйван",
     "blurb": "Гоймоныг усанд чанаж, тусад нь хуурсан махтай хольдог цуйван. Тогоонд давхарлаж жигнэхгүй.",
     "cuisine": "Монгол амт",
@@ -211,6 +225,13 @@
   },
   {
     "id": "guriltaishul",
+    "image": "assets/images/recipes/guriltaishul.webp",
+    "imageCredit": {
+      "author": "Brücke-Osteuropa",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mongolian_noodle_soup_with_mutton.JPG"
+    },
     "title": "Гурилтай шөл",
     "blurb": "Тунгалаг махан шөл, тусад нь чанасан ногоо, хамгийн сүүлд хийх гар гоймонтой шөл.",
     "cuisine": "Монгол амт",
@@ -343,6 +364,7 @@
   },
   {
     "id": "bantan",
+    "image": null,
     "title": "Бантан",
     "blurb": "Өглөөний бантан. Үйрмэгийг шөлөөс өмнө бэлдэж, махыг нь бүтнээр нь чанаад дараа нь хэрчинэ.",
     "cuisine": "Монгол амт",
@@ -449,6 +471,7 @@
   },
   {
     "id": "khorkhoghome",
+    "image": null,
     "title": "Гэрийн хорхог",
     "blurb": "Хотын тогоонд хийх хорхог. Мах, төмс, ногоогоо анхнаасаа хамт хийж нэг удаа таглана.",
     "cuisine": "Монгол амт",
@@ -544,6 +567,13 @@
   },
   {
     "id": "suuteitsai",
+    "image": "assets/images/recipes/suuteitsai.webp",
+    "imageCredit": {
+      "author": "takoradee",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tsai.JPG"
+    },
     "title": "Сүүтэй цай",
     "blurb": "Богинохон сүүтэй цай. Ус, цайгаа хамт буцалгаж, сүүгээ сүүлд нь нэг удаа хийнэ.",
     "cuisine": "Монгол амт",
@@ -619,6 +649,7 @@
   },
   {
     "id": "boortsog",
+    "image": null,
     "title": "Боорцог",
     "blurb": "Мушгирсан боорцог. Дөрвөлжин зүсэхгүй, туузлан мушгиж шардаг.",
     "cuisine": "Монгол амт",
@@ -738,6 +769,7 @@
   },
   {
     "id": "budaataikhuurga",
+    "image": null,
     "title": "Будаатай хуурга",
     "blurb": "Нэг хайруулын будаатай хуурга. Будаагаа урьдчилан чанахгүй, түүхийгээр нь махтай хамт хийнэ.",
     "cuisine": "Монгол амт",
@@ -839,6 +871,7 @@
   },
   {
     "id": "chanasanmakh",
+    "image": null,
     "title": "Чанасан мах",
     "blurb": "Мах, ногоогоо тус тусад нь чанаж, таваг дээр л нийлүүлдэг чанасан мах.",
     "cuisine": "Монгол амт",
@@ -945,6 +978,7 @@
   },
   {
     "id": "eezgii",
+    "image": null,
     "title": "Ээзгий",
     "blurb": "Тарагны амтаар эхлүүлсэн ээзгий. Сүүгээ шууд ширгээлгүй, эхлээд бүлээн тарагтай хольж өтгөрүүлнө.",
     "cuisine": "Монгол амт",
@@ -1019,6 +1053,7 @@
   },
   {
     "id": "khailmag",
+    "image": null,
     "title": "Хайлмаг",
     "blurb": "Гурилгүй хайлмаг. Өрөм, сахар, үзмийг нэг дор хайлуулж, гурилаар өтгөрүүлэхгүй.",
     "cuisine": "Монгол амт",
@@ -1093,6 +1128,7 @@
   },
   {
     "id": "gambir",
+    "image": null,
     "title": "Гамбир",
     "blurb": "Сахарыг зуурмагт хийхгүй. Юуны өмнө хавтгай шараад, дараа нь тос сахар түрхэж давхарлана.",
     "cuisine": "Монгол амт",
@@ -1192,6 +1228,13 @@
   },
   {
     "id": "ulboov",
+    "image": "assets/images/recipes/ulboov.webp",
+    "imageCredit": {
+      "author": "Satdeep Gill",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mongolian_biscuit_Ul_boov_at_World_Heritage_Cuisine_Summit_&_Food_Festival_2018.jpg"
+    },
     "title": "Ул боов",
     "blurb": "Тосонд шахдаггүй ул боов. Зууханд жигнэж, хээгээ шарахаасаа өмнө дардаг.",
     "cuisine": "Монгол амт",
@@ -1280,6 +1323,13 @@
   },
   {
     "id": "niislelsalat",
+    "image": "assets/images/recipes/niislelsalat.webp",
+    "imageCredit": {
+      "author": "Pannet",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Салат_Оливье_03.jpg"
+    },
     "title": "Нийслэл салат",
     "blurb": "Нэг саванд чанадаг нийслэл салат. Төмс, лууван, өндгөө хамт хийж, хиам нь түүхийгээрээ орно.",
     "cuisine": "Монгол амт",
@@ -1388,6 +1438,13 @@
   },
   {
     "id": "suuteibudaa",
+    "image": "assets/images/recipes/suuteibudaa.webp",
+    "imageCredit": {
+      "author": "anonyme",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bol_de_riz_au_lait.jpg"
+    },
     "title": "Сүүтэй будаа",
     "blurb": "Будаагаа эхлээд тосонд хуурж, дараа нь ус, сүүгээр чанадаг өглөөний будаа.",
     "cuisine": "Монгол амт",
@@ -1494,6 +1551,13 @@
   },
   {
     "id": "piroshki",
+    "image": "assets/images/recipes/piroshki.webp",
+    "imageCredit": {
+      "author": "Aw58",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paszteciki_z_mięsem_-_2024.01.16.jpg"
+    },
     "title": "Махтай пирошки",
     "blurb": "Гүн тосонд шахдаггүй пирошки. Хайруулын тавган дээр бага тосоор, мөөгөнцөртэй зуурмагаар хийнэ.",
     "cuisine": "Монгол амт",
@@ -1601,6 +1665,13 @@
   },
   {
     "id": "mantuu",
+    "image": "assets/images/recipes/mantuu.webp",
+    "imageCredit": {
+      "author": "SoHome Jacaranda Lilau",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Handmade_mantou.jpg"
+    },
     "title": "Мантуу",
     "blurb": "Нэг л удаа хөөлгөдөг мантуу. Бөөрөнхийлсний дараа дахин хүлээлгүй шууд ууранд хийнэ.",
     "cuisine": "Монгол амт",
@@ -1688,6 +1759,13 @@
   },
   {
     "id": "banshtaishul",
+    "image": "assets/images/recipes/banshtaishul.webp",
+    "imageCredit": {
+      "author": "Brücke-Osteuropa",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mutton_soup_with_bansh.JPG"
+    },
     "title": "Банштай шөл",
     "blurb": "Эхлээд баншаа бүрэн боож, дараа нь шөлийг нь чанадаг банштай шөл.",
     "cuisine": "Монгол амт",
@@ -1788,6 +1866,7 @@
   },
   {
     "id": "makhankhuurga",
+    "image": null,
     "title": "Махан хуурга",
     "blurb": "Махаа эхлээд даршилдаг хуурга. Будааг нь тогооны үлдэгдэл халуунд дараа нь хийнэ.",
     "cuisine": "Монгол амт",
@@ -1921,6 +2000,13 @@
   },
   {
     "id": "banshtaitsai",
+    "image": "assets/images/recipes/banshtaitsai.webp",
+    "imageCredit": {
+      "author": "KQuhen",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Banshtai_tsai_Modern_Nomads_02.jpg"
+    },
     "title": "Банштай цай",
     "blurb": "Цайгаа эхлээд бэлдээд, баншаа тэр цайндаа чанадаг өглөөний хоол. Будаа ордоггүй.",
     "cuisine": "Монгол амт",
@@ -2022,6 +2108,13 @@
   },
   {
     "id": "spaghetticarbonara",
+    "image": "assets/images/recipes/spaghetticarbonara.webp",
+    "imageCredit": {
+      "author": "Ed Hawco",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Classic-spaghetti-carbonara.jpg"
+    },
     "title": "Карбонара спагетти",
     "blurb": "Өндөгний шар, пармезан, шаржигнуур утсан махтай тослог спагетти.",
     "cuisine": "Итали зоог",
@@ -2135,6 +2228,13 @@
   },
   {
     "id": "lasagne",
+    "image": "assets/images/recipes/lasagne.webp",
+    "imageCredit": {
+      "author": "Ricettario di Mamidoli",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lasagne_al_forno.jpg"
+    },
     "title": "Махтай лазанья",
     "blurb": "Үхрийн махан соус, бешамель, лазанийн хуудсыг давхарлан жигнэсэн гэр бүлийн хоол.",
     "cuisine": "Итали зоог",
@@ -2310,6 +2410,13 @@
   },
   {
     "id": "minestrone",
+    "image": "assets/images/recipes/minestrone.webp",
+    "imageCredit": {
+      "author": "Alpha from Melbourne, Australia",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Spring_Vegetable_and_Rice_Minestrone_Soup_(2903961824).jpg"
+    },
     "title": "Минестроне шөл",
     "blurb": "Улирлын ногоо, цагаан будаатай өтгөн итали шөл.",
     "cuisine": "Итали зоог",
@@ -2459,6 +2566,13 @@
   },
   {
     "id": "mushroomrisotto",
+    "image": "assets/images/recipes/mushroomrisotto.webp",
+    "imageCredit": {
+      "author": "Karen and Brad Emerson",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mushroom_risotto_(3990739885).jpg"
+    },
     "title": "Мөөгтэй ризотто",
     "blurb": "Ногооны шөлөөр аажим болгосон, пармезантай зөөлөн мөөгтэй будаа.",
     "cuisine": "Итали зоог",
@@ -2586,6 +2700,13 @@
   },
   {
     "id": "bruschetta",
+    "image": "assets/images/recipes/bruschetta.webp",
+    "imageCredit": {
+      "author": "Takeaway",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2014_Bruschetta_The_Larder_Chiang_Mai.jpg"
+    },
     "title": "Улаан лоолийн брускетта",
     "blurb": "Шарсан талхан дээр шинэхэн улаан лооль, базилик тавьсан хөнгөн зууш.",
     "cuisine": "Итали зоог",
@@ -2688,6 +2809,13 @@
   },
   {
     "id": "pannacotta",
+    "image": "assets/images/recipes/pannacotta.webp",
+    "imageCredit": {
+      "author": "lowsource",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Panna_Cotta_with_strawberry_sauce.jpg"
+    },
     "title": "Жимсний соустай панна котта",
     "blurb": "Цөцгий, сүүгээр хийсэн зөөлөн тогтмол амттан, улаан жимсний соустай.",
     "cuisine": "Итали зоог",
@@ -2793,6 +2921,13 @@
   },
   {
     "id": "capresesalad",
+    "image": "assets/images/recipes/capresesalad.webp",
+    "imageCredit": {
+      "author": "Rainer Zenz",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caprese-1_(tigher_crop).jpg"
+    },
     "title": "Капрезе салат",
     "blurb": "Улаан лооль, моцарелла, базиликийг давхцуулан өрсөн энгийн итали салат.",
     "cuisine": "Итали зоог",
@@ -2889,6 +3024,13 @@
   },
   {
     "id": "veggiepizza",
+    "image": "assets/images/recipes/veggiepizza.webp",
+    "imageCredit": {
+      "author": "Karen and Brad Emerson",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Spinach_and_mushroom_pizza_(3398047194).jpg"
+    },
     "title": "Ногоотой пицца",
     "blurb": "Бэлэн ул дээр мөөг, чинжүү, бууцай, хоёр төрлийн бяслаг тавьсан пицца.",
     "cuisine": "Итали зоог",
@@ -3044,6 +3186,13 @@
   },
   {
     "id": "eggfriedrice",
+    "image": "assets/images/recipes/eggfriedrice.webp",
+    "imageCredit": {
+      "author": "Gary Dee",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fried_Rice_1_(Eggs_&_Vegetables).jpg"
+    },
     "title": "Өндөгтэй шарсан будаа",
     "blurb": "Өмнөх өдрийн будаагаар хийх, ногоо, өндөгтэй түргэн хуурга.",
     "cuisine": "Ази хоол",
@@ -3178,6 +3327,13 @@
   },
   {
     "id": "padthai",
+    "image": "assets/images/recipes/padthai.webp",
+    "imageCredit": {
+      "author": "Chris Olszewski",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_Pad_Thai_dish_served_at_Indooroopilly_Shopping_Centre,_Brisbane.jpg"
+    },
     "title": "Тахиатай пад тай",
     "blurb": "Будааны гоймон, тахиа, өндөг, самартай исгэлэн чихэрлэг тай хуурга.",
     "cuisine": "Ази хоол",
@@ -3346,6 +3502,13 @@
   },
   {
     "id": "misosoup",
+    "image": "assets/images/recipes/misosoup.webp",
+    "imageCredit": {
+      "author": "Ocdp",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Miso_Soup_001.jpg"
+    },
     "title": "Тофутай мисо шөл",
     "blurb": "Мисо, тофу, мөөг, далайн замагтай хөнгөн япон шөл.",
     "cuisine": "Ази хоол",
@@ -3448,6 +3611,13 @@
   },
   {
     "id": "japanesechickencurry",
+    "image": "assets/images/recipes/japanesechickencurry.webp",
+    "imageCredit": {
+      "author": "Ceeseven",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Japanese_Curry_Chicken_and_Fried_Egg_with_Rice.jpg"
+    },
     "title": "Япон маягийн тахианы карри",
     "blurb": "Төмс, лууван, тахиатай, зутангаар өтгөрүүлсэн зөөлөн амттай карри.",
     "cuisine": "Ази хоол",
@@ -3603,6 +3773,13 @@
   },
   {
     "id": "bibimbap",
+    "image": "assets/images/recipes/bibimbap.webp",
+    "imageCredit": {
+      "author": "Sous Chef",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dolsot-bibimbap.jpg"
+    },
     "title": "Бибимбап",
     "blurb": "Будаан дээр амталсан ногоо, мах, шарсан өндөг тавьсан солонгос хоол.",
     "cuisine": "Ази хоол",
@@ -3778,6 +3955,13 @@
   },
   {
     "id": "gyoza",
+    "image": "assets/images/recipes/gyoza.webp",
+    "imageCredit": {
+      "author": "Guilhem Vellut from Annecy, France",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:12_gyozas_@_Gyoza_no_ho_@_Genève_(52727245414).jpg"
+    },
     "title": "Гёза",
     "blurb": "Доод тал нь шаржигнуур, дээд тал нь уураар болсон япон банш.",
     "cuisine": "Ази хоол",
@@ -3906,6 +4090,13 @@
   },
   {
     "id": "kungpaochicken",
+    "image": "assets/images/recipes/kungpaochicken.webp",
+    "imageCredit": {
+      "author": "Steven G. Johnson",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kung-pao-shanghai.jpg"
+    },
     "title": "Кун пао тахиа",
     "blurb": "Тахиа, газрын самар, чинжүүг исгэлэн амтлаг соусаар хуурсан хятад хоол.",
     "cuisine": "Ази хоол",
@@ -4081,6 +4272,13 @@
   },
   {
     "id": "fluffypancakes",
+    "image": "assets/images/recipes/fluffypancakes.webp",
+    "imageCredit": {
+      "author": "Andy Li",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beginner_Pancake_Club_-_Nowhere_Man_2025-07-10.jpg"
+    },
     "title": "Хөвсгөр панкейк",
     "blurb": "Өндөгний цагааныг хөөсрүүлж хийсэн зузаан, зөөлөн панкейк.",
     "cuisine": "Америк хоол",
@@ -4188,6 +4386,13 @@
   },
   {
     "id": "oatporridge",
+    "image": "assets/images/recipes/oatporridge.webp",
+    "imageCredit": {
+      "author": "Shisma",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Banana_oatmeal.jpg"
+    },
     "title": "Гадилтай овъёосны будаа",
     "blurb": "Сүү, устай чанасан овъёос, гадил, зөгийн балтай өглөөний будаа.",
     "cuisine": "Европ хоол",
@@ -4283,6 +4488,13 @@
   },
   {
     "id": "frenchomelette",
+    "image": "assets/images/recipes/frenchomelette.webp",
+    "imageCredit": {
+      "author": "Valereee",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Omelet_de_la_Mere_Poulard.jpg"
+    },
     "title": "Франц омлет",
     "blurb": "Дотроо зөөлөн, гадна талдаа өнгө оруулалгүй эвхсэн омлет.",
     "cuisine": "Европ хоол",
@@ -4377,6 +4589,13 @@
   },
   {
     "id": "shakshuka",
+    "image": "assets/images/recipes/shakshuka.webp",
+    "imageCredit": {
+      "author": "Calliopejen1",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shakshuka_by_Calliopejen1.jpg"
+    },
     "title": "Шакшука",
     "blurb": "Халуун ногоотой улаан лоолийн соусанд болгосон өндөг.",
     "cuisine": "Газар дундын хоол",
@@ -4518,6 +4737,13 @@
   },
   {
     "id": "frenchtoast",
+    "image": "assets/images/recipes/frenchtoast.webp",
+    "imageCredit": {
+      "author": "Jonathunder",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:FrenchToast.JPG"
+    },
     "title": "Франц шарсан талх",
     "blurb": "Өндөг, сүүнд дүрж цөцгийн тосонд шарсан шанцайтай талх.",
     "cuisine": "Европ хоол",
@@ -4619,6 +4845,13 @@
   },
   {
     "id": "greeksalad",
+    "image": "assets/images/recipes/greeksalad.webp",
+    "imageCredit": {
+      "author": "Jpatokal",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Greece_Food_Horiatiki.JPG"
+    },
     "title": "Грек салат",
     "blurb": "Улаан лооль, өргөст хэмх, чидун, фета бяслагтай шинэхэн салат.",
     "cuisine": "Газар дундын хоол",
@@ -4735,6 +4968,13 @@
   },
   {
     "id": "chickencaesarsalad",
+    "image": "assets/images/recipes/chickencaesarsalad.webp",
+    "imageCredit": {
+      "author": "pattyonflickr",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_Caesar_Salad_at_French_Market_Restaurant.jpg"
+    },
     "title": "Тахиатай цезарь салат",
     "blurb": "Шарсан тахиа, шаржигнуур талх, пармезан, зөөлөн өндөгтэй салат.",
     "cuisine": "Америк хоол",
@@ -4869,6 +5109,13 @@
   },
   {
     "id": "cucumbertomatosalad",
+    "image": "assets/images/recipes/cucumbertomatosalad.webp",
+    "imageCredit": {
+      "author": "LoopZilla",
+      "license": "CC BY-SA 1.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tomato_Cucumber_Salad.jpg"
+    },
     "title": "Өргөст хэмх, улаан лоолийн салат",
     "blurb": "Гурван орцтой, тосоор амталсан энгийн зуны салат.",
     "cuisine": "Европ хоол",
@@ -4950,6 +5197,13 @@
   },
   {
     "id": "borscht",
+    "image": "assets/images/recipes/borscht.webp",
+    "imageCredit": {
+      "author": "liz west from Boxborough, MA",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Borscht_served.jpg"
+    },
     "title": "Борщ",
     "blurb": "Улаан манжин, байцаа, төмстэй исгэлэн чихэрлэг амттай шөл.",
     "cuisine": "Европ хоол",
@@ -5105,6 +5359,13 @@
   },
   {
     "id": "pumpkinsoup",
+    "image": "assets/images/recipes/pumpkinsoup.webp",
+    "imageCredit": {
+      "author": "Wald1siedel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kürbissuppe_mit_Kernöl.JPG"
+    },
     "title": "Хулууны нухаш шөл",
     "blurb": "Хулуу, төмс, луувангаар хийсэн гөлгөр, зөөлөн нухаш шөл.",
     "cuisine": "Европ хоол",
@@ -5233,6 +5494,13 @@
   },
   {
     "id": "redlentilsoup",
+    "image": "assets/images/recipes/redlentilsoup.webp",
+    "imageCredit": {
+      "author": "E4024",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Red_lentil_soup_from_Turkey.jpg"
+    },
     "title": "Улаан сэвэг зарамтай шөл",
     "blurb": "Сэвэг зарам, лууван, сармистай, нимбэгээр амталсан өтгөн шөл.",
     "cuisine": "Газар дундын хоол",
@@ -5348,6 +5616,13 @@
   },
   {
     "id": "fudgebrownies",
+    "image": "assets/images/recipes/fudgebrownies.webp",
+    "imageCredit": {
+      "author": "Ɱ",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chocolatebrownie.JPG"
+    },
     "title": "Шоколадтай брауни",
     "blurb": "Какаогоор хийсэн, дотроо нягт чийглэг шоколадтай боов.",
     "cuisine": "Америк хоол",
@@ -5454,6 +5729,13 @@
   },
   {
     "id": "bananabread",
+    "image": "assets/images/recipes/bananabread.webp",
+    "imageCredit": {
+      "author": "Shisma",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Banana_bread_slices.jpg"
+    },
     "title": "Гадилтай кекс",
     "blurb": "Боловсорсон гадилаар хийсэн чийглэг, анхилуун кекс талх.",
     "cuisine": "Америк хоол",
@@ -5574,6 +5856,13 @@
   },
   {
     "id": "applecake",
+    "image": "assets/images/recipes/applecake.webp",
+    "imageCredit": {
+      "author": "Scarlet Skye",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Apple_Cake.jpg"
+    },
     "title": "Алимтай бялуу",
     "blurb": "Шанцай, задийн үнэртэй, алимтай зөөлөн бялуу.",
     "cuisine": "Европ хоол",
@@ -5687,6 +5976,13 @@
   },
   {
     "id": "crepes",
+    "image": "assets/images/recipes/crepes.webp",
+    "imageCredit": {
+      "author": "Tiia Monto",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pancake_with_jam.jpg"
+    },
     "title": "Чанамалтай нимгэн бин",
     "blurb": "Франц маягийн нимгэн бинд чанамал түрхэж ороосон амттан.",
     "cuisine": "Европ хоол",
