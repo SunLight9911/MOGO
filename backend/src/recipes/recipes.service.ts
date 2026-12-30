@@ -5,7 +5,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import { presentRecipe, type RecipeBody } from "./recipe.presenter";
 import type { ListRecipesQuery } from "./recipes.dto";
 
-const recipeInclude = {
+export const recipeInclude = {
   ingredients: { orderBy: { position: "asc" as const } },
   steps: { orderBy: { position: "asc" as const } },
   tags: { orderBy: { tag: "asc" as const } },

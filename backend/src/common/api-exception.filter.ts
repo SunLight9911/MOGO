@@ -34,8 +34,8 @@ function fallbackClientError(status: number): {
       };
     case 409:
       return {
-        code: "email_taken",
-        message: "Email is already registered.",
+        code: "conflict",
+        message: "The request conflicts with stored state.",
       };
     case 429:
       return {

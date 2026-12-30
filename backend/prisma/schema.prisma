@@ -8,6 +8,7 @@ generator client {
   output              = "../src/generated/prisma"
   moduleFormat        = "cjs"
   importFileExtension = ""
+  previewFeatures     = ["partialIndexes"]
 }
 
 datasource db {
@@ -166,9 +167,10 @@ model GroceryItem {
   recipe         Recipe?   @relation(fields: [recipeId], references: [id], onDelete: SetNull)
   createdAt      DateTime  @default(now())
 
-  /// Manual rows may leave ingredientName or unit null. PostgreSQL treats
-  /// those nulls as distinct, so this constraint dedupes only complete keys.
-  @@unique([userId, ingredientName, unit])
+  /// Manual rows keep uniqueness on a complete ingredient key. Meal-plan
+  /// rows are unique per plan week so the same recipe can fill two weeks.
+  @@unique([userId, ingredientName, unit], map: "GroceryItem_manual_userId_ingredientName_unit_key", where: { origin: "manual", ingredientName: { not: null }, unit: { not: null } })
+  @@unique([userId, planWeek, ingredientName, unit], map: "GroceryItem_meal_plan_userId_planWeek_ingredientName_unit_key", where: { origin: "meal-plan" })
 }
 
 enum PantryCategory {

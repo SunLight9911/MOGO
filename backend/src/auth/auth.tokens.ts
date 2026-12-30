@@ -40,14 +40,20 @@ export class AuthTokens {
 
   signAccess(userId: string): string {
     const claims: AccessClaims = { sub: userId, typ: "access" };
-    return this.jwt.sign(claims, { expiresIn: accessTtlSeconds() });
+    return this.jwt.sign(claims, {
+      expiresIn: accessTtlSeconds(),
+      algorithm: "HS256",
+    });
   }
 
   signRefresh(userId: string, jti = randomUUID()): { token: string; jti: string } {
     const claims: RefreshClaims = { sub: userId, typ: "refresh", jti };
     return {
       jti,
-      token: this.jwt.sign(claims, { expiresIn: refreshTtlSeconds() }),
+      token: this.jwt.sign(claims, {
+        expiresIn: refreshTtlSeconds(),
+        algorithm: "HS256",
+      }),
     };
   }
 
@@ -60,7 +66,9 @@ export class AuthTokens {
       throw new UnauthorizedException();
     }
     try {
-      const payload = this.jwt.verify<AccessClaims>(match[1]);
+      const payload = this.jwt.verify<AccessClaims>(match[1], {
+        algorithms: ["HS256"],
+      });
       if (payload.typ !== "access" || typeof payload.sub !== "string") {
         throw new UnauthorizedException();
       }
@@ -75,7 +83,9 @@ export class AuthTokens {
 
   readRefresh(token: string): { userId: string; jti: string } {
     try {
-      const payload = this.jwt.verify<RefreshClaims>(token);
+      const payload = this.jwt.verify<RefreshClaims>(token, {
+        algorithms: ["HS256"],
+      });
       if (
         payload.typ !== "refresh" ||
         typeof payload.sub !== "string" ||
