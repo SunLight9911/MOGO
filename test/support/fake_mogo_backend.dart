@@ -7,7 +7,9 @@ import 'package:http/testing.dart';
 class FakeMogoBackend {
   FakeMogoBackend();
 
-  static const userId = '11111111-1111-4111-8111-111111111111';
+  static const defaultUserId = '11111111-1111-4111-8111-111111111111';
+  static const userId = defaultUserId;
+  static const userBId = '33333333-3333-4333-8333-333333333333';
 
   String email = 'cook@mogo.test';
   String password = 'password1';
@@ -15,9 +17,12 @@ class FakeMogoBackend {
   String refreshToken = 'refresh-1';
   bool expireNextAuthorized = false;
   bool failRefresh = false;
+  bool refreshOffline = false;
+  int refreshStatus = 200;
   bool offline = false;
   int refreshCalls = 0;
   int authorizedCalls = 0;
+  String accountId = FakeMogoBackend.defaultUserId;
 
   final Set<String> favorites = <String>{};
   final List<Map<String, Object?>> grocery = <Map<String, Object?>>[];
@@ -67,6 +72,12 @@ class FakeMogoBackend {
     }
     if (path == '/v1/auth/refresh' && method == 'POST') {
       refreshCalls++;
+      if (refreshOffline) {
+        throw http.ClientException('offline', request.url);
+      }
+      if (refreshStatus >= 500) {
+        return _error(refreshStatus, 'internal_error', 'Refresh failed.');
+      }
       final body = _body(request);
       if (failRefresh || body['refreshToken'] != refreshToken) {
         return _error(401, 'invalid_refresh', 'Refresh token is invalid.');
@@ -215,7 +226,7 @@ class FakeMogoBackend {
 
   Map<String, Object?> _user() {
     return <String, Object?>{
-      'id': userId,
+      'id': accountId,
       'email': email,
       'displayName': 'Тогооч',
       'locale': 'mn',

@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/mogo_copy.dart';
 import 'mogo_api_client.dart';
@@ -8,19 +11,23 @@ import 'mogo_token_store.dart';
 
 /// Signed-in session for a configured API. Local-only builds never create one.
 class MogoAuthController extends ChangeNotifier {
-  MogoAuthController({required this.client, required this.tokens});
+  MogoAuthController({required this.client, required this.tokens, this.prefs});
+
+  static const cachedUserKey = 'mogo.cached_user';
 
   final MogoApiClient client;
   final MogoTokenStore tokens;
+  final SharedPreferences? prefs;
 
   MogoUser? _user;
   bool _busy = false;
+  bool _heldOffline = false;
   String? _message;
   bool _offline = false;
 
   MogoUser? get user => _user;
 
-  bool get isLoggedIn => _user != null;
+  bool get isLoggedIn => _user != null || _heldOffline;
 
   bool get busy => _busy;
 
@@ -35,22 +42,32 @@ class MogoAuthController extends ChangeNotifier {
     }
     try {
       if (tokens.accessToken == null) {
-        final pair = await client.refresh(refreshToken);
-        await tokens.save(
-          accessToken: pair.accessToken,
-          refreshToken: pair.refreshToken,
-        );
+        final refreshed = await client.refreshSession();
+        if (!refreshed) {
+          await tokens.clear();
+          await _clearCachedUser();
+          _user = null;
+          _heldOffline = false;
+          notifyListeners();
+          return;
+        }
       }
       _user = await client.getCurrentUser();
+      await _cacheUser(_user!);
+      _heldOffline = false;
       _offline = false;
       _message = null;
     } on MogoApiException catch (error) {
-      if (error.offline) {
+      if (_isAuthRejection(error)) {
+        await tokens.clear();
+        await _clearCachedUser();
+        _user = null;
+        _heldOffline = false;
+      } else {
+        _user = _readCachedUser() ?? _user;
+        _heldOffline = true;
         _offline = true;
         _message = MogoCopy.offlineBanner;
-      } else {
-        await tokens.clear();
-        _user = null;
       }
     }
     notifyListeners();
@@ -89,8 +106,11 @@ class MogoAuthController extends ChangeNotifier {
     } on MogoApiException {
       // Local sign-out still proceeds when the network is down.
     }
+    client.endSession();
     await tokens.clear();
+    await _clearCachedUser();
     _user = null;
+    _heldOffline = false;
     _busy = false;
     _message = null;
     notifyListeners();
@@ -102,8 +122,11 @@ class MogoAuthController extends ChangeNotifier {
     notifyListeners();
     try {
       await client.deleteCurrentUser();
+      client.endSession();
       await tokens.clear();
+      await _clearCachedUser();
       _user = null;
+      _heldOffline = false;
       _busy = false;
       notifyListeners();
       return true;
@@ -112,15 +135,18 @@ class MogoAuthController extends ChangeNotifier {
       _offline = error.offline;
       _message = error.offline
           ? MogoCopy.offlineBanner
-          : MogoCopy.registerFailed;
+          : MogoCopy.deleteAccountFailed;
       notifyListeners();
       return false;
     }
   }
 
   Future<void> handleSessionExpired() async {
+    client.endSession();
     await tokens.clear();
+    await _clearCachedUser();
     _user = null;
+    _heldOffline = false;
     _message = MogoCopy.loginFailed;
     notifyListeners();
   }
@@ -147,6 +173,8 @@ class MogoAuthController extends ChangeNotifier {
         refreshToken: session.tokens.refreshToken,
       );
       _user = session.user;
+      await _cacheUser(session.user);
+      _heldOffline = false;
       _offline = false;
       _busy = false;
       notifyListeners();
@@ -170,5 +198,47 @@ class MogoAuthController extends ChangeNotifier {
       'validation_error' => fallback,
       _ => fallback,
     };
+  }
+
+  bool _isAuthRejection(MogoApiException error) {
+    return error.statusCode == 401;
+  }
+
+  Future<void> _cacheUser(MogoUser user) async {
+    final store = prefs;
+    if (store == null) {
+      return;
+    }
+    await store.setString(
+      cachedUserKey,
+      jsonEncode(<String, Object?>{
+        'id': user.id,
+        'email': user.email,
+        'displayName': user.displayName,
+        'locale': user.locale,
+        'premium': <String, Object?>{
+          'active': user.premium.active,
+          'plan': user.premium.plan,
+          'paidUntil': user.premium.paidUntil,
+        },
+        'createdAt': user.createdAt,
+      }),
+    );
+  }
+
+  MogoUser? _readCachedUser() {
+    final raw = prefs?.getString(cachedUserKey);
+    if (raw == null) {
+      return null;
+    }
+    try {
+      return MogoUser.fromJson(mogoJsonMap(jsonDecode(raw)));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _clearCachedUser() async {
+    await prefs?.remove(cachedUserKey);
   }
 }

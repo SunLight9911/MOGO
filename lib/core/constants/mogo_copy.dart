@@ -89,6 +89,7 @@ abstract final class MogoCopy {
   static const String hasAccount = 'Бүртгэлтэй юу?';
   static const String loginFailed = 'И-мэйл эсвэл нууц үг буруу байна.';
   static const String registerFailed = 'Бүртгэл үүсгэж чадсангүй.';
+  static const String deleteAccountFailed = 'Бүртгэл устгаж чадсангүй.';
   static const String emailTaken = 'Энэ и-мэйл аль хэдийн бүртгэлтэй.';
   static const String passwordTooShort =
       'Нууц үг хамгийн багадаа 8 тэмдэгт байна.';

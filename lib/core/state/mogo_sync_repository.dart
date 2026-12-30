@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,7 +15,8 @@ import 'mogo_user_state.dart';
 /// Local-first [MogoRepository] that mirrors lists to the API when signed in.
 ///
 /// Network failures keep the last local copy and set [offlineMessage].
-/// First login for a user merges device data into the server once.
+/// Pending pushes are stored per collection so a restart cannot drop edits.
+/// Guest data is snapshotted before the first login and restored on logout.
 class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
   MogoSyncRepository({
     required this.local,
@@ -28,55 +31,85 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
   final SharedPreferences prefs;
 
   String? _offlineMessage;
-  bool _pendingPush = false;
 
   String? get offlineMessage => _offlineMessage;
 
   bool get isSignedIn => auth.isLoggedIn;
 
+  static const ownerKey = 'mogo.local_owner';
+  static const guestOwner = 'guest';
+  static const guestSnapshotKey = 'mogo.guest_snapshot';
+
   static String migrationKey(String userId) => 'mogo.migrated.$userId';
+
+  static String pendingKey(String userId, String collection) =>
+      'mogo.pending.$userId.$collection';
 
   Future<void> syncAfterLogin() async {
     if (!auth.isLoggedIn) {
       return;
     }
     try {
-      if (_pendingPush) {
-        await _pushLocalSnapshot();
-      }
+      await _prepareLocalForUser();
+      await _pushPending();
       await _migrateIfNeeded();
       await pullAll();
+      await _setOwner(auth.user?.id ?? guestOwner);
       _clearOffline();
     } on MogoApiException catch (error) {
       _markOffline(error);
     }
   }
 
-  /// Reloads grocery ids after a save so the store can keep server UUIDs.
+  /// Restores the pre-login guest snapshot so the next account cannot
+  /// inherit this user's synced lists.
+  Future<void> restoreGuestLocal() async {
+    final raw = prefs.getString(guestSnapshotKey);
+    if (raw != null) {
+      await _writeSnapshot(raw);
+    }
+    await _setOwner(guestOwner);
+  }
+
   Future<List<MogoGroceryItem>> readGrocery() => local.loadGrocery();
 
   Future<List<MogoPantryItem>> readPantry() => local.loadPantry();
 
   Future<void> pullAll() async {
-    if (!auth.isLoggedIn) {
+    if (!auth.isLoggedIn || auth.user == null) {
       return;
     }
-    final favorites = await client.listFavoriteIds();
-    await local.saveFavorites(favorites);
-    final grocery = mogoCanonicalGrocery(<MogoGroceryItem>[
-      for (final item in await client.listGroceryItems())
-        groceryFromRemote(item),
-    ]);
-    await local.saveGrocery(grocery);
-    final pantry = mogoCanonicalPantry(<MogoPantryItem>[
-      for (final item in await client.listPantryItems()) pantryFromRemote(item),
-    ]);
-    await local.savePantry(pantry);
-    final preferences = preferencesFromRemote(await client.getPreferences());
-    await local.savePreferences(preferences);
-    final weekStart = mogoWeekStart();
-    final plan = mealPlanFromRemote(await client.getMealPlan(weekStart));
-    await local.saveMealPlan(plan);
+    final userId = auth.user!.id;
+    if (!_isPending(userId, 'favorites')) {
+      await local.saveFavorites(await client.listFavoriteIds());
+    }
+    if (!_isPending(userId, 'grocery')) {
+      await local.saveGrocery(
+        mogoCanonicalGrocery(<MogoGroceryItem>[
+          for (final item in await client.listGroceryItems())
+            groceryFromRemote(item),
+        ]),
+      );
+    }
+    if (!_isPending(userId, 'pantry')) {
+      await local.savePantry(
+        mogoCanonicalPantry(<MogoPantryItem>[
+          for (final item in await client.listPantryItems())
+            pantryFromRemote(item),
+        ]),
+      );
+    }
+    if (!_isPending(userId, 'preferences')) {
+      await local.savePreferences(
+        preferencesFromRemote(await client.getPreferences()),
+      );
+    }
+    if (!_isPending(userId, 'mealPlan')) {
+      final weekStart = mogoWeekStart();
+      await local.saveMealPlan(
+        mealPlanFromRemote(await client.getMealPlan(weekStart)),
+      );
+    }
   }
 
   @override
@@ -91,10 +124,10 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     }
     try {
       await _pushFavorites(previous, ids);
-      _pendingPush = false;
+      await _setPending('favorites', false);
       _clearOffline();
     } on MogoApiException catch (error) {
-      _pendingPush = true;
+      await _setPending('favorites', true);
       _markOffline(error);
     }
   }
@@ -112,10 +145,10 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     try {
       final synced = await _pushGrocery(canonical);
       await local.saveGrocery(synced);
-      _pendingPush = false;
+      await _setPending('grocery', false);
       _clearOffline();
     } on MogoApiException catch (error) {
-      _pendingPush = true;
+      await _setPending('grocery', true);
       _markOffline(error);
     }
   }
@@ -133,10 +166,10 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     try {
       final synced = await _pushPantry(canonical);
       await local.savePantry(synced);
-      _pendingPush = false;
+      await _setPending('pantry', false);
       _clearOffline();
     } on MogoApiException catch (error) {
-      _pendingPush = true;
+      await _setPending('pantry', true);
       _markOffline(error);
     }
   }
@@ -152,10 +185,10 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     }
     try {
       await client.replacePreferences(preferencesToRemote(preferences));
-      _pendingPush = false;
+      await _setPending('preferences', false);
       _clearOffline();
     } on MogoApiException catch (error) {
-      _pendingPush = true;
+      await _setPending('preferences', true);
       _markOffline(error);
     }
   }
@@ -185,11 +218,26 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
         mealPlanWriteBody(plan),
       );
       await local.saveMealPlan(mealPlanFromRemote(stored));
-      _pendingPush = false;
+      await _setPending('mealPlan', false);
       _clearOffline();
     } on MogoApiException catch (error) {
-      _pendingPush = true;
+      await _setPending('mealPlan', true);
       _markOffline(error);
+    }
+  }
+
+  Future<void> _prepareLocalForUser() async {
+    final userId = auth.user?.id;
+    if (userId == null) {
+      return;
+    }
+    final owner = prefs.getString(ownerKey) ?? guestOwner;
+    if (owner != guestOwner && owner != userId) {
+      await restoreGuestLocal();
+    }
+    if ((prefs.getString(ownerKey) ?? guestOwner) == guestOwner &&
+        prefs.getString(guestSnapshotKey) == null) {
+      await prefs.setString(guestSnapshotKey, await _readSnapshot());
     }
   }
 
@@ -198,10 +246,34 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     if (user == null) {
       return;
     }
-    final key = migrationKey(user.id);
-    if (prefs.getBool(key) == true) {
+    final owner = prefs.getString(ownerKey) ?? guestOwner;
+    if (owner != guestOwner && owner != user.id) {
       return;
     }
+    final migrated = prefs.getBool(migrationKey(user.id)) == true;
+    final guestChanged = await _guestLocalChanged();
+    if (migrated && !guestChanged) {
+      return;
+    }
+    if (owner != guestOwner && migrated) {
+      return;
+    }
+    await _mergeLocalIntoServer();
+    await prefs.setBool(migrationKey(user.id), true);
+  }
+
+  Future<bool> _guestLocalChanged() async {
+    final snapshot = prefs.getString(guestSnapshotKey);
+    if (snapshot == null) {
+      return false;
+    }
+    if ((prefs.getString(ownerKey) ?? guestOwner) != guestOwner) {
+      return false;
+    }
+    return snapshot != await _readSnapshot();
+  }
+
+  Future<void> _mergeLocalIntoServer() async {
     final remoteFavorites = await client.listFavoriteIds();
     final localFavorites = await local.loadFavorites();
     for (final id in localFavorites) {
@@ -262,25 +334,41 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     if (remotePlan.isEmpty && !localPlan.isEmpty) {
       await client.replaceMealPlan(weekStart, mealPlanWriteBody(localPlan));
     }
-
-    await prefs.setBool(key, true);
   }
 
-  Future<void> _pushLocalSnapshot() async {
-    await _pushFavorites(
-      await client.listFavoriteIds(),
-      await local.loadFavorites(),
-    );
-    await _pushGrocery(await local.loadGrocery());
-    await _pushPantry(await local.loadPantry());
-    await client.replacePreferences(
-      preferencesToRemote(await local.loadPreferences()),
-    );
-    final plan = await local.loadMealPlan(mogoWeekStart());
-    if (!plan.isEmpty) {
-      await client.replaceMealPlan(plan.weekStart, mealPlanWriteBody(plan));
+  Future<void> _pushPending() async {
+    final userId = auth.user?.id;
+    if (userId == null) {
+      return;
     }
-    _pendingPush = false;
+    if (_isPending(userId, 'favorites')) {
+      await _pushFavorites(
+        await client.listFavoriteIds(),
+        await local.loadFavorites(),
+      );
+      await _setPending('favorites', false);
+    }
+    if (_isPending(userId, 'grocery')) {
+      await local.saveGrocery(await _pushGrocery(await local.loadGrocery()));
+      await _setPending('grocery', false);
+    }
+    if (_isPending(userId, 'pantry')) {
+      await local.savePantry(await _pushPantry(await local.loadPantry()));
+      await _setPending('pantry', false);
+    }
+    if (_isPending(userId, 'preferences')) {
+      await client.replacePreferences(
+        preferencesToRemote(await local.loadPreferences()),
+      );
+      await _setPending('preferences', false);
+    }
+    if (_isPending(userId, 'mealPlan')) {
+      final plan = await local.loadMealPlan(mogoWeekStart());
+      if (!plan.isEmpty) {
+        await client.replaceMealPlan(plan.weekStart, mealPlanWriteBody(plan));
+      }
+      await _setPending('mealPlan', false);
+    }
   }
 
   Future<void> _pushFavorites(Set<String> previous, Set<String> next) async {
@@ -395,8 +483,114 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     return mogoCanonicalPantry(synced);
   }
 
+  bool _isPending(String userId, String collection) {
+    return prefs.getBool(pendingKey(userId, collection)) == true;
+  }
+
+  Future<void> _setPending(String collection, bool pending) async {
+    final userId = auth.user?.id;
+    if (userId == null) {
+      return;
+    }
+    await prefs.setBool(pendingKey(userId, collection), pending);
+  }
+
+  Future<void> _setOwner(String owner) async {
+    await prefs.setString(ownerKey, owner);
+  }
+
+  Future<String> _readSnapshot() async {
+    final plan = await local.loadMealPlan(mogoWeekStart());
+    return jsonEncode(<String, Object?>{
+      'favorites': (await local.loadFavorites()).toList()..sort(),
+      'grocery': <Object?>[
+        for (final item in await local.loadGrocery())
+          <String, Object?>{
+            'id': item.id,
+            'name': item.name,
+            'note': item.note,
+            'amount': item.amount,
+            'checked': item.checked,
+            'group': item.group,
+            'ingredientName': item.ingredientName,
+          },
+      ],
+      'pantry': <Object?>[
+        for (final item in await local.loadPantry())
+          <String, Object?>{
+            'id': item.id,
+            'name': item.name,
+            'label': item.label,
+            'detail': item.detail,
+            'expiryLabel': item.expiryLabel,
+          },
+      ],
+      'preferences': preferencesToRemote(await local.loadPreferences())
+          .toJson(),
+      'mealPlan': mealPlanWriteBody(plan),
+      'weekStart': plan.weekStart,
+    });
+  }
+
+  Future<void> _writeSnapshot(String raw) async {
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map) {
+      return;
+    }
+    final map = decoded.map((key, value) => MapEntry(key.toString(), value));
+    final favorites = map['favorites'];
+    await local.saveFavorites(<String>{
+      if (favorites is List)
+        for (final id in favorites)
+          if (id is String) id,
+    });
+    final grocery = map['grocery'];
+    await local.saveGrocery(<MogoGroceryItem>[
+      if (grocery is List)
+        for (final item in grocery)
+          if (item is Map)
+            MogoGroceryItem(
+              id: '${item['id']}',
+              name: '${item['name']}',
+              note: '${item['note'] ?? ''}',
+              amount: '${item['amount']}',
+              checked: item['checked'] == true,
+              group: '${item['group']}',
+              ingredientName: '${item['ingredientName'] ?? item['name']}',
+            ),
+    ]);
+    final pantry = map['pantry'];
+    await local.savePantry(<MogoPantryItem>[
+      if (pantry is List)
+        for (final item in pantry)
+          if (item is Map)
+            MogoPantryItem(
+              id: '${item['id']}',
+              name: '${item['name']}',
+              label: '${item['label']}',
+              detail: '${item['detail']}',
+              expiryLabel: item['expiryLabel'] as String?,
+            ),
+    ]);
+    final preferences = map['preferences'];
+    if (preferences is Map) {
+      await local.savePreferences(
+        preferencesFromRemote(
+          MogoRemotePreferences.fromJson(mogoJsonMap(preferences)),
+        ),
+      );
+    }
+    final weekStart = map['weekStart'] is String
+        ? map['weekStart']! as String
+        : mogoWeekStart();
+    await local.saveMealPlan(MogoMealPlan.empty(weekStart));
+  }
+
   void _markOffline(MogoApiException error) {
-    if (!error.offline && error.statusCode != null && error.statusCode! < 500) {
+    if (!error.offline &&
+        error.statusCode != null &&
+        error.statusCode! < 500 &&
+        error.statusCode != 401) {
       return;
     }
     _offlineMessage = MogoCopy.offlineBanner;

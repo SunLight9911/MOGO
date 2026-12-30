@@ -11,7 +11,7 @@ import 'mogo_token_store.dart';
 /// HTTP client for the NestJS API described in `api/openapi.yaml`.
 ///
 /// Access tokens are sent as `Authorization: Bearer`. A 401 triggers one
-/// refresh and a single retry. A failed refresh clears the session.
+/// refresh and a single retry. Only a 401 `invalid_refresh` ends the session.
 class MogoApiClient {
   MogoApiClient({
     required String baseUrl,
@@ -28,7 +28,17 @@ class MogoApiClient {
   final Duration timeout;
   final http.Client _http;
 
-  Future<void>? _refreshing;
+  Future<bool>? _refreshing;
+  int _sessionGeneration = 0;
+
+  /// Drops any in-flight refresh result so a late response cannot restore
+  /// tokens after logout.
+  void endSession() {
+    _sessionGeneration++;
+  }
+
+  /// Single-flight refresh used by restore and by 401 retries.
+  Future<bool> refreshSession() => _refreshOnce();
 
   Uri uri(String path, [Map<String, String>? query]) {
     final normalized = path.startsWith('/') ? path : '/$path';
@@ -52,7 +62,7 @@ class MogoApiClient {
       body: body,
       auth: false,
     );
-    return MogoAuthSession.fromJson(mogoJsonMap(json));
+    return _parse(json, MogoAuthSession.fromJson);
   }
 
   Future<MogoAuthSession> login({
@@ -65,7 +75,7 @@ class MogoApiClient {
       body: <String, Object?>{'email': email, 'password': password},
       auth: false,
     );
-    return MogoAuthSession.fromJson(mogoJsonMap(json));
+    return _parse(json, MogoAuthSession.fromJson);
   }
 
   Future<MogoTokenPair> refresh(String refreshToken) async {
@@ -76,7 +86,7 @@ class MogoApiClient {
       auth: false,
       retryOnUnauthorized: false,
     );
-    return MogoTokenPair.fromJson(mogoJsonMap(json));
+    return _parse(json, MogoTokenPair.fromJson);
   }
 
   Future<void> logout(String refreshToken) async {
@@ -91,7 +101,7 @@ class MogoApiClient {
 
   Future<MogoUser> getCurrentUser() async {
     final json = await sendJson(method: 'GET', path: '/v1/users/me');
-    return MogoUser.fromJson(mogoJsonMap(json));
+    return _parse(json, MogoUser.fromJson);
   }
 
   Future<void> deleteCurrentUser() async {
@@ -246,7 +256,11 @@ class MogoApiClient {
     if (response.body.isEmpty) {
       return null;
     }
-    return jsonDecode(response.body);
+    try {
+      return jsonDecode(response.body);
+    } on FormatException catch (error) {
+      throw MogoApiException(message: error.message);
+    }
   }
 
   Future<http.Response> send({
@@ -267,11 +281,12 @@ class MogoApiClient {
     if (response.statusCode == 401 && auth && retryOnUnauthorized) {
       final refreshed = await _refreshOnce();
       if (!refreshed) {
+        endSession();
         await tokens.clear();
         onSessionExpired?.call();
         throw MogoApiException.http(
           statusCode: 401,
-          code: _errorCode(response.body) ?? 'unauthorized',
+          code: 'invalid_refresh',
           message: _errorMessage(response.body),
         );
       }
@@ -324,7 +339,7 @@ class MogoApiClient {
   Future<bool> _refreshOnce() {
     final pending = _refreshing;
     if (pending != null) {
-      return pending.then((_) => tokens.accessToken != null);
+      return pending;
     }
     final future = _refresh();
     _refreshing = future;
@@ -336,19 +351,28 @@ class MogoApiClient {
   }
 
   Future<bool> _refresh() async {
+    final generation = _sessionGeneration;
     final refreshToken = await tokens.readRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) {
       return false;
     }
     try {
       final pair = await refresh(refreshToken);
+      if (generation != _sessionGeneration) {
+        return false;
+      }
       await tokens.save(
         accessToken: pair.accessToken,
         refreshToken: pair.refreshToken,
       );
       return true;
-    } on MogoApiException {
-      return false;
+    } on MogoApiException catch (error) {
+      if (error.statusCode == 401) {
+        return false;
+      }
+      rethrow;
+    } on FormatException catch (error) {
+      throw MogoApiException(message: error.message);
     }
   }
 
@@ -365,6 +389,14 @@ class MogoApiClient {
 
   void close() {
     _http.close();
+  }
+}
+
+T _parse<T>(Object? json, T Function(Map<String, Object?>) parse) {
+  try {
+    return parse(mogoJsonMap(json));
+  } on FormatException catch (error) {
+    throw MogoApiException(message: error.message);
   }
 }
 

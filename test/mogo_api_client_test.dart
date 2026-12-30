@@ -54,7 +54,7 @@ void main() {
     expect(expired, 0);
   });
 
-  test('failed refresh logs the session out', () async {
+  test('401 invalid refresh logs the session out', () async {
     await tokens.save(accessToken: 'stale', refreshToken: 'refresh-1');
     backend.failRefresh = true;
     await expectLater(
@@ -64,6 +64,57 @@ void main() {
     expect(tokens.accessToken, isNull);
     expect(await tokens.readRefreshToken(), isNull);
     expect(expired, 1);
+  });
+
+  test('network error during refresh keeps the session', () async {
+    await tokens.save(accessToken: 'stale', refreshToken: 'refresh-1');
+    backend.expireNextAuthorized = true;
+    backend.refreshOffline = true;
+    await expectLater(
+      client.getCurrentUser(),
+      throwsA(
+        isA<MogoApiException>().having(
+          (error) => error.offline,
+          'offline',
+          true,
+        ),
+      ),
+    );
+    expect(tokens.accessToken, 'stale');
+    expect(await tokens.readRefreshToken(), 'refresh-1');
+    expect(expired, 0);
+  });
+
+  test('5xx during refresh keeps the session', () async {
+    await tokens.save(accessToken: 'stale', refreshToken: 'refresh-1');
+    backend.expireNextAuthorized = true;
+    backend.refreshStatus = 503;
+    await expectLater(
+      client.getCurrentUser(),
+      throwsA(
+        isA<MogoApiException>().having(
+          (error) => error.statusCode,
+          'status',
+          503,
+        ),
+      ),
+    );
+    expect(await tokens.readRefreshToken(), 'refresh-1');
+    expect(expired, 0);
+  });
+
+  test('invalid JSON becomes an API exception', () async {
+    final failing = MogoApiClient(
+      baseUrl: 'http://mogo.test',
+      tokens: tokens,
+      httpClient: MockClient((request) async => http.Response('{', 200)),
+    );
+    addTearDown(failing.close);
+    await tokens.save(accessToken: 'access-1', refreshToken: 'refresh-1');
+    await expectLater(
+      failing.getCurrentUser(),
+      throwsA(isA<MogoApiException>()),
+    );
   });
 
   test('network errors become offline failures', () async {

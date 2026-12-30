@@ -88,25 +88,31 @@ class _MogoAppState extends State<MogoApp> {
       if (MogoApiConfig.isEnabled(baseUrl)) {
         final tokens = widget.tokenStore ?? MogoSecureTokenStore();
         late final MogoAuthController createdAuth;
+        late final MogoSyncRepository createdSync;
+        final prefs = await SharedPreferences.getInstance();
         client = MogoApiClient(
           baseUrl: baseUrl,
           tokens: tokens,
           httpClient: widget.httpClient,
           onSessionExpired: () {
             createdAuth.handleSessionExpired();
-            _store?.reload();
+            createdSync.restoreGuestLocal().then((_) => _store?.reload());
           },
         );
-        createdAuth = MogoAuthController(client: client, tokens: tokens);
+        createdAuth = MogoAuthController(
+          client: client,
+          tokens: tokens,
+          prefs: prefs,
+        );
         auth = createdAuth;
         await auth.restore();
-        final prefs = await SharedPreferences.getInstance();
-        sync = MogoSyncRepository(
+        createdSync = MogoSyncRepository(
           local: local,
           client: client,
           auth: auth,
           prefs: prefs,
         );
+        sync = createdSync;
         repository = sync;
         if (auth.isLoggedIn) {
           await sync.syncAfterLogin();

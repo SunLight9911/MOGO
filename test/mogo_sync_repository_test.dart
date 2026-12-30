@@ -28,7 +28,11 @@ void main() {
       tokens: tokens,
       httpClient: backend.client,
     );
-    auth = MogoAuthController(client: client, tokens: tokens);
+    auth = MogoAuthController(
+      client: client,
+      tokens: tokens,
+      prefs: await SharedPreferences.getInstance(),
+    );
     local = MogoMemoryRepository.seeded();
     await local.saveFavorites(<String>{'bansh'});
     sync = MogoSyncRepository(
@@ -100,4 +104,79 @@ void main() {
     expect(stored.single.id, isNot('grocery-0'));
     expect(backend.grocery, hasLength(1));
   });
+
+  test('offline edit survives restart and is pushed before pull', () async {
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    backend.offline = true;
+    await sync.saveFavorites(<String>{'bansh', 'tsuivan'});
+    expect(
+      (await SharedPreferences.getInstance()).getBool(
+        MogoSyncRepository.pendingKey(FakeMogoBackend.userId, 'favorites'),
+      ),
+      isTrue,
+    );
+
+    sync.dispose();
+    auth.dispose();
+    client.close();
+
+    backend.offline = false;
+    client = MogoApiClient(
+      baseUrl: 'http://mogo.test',
+      tokens: tokens,
+      httpClient: backend.client,
+    );
+    auth = MogoAuthController(
+      client: client,
+      tokens: tokens,
+      prefs: await SharedPreferences.getInstance(),
+    );
+    sync = MogoSyncRepository(
+      local: local,
+      client: client,
+      auth: auth,
+      prefs: await SharedPreferences.getInstance(),
+    );
+    expect(
+      await auth.login(email: backend.email, password: backend.password),
+      isTrue,
+    );
+    await sync.syncAfterLogin();
+    expect(backend.favorites, containsAll(<String>['bansh', 'tsuivan']));
+    expect(
+      await local.loadFavorites(),
+      containsAll(<String>['bansh', 'tsuivan']),
+    );
+  });
+
+  test(
+    'logout then another login does not copy the previous account',
+    () async {
+      await auth.login(email: backend.email, password: backend.password);
+      await sync.syncAfterLogin();
+      await sync.saveFavorites(<String>{'bansh', 'tsuivan'});
+      expect(backend.favorites, contains('tsuivan'));
+
+      await auth.logout();
+      await sync.restoreGuestLocal();
+      expect(await local.loadFavorites(), <String>{'bansh'});
+
+      backend.accountId = FakeMogoBackend.userBId;
+      backend.email = 'other@mogo.test';
+      backend.favorites
+        ..clear()
+        ..add('khorkhoghome');
+      backend.grocery.clear();
+      backend.pantry.clear();
+      expect(
+        await auth.login(email: backend.email, password: backend.password),
+        isTrue,
+      );
+      await sync.syncAfterLogin();
+      expect(backend.favorites, isNot(contains('tsuivan')));
+      expect(await local.loadFavorites(), isNot(contains('tsuivan')));
+      expect(await local.loadFavorites(), contains('khorkhoghome'));
+    },
+  );
 }
