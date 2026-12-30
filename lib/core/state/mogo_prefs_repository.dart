@@ -9,7 +9,8 @@ import 'mogo_user_state.dart';
 /// [MogoRepository] backed by shared_preferences.
 ///
 /// A missing key is filled with the same defaults as
-/// [MogoMemoryRepository.seeded]. A present empty list stays empty.
+/// [MogoMemoryRepository.seeded]. Favorites start empty. A present empty
+/// list stays empty.
 /// Invalid JSON is replaced with those defaults so a damaged install
 /// still opens.
 class MogoPrefsRepository implements MogoRepository {

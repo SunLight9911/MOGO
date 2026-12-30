@@ -135,11 +135,12 @@ void main() {
       findsNothing,
     );
     expect(
-      find.descendant(
-        of: hero,
-        matching: find.byIcon(Icons.restaurant_rounded),
-      ),
-      findsOneWidget,
+      find.descendant(of: hero, matching: find.byType(Icon)),
+      findsWidgets,
+    );
+    expect(
+      find.descendant(of: hero, matching: find.byType(Image)),
+      findsNothing,
     );
 
     router.pop();

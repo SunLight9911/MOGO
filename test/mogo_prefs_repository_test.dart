@@ -18,7 +18,8 @@ void main() {
     final seeded = MogoMemoryRepository.seeded();
     final fresh = await open(<String, Object>{});
 
-    expect(await fresh.loadFavorites(), await seeded.loadFavorites());
+    expect(await fresh.loadFavorites(), isEmpty);
+    expect(await seeded.loadFavorites(), isEmpty);
     expect(await fresh.loadGrocery(), hasLength(15));
     expect(await fresh.loadPantry(), hasLength(8));
     expect(await fresh.loadPreferences(), MogoPreferences.defaults);

@@ -50,10 +50,15 @@ class MogoShell extends StatelessWidget {
               sizing: StackFit.expand,
               children: _pages,
             ),
-            for (final layer in router.stack)
-              Material(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                child: _layerPage(context, layer),
+            for (var i = 0; i < router.stack.length; i++)
+              _LayerTransition(
+                key: ValueKey(
+                  '${router.stack[i].place}-${router.stack[i].recipeId}-$i',
+                ),
+                child: Material(
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  child: _layerPage(context, router.stack[i]),
+                ),
               ),
           ],
         ),
@@ -89,5 +94,53 @@ class MogoShell extends StatelessWidget {
       MogoPlace.preferences => const PreferencesScreen(),
       MogoPlace.premium => const PremiumScreen(),
     };
+  }
+}
+
+class _LayerTransition extends StatefulWidget {
+  const _LayerTransition({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_LayerTransition> createState() => _LayerTransitionState();
+}
+
+class _LayerTransitionState extends State<_LayerTransition>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<Offset> _offset;
+  late final Animation<double> _fade;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 240),
+    );
+    _offset = Tween<Offset>(
+      begin: const Offset(0.04, 0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return widget.child;
+    }
+    return FadeTransition(
+      opacity: _fade,
+      child: SlideTransition(position: _offset, child: widget.child),
+    );
   }
 }

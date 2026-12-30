@@ -5,7 +5,9 @@ import '../../../core/constants/mogo_copy.dart';
 import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
+import '../../../core/theme/spacing/mogo_spacing.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
@@ -54,6 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
       meal: 'Оройн хоол',
     );
 
+    final palette = MogoPalette.of(context);
     return MogoScreenScroll(
       header: const MogoTopBar(pill: 'Нүүр'),
       children: [
@@ -64,7 +67,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 MogoCopy.homeGreeting,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: MogoTypography.h1.copyWith(fontSize: 16, height: 1.3),
+                style: MogoTypography.h1.copyWith(
+                  fontSize: 16,
+                  height: 1.3,
+                  color: palette.text,
+                ),
               ),
             ),
             if (MogoFeatures.showFakeHomeSocial) ...[
@@ -76,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: MogoColors.mint.withValues(alpha: 0.7),
+                    color: palette.mint.withValues(alpha: 0.7),
                     borderRadius: MogoRadius.pillAll,
                   ),
                   child: Text(
@@ -84,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: MogoTypography.caption.copyWith(
-                      color: MogoColors.sageDark,
+                      color: palette.sage,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -93,11 +100,15 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ],
         ),
-        const SizedBox(height: 8),
-        Text(MogoCopy.homeQuestion, style: MogoTypography.display),
-        const SizedBox(height: 16),
+        const SizedBox(height: MogoSpacing.space8),
+        Text(
+          MogoCopy.homeQuestion,
+          style: MogoTypography.display.copyWith(color: palette.text),
+        ),
+        const SizedBox(height: MogoSpacing.space16),
         MogoSoftCard(
-          color: MogoColors.sand,
+          color: palette.sand,
+          elevated: true,
           padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                           'MOGO ТАНИН МЭДЭХҮЙ',
                           style: MogoTypography.caption.copyWith(
-                            color: MogoColors.coral,
+                            color: palette.coral,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.4,
                           ),
@@ -134,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Text(
                 'Цаг хугацаа, гэрт байгаа орц болон төсөвтөө тааруулан төгс зоогийг нэг минутад сонгоорой.',
                 style: MogoTypography.body.copyWith(
-                  color: MogoColors.textSecondary,
+                  color: palette.textSecondary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -150,12 +161,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           selected: _chip == i,
                           onSelected: (_) => setState(() => _chip = i),
                           showCheckmark: false,
-                          selectedColor: MogoColors.white,
-                          backgroundColor: MogoColors.surfaceHigh,
+                          selectedColor: palette.card,
+                          backgroundColor: palette.high,
                           labelStyle: MogoTypography.caption.copyWith(
                             color: _chip == i
-                                ? MogoColors.text
-                                : MogoColors.textSecondary,
+                                ? palette.text
+                                : palette.textSecondary,
                             fontWeight: FontWeight.w700,
                           ),
                           side: BorderSide.none,
@@ -181,14 +192,14 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 12),
         MogoSoftCard(
-          color: MogoColors.surfaceLow,
+          color: palette.muted,
           onTap: () => router.open(MogoPlace.pantry, showNav: true),
           child: Row(
             children: [
-              const MogoIconDisc(
+              MogoIconDisc(
                 icon: Icons.kitchen_rounded,
-                background: MogoColors.mint,
-                foreground: MogoColors.sageDark,
+                background: palette.mint,
+                foreground: palette.sage,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -203,10 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: MogoColors.textMuted,
-              ),
+              Icon(Icons.chevron_right_rounded, color: palette.textMuted),
             ],
           ),
         ),
@@ -229,44 +237,54 @@ class _HomeScreenState extends State<HomeScreen> {
               for (var index = 0; index < _categories.length; index++)
                 Padding(
                   padding: const EdgeInsets.only(right: 10),
-                  child: GestureDetector(
-                    onTap: () => setState(() => _category = index),
-                    child: Container(
-                      width: 96,
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: index == _category
-                            ? MogoColors.coralSoft
-                            : MogoColors.white,
-                        borderRadius: MogoRadius.cardAll,
-                        border: Border.all(color: MogoColors.border),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            _categories[index].$1,
-                            style: const TextStyle(fontSize: 24),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => setState(() => _category = index),
+                      borderRadius: MogoRadius.cardAll,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 96,
+                          minHeight: MogoSpacing.tapTarget,
+                        ),
+                        child: Container(
+                          width: 96,
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: index == _category
+                                ? palette.coralSoft
+                                : palette.card,
+                            borderRadius: MogoRadius.cardAll,
+                            border: Border.all(color: palette.border),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _categories[index].$2,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: MogoTypography.label.copyWith(
-                              color: index == _category
-                                  ? MogoColors.coral
-                                  : MogoColors.text,
-                            ),
+                          child: Column(
+                            children: [
+                              Text(
+                                _categories[index].$1,
+                                style: const TextStyle(fontSize: 24),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                _categories[index].$2,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: MogoTypography.label.copyWith(
+                                  color: index == _category
+                                      ? palette.coral
+                                      : palette.text,
+                                ),
+                              ),
+                              Text(
+                                _categories[index].$3,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: MogoTypography.caption.copyWith(
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            _categories[index].$3,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: MogoTypography.caption.copyWith(
-                              fontSize: 11,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -280,8 +298,8 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               width: 8,
               height: 8,
-              decoration: const BoxDecoration(
-                color: MogoColors.coral,
+              decoration: BoxDecoration(
+                color: palette.coral,
                 shape: BoxShape.circle,
               ),
             ),
@@ -302,7 +320,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _Hero(recipe: hero),
         const SizedBox(height: 14),
         MogoSoftCard(
-          color: MogoColors.oat.withValues(alpha: 0.55),
+          color: palette.oat.withValues(alpha: 0.55),
           onTap: () => router.selectTab(MogoTabIndex.plan),
           child: Row(
             children: [
@@ -311,7 +329,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 48,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: MogoColors.white,
+                  color: palette.card,
                   borderRadius: MogoRadius.smAll,
                 ),
                 child: MogoFeatures.showFakeHomeSocial
@@ -336,10 +354,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       )
-                    : const Icon(
-                        Icons.calendar_today_rounded,
-                        color: MogoColors.coral,
-                      ),
+                    : Icon(Icons.calendar_today_rounded, color: palette.coral),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -359,9 +374,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-              const MogoIconDisc(
+              MogoIconDisc(
                 icon: Icons.calendar_today_rounded,
-                background: MogoColors.white,
+                background: palette.card,
                 size: 36,
                 iconSize: 18,
               ),
@@ -386,7 +401,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 16),
         MogoSoftCard(
-          color: MogoColors.surfaceLow,
+          color: palette.muted,
           child: Row(
             children: [
               const MogoIconDisc(icon: Icons.local_florist_rounded, size: 36),
@@ -396,7 +411,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   '"Амттай хоол гэдэг бол сэтгэл зүрхээ хуваалцах хамгийн энгийн арга."\n— MOGO Мастер тогооч',
                   style: MogoTypography.body.copyWith(
                     fontStyle: FontStyle.italic,
-                    color: MogoColors.textSecondary,
+                    color: palette.textSecondary,
                   ),
                 ),
               ),
@@ -431,7 +446,12 @@ class _Hero extends StatelessWidget {
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(20),
                   ),
-                  child: MogoPhoto(url: recipe.image),
+                  child: MogoPhoto(
+                    url: recipe.image,
+                    recipeId: recipe.id,
+                    cuisine: recipe.cuisine,
+                    meal: recipe.meal,
+                  ),
                 ),
                 const DecoratedBox(
                   decoration: BoxDecoration(
@@ -458,13 +478,14 @@ class _Hero extends StatelessWidget {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: MogoColors.white.withValues(alpha: 0.92),
+                          color: MogoPalette.of(context).card
+                              .withValues(alpha: 0.92),
                           borderRadius: MogoRadius.pillAll,
                         ),
                         child: Text(
                           'Онцгой жорын сонголт',
                           style: MogoTypography.caption.copyWith(
-                            color: MogoColors.text,
+                            color: MogoPalette.of(context).text,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -474,7 +495,7 @@ class _Hero extends StatelessWidget {
                         recipeId: recipe.id,
                         iconSize: 24,
                         padding: 8,
-                        background: MogoColors.white,
+                        background: MogoPalette.of(context).card,
                       ),
                     ],
                   ),
@@ -514,7 +535,7 @@ class _Hero extends StatelessWidget {
                 Text(
                   '${recipe.cuisine.toUpperCase()}  ·  ${recipe.portions}',
                   style: MogoTypography.caption.copyWith(
-                    color: MogoColors.sageDark,
+                    color: MogoPalette.of(context).sage,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -529,7 +550,7 @@ class _Hero extends StatelessWidget {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: MogoTypography.body.copyWith(
-                    color: MogoColors.textSecondary,
+                    color: MogoPalette.of(context).textSecondary,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -571,17 +592,17 @@ class _Badge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: MogoColors.white.withValues(alpha: 0.92),
+        color: MogoPalette.of(context).card.withValues(alpha: 0.92),
         borderRadius: MogoRadius.smAll,
       ),
       child: Row(
         children: [
-          Icon(icon, size: 14, color: MogoColors.coral),
+          Icon(icon, size: 14, color: MogoPalette.of(context).coral),
           const SizedBox(width: 4),
           Text(
             label,
             style: MogoTypography.caption.copyWith(
-              color: MogoColors.text,
+              color: MogoPalette.of(context).text,
               fontWeight: FontWeight.w700,
             ),
           ),

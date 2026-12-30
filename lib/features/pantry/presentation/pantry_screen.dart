@@ -77,6 +77,16 @@ class PantryScreen extends StatelessWidget {
         const SizedBox(height: 16),
         const Text('Хугацаа дуусах дөхсөн', style: MogoTypography.h3),
         const SizedBox(height: 8),
+        if (expiring.isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: MogoSoftCard(
+              child: Text(
+                'Хугацаа дуусах дөхсөн орц алга.',
+                style: MogoTypography.body,
+              ),
+            ),
+          ),
         for (final item in expiring)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -118,6 +128,16 @@ class PantryScreen extends StatelessWidget {
         const SizedBox(height: 16),
         const Text('Орцоор хийж болох хоол', style: MogoTypography.h3),
         const SizedBox(height: 8),
+        if (store.readyRecipes().isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: MogoSoftCard(
+              child: Text(
+                'Одоогоор гал тогооны орцоор бэлэн жор алга. Орц нэмээд дахин үзнэ үү.',
+                style: MogoTypography.body,
+              ),
+            ),
+          ),
         for (final recipe in store.readyRecipes()) ...[
           _Cookable(
             recipeId: recipe.id,
@@ -129,6 +149,16 @@ class PantryScreen extends StatelessWidget {
         const SizedBox(height: 16),
         const Text('Орцын жагсаалт', style: MogoTypography.h3),
         const SizedBox(height: 8),
+        if (store.pantry.isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: MogoSoftCard(
+              child: Text(
+                'Гал тогоо хоосон байна. Орц нэмээд эхлээрэй.',
+                style: MogoTypography.body,
+              ),
+            ),
+          ),
         for (final item in stock)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -222,7 +252,12 @@ class _Cookable extends StatelessWidget {
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(20),
                   ),
-                  child: MogoPhoto(url: recipe.image),
+                  child: MogoPhoto(
+                    url: recipe.image,
+                    recipeId: recipe.id,
+                    cuisine: recipe.cuisine,
+                    meal: recipe.meal,
+                  ),
                 ),
                 Positioned(
                   left: 10,

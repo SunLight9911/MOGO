@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/navigation/mogo_router.dart';
+import '../../../core/constants/mogo_copy.dart';
 import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
+import '../../../shared/widgets/feedback/mogo_empty_state.dart';
 import '../../catalog/recipe_tile.dart';
 
 class DiscoverScreen extends StatefulWidget {
@@ -28,6 +31,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     final store = MogoStoreScope.of(context);
     final saved = store.recipes.where((recipe) {
       if (!store.isFavorite(recipe.id)) {
@@ -48,16 +52,19 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         Text(
           'ХАДГАЛСАН ЖОРУУД',
           style: MogoTypography.caption.copyWith(
-            color: MogoColors.coral,
+            color: palette.coral,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.5,
           ),
         ),
         const SizedBox(height: 4),
-        const Text('Миний дуртай', style: MogoTypography.h1),
+        Text(
+          'Миний дуртай',
+          style: MogoTypography.h1.copyWith(color: palette.text),
+        ),
         Text(
           'Сэтгэл шингээн бэлтгэдэг өдөр тутмын болон баярын ширээний амтат тэмдэглэлүүд.',
-          style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
+          style: MogoTypography.body.copyWith(color: palette.textSecondary),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -87,11 +94,15 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         ),
         const SizedBox(height: 14),
         if (saved.isEmpty)
-          const MogoSoftCard(
-            child: Text(
-              'Таны хайсан үгэнд тохирох хадгалсан жор одоогоор байхгүй байна.',
-              style: MogoTypography.body,
-            ),
+          MogoEmptyState(
+            title: MogoCopy.favoritesEmptyTitle,
+            message: _query.isEmpty && _filter == 0
+                ? MogoCopy.favoritesEmptyMessage
+                : 'Таны хайсан үгэнд тохирох хадгалсан жор одоогоор байхгүй байна.',
+            icon: Icons.favorite_border_rounded,
+            actionLabel: MogoCopy.favoritesEmptyAction,
+            onAction: () =>
+                MogoScope.of(context).open(MogoPlace.search, showNav: true),
           )
         else
           for (var i = 0; i < saved.length; i += 2)
@@ -121,7 +132,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 Text(
                   'Бямба гарагийн зоог, баярын амттан зэргээр ангилан цэгцлээрэй.',
                   style: MogoTypography.body.copyWith(
-                    color: MogoColors.textSecondary,
+                    color: palette.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 10),

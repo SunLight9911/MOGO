@@ -37,7 +37,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       MogoImages.salmon,
     ),
     (
-      'AI тогоочоос хүссэн үедээ зөвлөгөө аваарай.',
+      'MOGO AI тогоочоос хүссэн үедээ зөвлөгөө аваарай.',
       'Цаг, төсөв, орцоо хэлэхэд тохирох жороо санал болгоно.',
       MogoImages.assistant,
     ),
@@ -64,7 +64,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final slide = _slides[_index];
     return Scaffold(
-      backgroundColor: MogoColors.cream,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
@@ -167,8 +167,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               const _Point(
                 icon: Icons.auto_awesome_rounded,
                 title: 'MOGO AI',
-                detail: 'AI тогоочоос хүссэн үедээ зөвлөгөө авах',
-                badge: '24/7',
+                detail: 'MOGO AI тогоочоос хүссэн үедээ зөвлөгөө авах',
+                badge: 'Үргэлж',
               ),
             ],
             const SizedBox(height: 16),

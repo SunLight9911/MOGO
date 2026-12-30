@@ -19,21 +19,44 @@ class MealPlanScreen extends StatefulWidget {
 }
 
 class _MealPlanScreenState extends State<MealPlanScreen> {
-  int _day = 2;
+  late int _day;
+
+  static const _shortDays = <String>['Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя', 'Ня'];
+  static const _longDays = <String>[
+    'Даваа',
+    'Мягмар',
+    'Лхагва',
+    'Пүрэв',
+    'Баасан',
+    'Бямба',
+    'Ням',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _day = DateTime.now().weekday - 1;
+  }
+
+  DateTime get _monday {
+    final now = DateTime.now();
+    return DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(Duration(days: now.weekday - 1));
+  }
 
   @override
   Widget build(BuildContext context) {
     final router = MogoScope.of(context);
     final store = MogoStoreScope.of(context);
-    const days = <(String, String)>[
-      ('Да', '22'),
-      ('Мя', '23'),
-      ('Лх', '24'),
-      ('Пү', '25'),
-      ('Ба', '26'),
-      ('Бя', '27'),
-      ('Ня', '28'),
+    final monday = _monday;
+    final days = <(String, String)>[
+      for (var i = 0; i < 7; i++)
+        (_shortDays[i], '${monday.add(Duration(days: i)).day}'),
     ];
+    final selected = monday.add(Duration(days: _day));
     final used = <String>{};
     final meals = <(String, String, MogoRecipe)>[
       (
@@ -114,7 +137,10 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        const Text('2025 оны 1-р сар', style: MogoTypography.h3),
+        Text(
+          '${selected.year} оны ${selected.month}-р сар',
+          style: MogoTypography.h3,
+        ),
         const SizedBox(height: 8),
         SizedBox(
           height: 72,
@@ -123,35 +149,42 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
             itemCount: days.length,
             separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
-              final selected = index == _day;
-              return GestureDetector(
-                onTap: () => setState(() => _day = index),
-                child: Container(
-                  width: 52,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: selected ? MogoColors.coral : MogoColors.white,
-                    borderRadius: MogoRadius.buttonAll,
-                    border: Border.all(color: MogoColors.border),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        days[index].$1,
-                        style: MogoTypography.caption.copyWith(
-                          color: selected
-                              ? MogoColors.white
-                              : MogoColors.textMuted,
+              final isSelected = index == _day;
+              return Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => setState(() => _day = index),
+                  borderRadius: MogoRadius.buttonAll,
+                  child: Container(
+                    width: 52,
+                    constraints: const BoxConstraints(minHeight: 48),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: isSelected ? MogoColors.coral : MogoColors.white,
+                      borderRadius: MogoRadius.buttonAll,
+                      border: Border.all(color: MogoColors.border),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          days[index].$1,
+                          style: MogoTypography.caption.copyWith(
+                            color: isSelected
+                                ? MogoColors.white
+                                : MogoColors.textMuted,
+                          ),
                         ),
-                      ),
-                      Text(
-                        days[index].$2,
-                        style: MogoTypography.h3.copyWith(
-                          color: selected ? MogoColors.white : MogoColors.text,
+                        Text(
+                          days[index].$2,
+                          style: MogoTypography.h3.copyWith(
+                            color: isSelected
+                                ? MogoColors.white
+                                : MogoColors.text,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -160,7 +193,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
         ),
         const SizedBox(height: 16),
         Text(
-          'Лхагва гараг · 1-р сарын ${days[_day].$2}',
+          '${_longDays[_day]} гараг · ${selected.month}-р сарын ${selected.day}',
           style: MogoTypography.h3,
         ),
         const SizedBox(height: 10),
@@ -227,7 +260,12 @@ class _MealRow extends StatelessWidget {
             child: SizedBox(
               width: 72,
               height: 72,
-              child: MogoPhoto(url: recipe.image),
+              child: MogoPhoto(
+                url: recipe.image,
+                recipeId: recipe.id,
+                cuisine: recipe.cuisine,
+                meal: recipe.meal,
+              ),
             ),
           ),
           const SizedBox(width: 12),

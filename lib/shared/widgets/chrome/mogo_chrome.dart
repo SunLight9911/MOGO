@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
+import '../../../core/theme/shadows/mogo_shadows.dart';
 import '../../../core/theme/spacing/mogo_spacing.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../media/mogo_photo.dart';
@@ -17,25 +19,29 @@ class MogoIconDisc extends StatelessWidget {
   const MogoIconDisc({
     super.key,
     required this.icon,
-    this.background = MogoColors.coralSoft,
-    this.foreground = MogoColors.coral,
+    this.background,
+    this.foreground,
     this.size = 40,
     this.iconSize = 20,
   });
 
   final IconData icon;
-  final Color background;
-  final Color foreground;
+  final Color? background;
+  final Color? foreground;
   final double size;
   final double iconSize;
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
-      child: Icon(icon, size: iconSize, color: foreground),
+      decoration: BoxDecoration(
+        color: background ?? palette.coralSoft,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, size: iconSize, color: foreground ?? palette.coral),
     );
   }
 }
@@ -44,32 +50,41 @@ class MogoSoftCard extends StatelessWidget {
   const MogoSoftCard({
     super.key,
     required this.child,
-    this.color = MogoColors.white,
+    this.color,
     this.padding = const EdgeInsets.all(16),
     this.radius = 20,
     this.onTap,
+    this.elevated = false,
   });
 
   final Widget child;
-  final Color color;
+  final Color? color;
   final EdgeInsets padding;
   final double radius;
   final VoidCallback? onTap;
+  final bool elevated;
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: const BorderSide(color: MogoColors.border),
+      side: BorderSide(color: palette.border),
     );
-    return Material(
-      color: color,
-      shape: shape,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: shape,
-        child: Padding(padding: padding, child: child),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: elevated ? MogoShadows.cardOf(palette) : const <BoxShadow>[],
+      ),
+      child: Material(
+        color: color ?? palette.card,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: shape,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }
@@ -81,27 +96,30 @@ class MogoWideButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
-    this.color = MogoColors.coral,
-    this.foreground = MogoColors.white,
+    this.color,
+    this.foreground,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
-  final Color color;
-  final Color foreground;
+  final Color? color;
+  final Color? foreground;
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return SizedBox(
       width: double.infinity,
       height: 52,
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: foreground,
-          disabledBackgroundColor: MogoColors.sand,
+          backgroundColor:
+              color ?? (dark ? MogoColors.terracotta : MogoColors.coral),
+          foregroundColor: foreground ?? palette.onAccent,
+          disabledBackgroundColor: palette.sand,
           shape: const RoundedRectangleBorder(borderRadius: MogoRadius.cardAll),
           textStyle: MogoTypography.button,
         ),
@@ -130,14 +148,15 @@ class MogoTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final router = MogoScope.of(context);
+    final palette = MogoPalette.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
       child: Row(
         children: [
-          const MogoIconDisc(
+          MogoIconDisc(
             icon: Icons.soup_kitchen_rounded,
-            background: MogoColors.coral,
-            foreground: MogoColors.white,
+            background: palette.coral,
+            foreground: palette.onAccent,
             size: 32,
             iconSize: 18,
           ),
@@ -145,7 +164,13 @@ class MogoTopBar extends StatelessWidget {
           Expanded(
             child: Row(
               children: [
-                Text('MOGO', style: MogoTypography.h3.copyWith(fontSize: 18)),
+                Text(
+                  'MOGO',
+                  style: MogoTypography.h3.copyWith(
+                    fontSize: 18,
+                    color: palette.text,
+                  ),
+                ),
                 if (pill != null) ...[
                   const SizedBox(width: 8),
                   Expanded(
@@ -155,7 +180,7 @@ class MogoTopBar extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: MogoColors.coralSoft,
+                        color: palette.coralSoft,
                         borderRadius: MogoRadius.pillAll,
                       ),
                       child: Text(
@@ -163,7 +188,7 @@ class MogoTopBar extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: MogoTypography.caption.copyWith(
-                          color: MogoColors.coral,
+                          color: palette.coral,
                           fontWeight: FontWeight.w700,
                           fontSize: 11,
                         ),
@@ -180,16 +205,27 @@ class MogoTopBar extends StatelessWidget {
             onPressed: () => router.open(MogoPlace.search, showNav: true),
             icon: const Icon(Icons.search_rounded),
           ),
-          GestureDetector(
-            onTap: () => router.selectTab(MogoTabIndex.profile),
-            child: const CircleAvatar(
-              radius: 16,
-              backgroundColor: MogoColors.sand,
-              child: ClipOval(
-                child: SizedBox(
-                  width: 32,
-                  height: 32,
-                  child: MogoPhoto(url: MogoImages.profile),
+          Semantics(
+            button: true,
+            label: 'Профайл',
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => router.selectTab(MogoTabIndex.profile),
+              child: SizedBox(
+                width: MogoSpacing.tapTarget,
+                height: MogoSpacing.tapTarget,
+                child: Center(
+                  child: CircleAvatar(
+                    radius: 16,
+                    backgroundColor: palette.sand,
+                    child: const ClipOval(
+                      child: SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: MogoPhoto(url: MogoImages.profile),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -208,6 +244,7 @@ class MogoBackBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
       child: Row(
@@ -222,7 +259,10 @@ class MogoBackBar extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: MogoTypography.label.copyWith(fontWeight: FontWeight.w700),
+              style: MogoTypography.label.copyWith(
+                fontWeight: FontWeight.w700,
+                color: palette.text,
+              ),
             ),
           ),
           ?trailing,
@@ -280,10 +320,11 @@ class MogoAiButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return Material(
-      color: MogoColors.coral,
+      color: palette.coral,
       elevation: 6,
-      shadowColor: const Color(0x409E412E),
+      shadowColor: palette.shadow,
       borderRadius: MogoRadius.pillAll,
       child: InkWell(
         onTap: () => MogoScope.of(context).open(MogoPlace.assistant),
@@ -293,11 +334,11 @@ class MogoAiButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.auto_awesome, color: MogoColors.white, size: 18),
+              Icon(Icons.auto_awesome, color: palette.onAccent, size: 18),
               const SizedBox(width: 8),
               Text(
                 'MOGO AI',
-                style: MogoTypography.label.copyWith(color: MogoColors.white),
+                style: MogoTypography.label.copyWith(color: palette.onAccent),
               ),
             ],
           ),

@@ -3,7 +3,9 @@ import 'mogo_repository.dart';
 import 'mogo_user_state.dart';
 
 /// In-memory [MogoRepository]. [MogoMemoryRepository.seeded] copies the
-/// demo catalog into user state. Nothing is written to disk or the network.
+/// demo grocery and pantry into user state. Favorites start empty so a
+/// fresh install never stores demo ids that are absent from the catalog.
+/// Nothing is written to disk or the network.
 class MogoMemoryRepository implements MogoRepository {
   MogoMemoryRepository({
     Set<String> favorites = const <String>{},
@@ -20,14 +22,10 @@ class MogoMemoryRepository implements MogoRepository {
          recipeCatalog ?? MogoDemo.recipes,
        );
 
-  /// Demo favorites, grocery, and pantry. Preferences and onboarding use
-  /// their defaults (onboarding not yet seen).
+  /// Demo grocery and pantry. Favorites start empty. Preferences and
+  /// onboarding use their defaults (onboarding not yet seen).
   factory MogoMemoryRepository.seeded() {
     return MogoMemoryRepository(
-      favorites: <String>{
-        for (final recipe in MogoDemo.recipes)
-          if (recipe.favorite) recipe.id,
-      },
       grocery: _seedGrocery(),
       pantry: MogoDemo.pantry,
       preferences: MogoPreferences.defaults,

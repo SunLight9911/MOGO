@@ -1,16 +1,28 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/colors/mogo_colors.dart';
+import 'mogo_recipe_art.dart';
 
-/// Food photography from the Stitch export, with a warm plate if it cannot load.
+/// Recipe or editorial image.
 ///
-/// A null or blank [url] paints the plate and never starts a request.
-/// Widget tests skip the network so image failures do not fail the suite.
+/// A null or blank [url] paints cuisine and meal art and never starts a
+/// request. Asset paths such as `assets/images/recipes/<id>.webp` load from
+/// the bundle. Network addresses load only outside widget tests. Any load
+/// failure falls back to the same art.
 class MogoPhoto extends StatelessWidget {
-  const MogoPhoto({super.key, required this.url, this.fit = BoxFit.cover});
+  const MogoPhoto({
+    super.key,
+    required this.url,
+    this.fit = BoxFit.cover,
+    this.recipeId,
+    this.cuisine,
+    this.meal,
+  });
 
   final String? url;
   final BoxFit fit;
+  final String? recipeId;
+  final String? cuisine;
+  final String? meal;
 
   static bool get _allowNetwork {
     final name = WidgetsBinding.instance.runtimeType.toString();
@@ -20,48 +32,63 @@ class MogoPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final address = url?.trim() ?? '';
-    if (!_allowNetwork || address.isEmpty) {
-      return const _Plate();
+    final fallback = _RecipeFallback(
+      recipeId: recipeId,
+      cuisine: cuisine,
+      meal: meal,
+    );
+    if (address.isEmpty) {
+      return fallback;
+    }
+    if (MogoRecipeArt.isAssetPath(address)) {
+      return Image.asset(
+        address,
+        fit: fit,
+        gaplessPlayback: true,
+        errorBuilder: (context, error, stackTrace) => fallback,
+      );
+    }
+    if (!_allowNetwork || !MogoRecipeArt.isNetworkPath(address)) {
+      return fallback;
     }
     return Image.network(
       address,
       fit: fit,
       gaplessPlayback: true,
-      errorBuilder: (context, error, stackTrace) => const _Plate(),
+      errorBuilder: (context, error, stackTrace) => fallback,
       loadingBuilder: (context, child, progress) {
         if (progress == null) {
           return child;
         }
-        return const _Plate();
+        return fallback;
       },
     );
   }
 }
 
-class _Plate extends StatelessWidget {
-  const _Plate();
+class _RecipeFallback extends StatelessWidget {
+  const _RecipeFallback({this.recipeId, this.cuisine, this.meal});
+
+  final String? recipeId;
+  final String? cuisine;
+  final String? meal;
 
   @override
   Widget build(BuildContext context) {
-    return const DecoratedBox(
+    final look = MogoRecipeArt.look(
+      recipeId: recipeId,
+      cuisine: cuisine,
+      meal: meal,
+    );
+    return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[
-            Color(0xFFF6E4D4),
-            Color(0xFFE7C8B4),
-            Color(0xFFD7E8C6),
-          ],
+          colors: look.colors,
         ),
       ),
-      child: Center(
-        child: Icon(
-          Icons.restaurant_rounded,
-          color: MogoColors.coral,
-          size: 36,
-        ),
-      ),
+      child: Center(child: Icon(look.icon, color: look.iconColor, size: 36)),
     );
   }
 }

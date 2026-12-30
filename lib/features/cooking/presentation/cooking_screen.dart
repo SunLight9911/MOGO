@@ -145,7 +145,12 @@ class _CookingScreenState extends State<CookingScreen> {
           child: SizedBox(
             height: 220,
             width: double.infinity,
-            child: MogoPhoto(url: recipe.image),
+            child: MogoPhoto(
+              url: recipe.image,
+              recipeId: recipe.id,
+              cuisine: recipe.cuisine,
+              meal: recipe.meal,
+            ),
           ),
         ),
         const SizedBox(height: 8),

@@ -18,6 +18,9 @@ abstract final class MogoSpacing {
   static const double section = 24;
   static const double contentMax = 640;
 
+  /// Minimum tap target on both axes.
+  static const double tapTarget = 48;
+
   /// Horizontal screen padding. Compact phones use 16 dp.
   static double screenOf(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;

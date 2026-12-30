@@ -49,9 +49,25 @@ abstract final class MogoCopy {
   static const String retry = 'Дахин оролдох';
   static const String loading = 'Ачаалж байна';
   static const String loadingFailed = 'Ачаалж чадсангүй';
+  static const String loadingFailedDetail =
+      'Жор эсвэл хадгалсан мэдээллээ уншиж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.';
   static const String clear = 'Арилгах';
   static const String searchHint = 'Хайх';
   static const String addFavorite = 'Дуртайд нэмэх';
   static const String removeFavorite = 'Дуртайгаас хасах';
   static const String premiumBadge = 'MOGO Премиум';
+
+  static const String favoritesEmptyTitle = 'Дуртай жор алга';
+  static const String favoritesEmptyMessage =
+      'Жорын зүрхэн дээр дарж хадгалбал энд харагдана.';
+  static const String favoritesEmptyAction = 'Жор хайх';
+  static const String searchEmptyTitle = 'Жор олдсонгүй';
+  static const String searchEmptyMessage =
+      'Өөр үгээр хайх эсвэл шүүлтүүрээ өөрчилж үзнэ үү.';
+  static const String groceryListCaption = 'Өнөөдрийн жагсаалт';
+  static const String linkFailed = 'Холбоосыг нээж чадсангүй.';
+  static const String sourceLink = 'Эх сурвалжийг нээх';
+  static const String licenseLink = 'Лицензийг нээх';
+  static const String sourcesIntro =
+      'Нийтийн лицензтэй жорыг MOGO монгол хэлээр орчуулж найруулсан.';
 }

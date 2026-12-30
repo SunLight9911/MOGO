@@ -23,8 +23,13 @@ void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = MogoMemoryRepository.seeded();
+    await repository.saveFavorites(<String>{
+      for (final recipe in MogoDemo.recipes)
+        if (recipe.favorite) recipe.id,
+    });
     await tester.pumpWidget(
-      MogoApp(skipOnboarding: true, repository: MogoMemoryRepository.seeded()),
+      MogoApp(skipOnboarding: true, repository: repository),
     );
     await tester.pumpAndSettle();
   }
@@ -462,8 +467,10 @@ void main() {
   testWidgets('favorite hit targets are at least 48 dp', (tester) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = MogoMemoryRepository.seeded();
+    await repository.saveFavorites(<String>{'pasta'});
     final store = await MogoStore.open(
-      repository: MogoMemoryRepository.seeded(),
+      repository: repository,
       recipes: MogoDemo.recipes,
     );
     addTearDown(store.dispose);
@@ -505,6 +512,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(MogoCopy.loadingFailed), findsOneWidget);
+    expect(find.text(MogoCopy.retry), findsOneWidget);
     expect(find.text(MogoCopy.homeGreeting), findsNothing);
   });
 }

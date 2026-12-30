@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Semantic MOGO colors from the design system.
 ///
-/// Feature widgets use these tokens or [ThemeData]. They do not declare
-/// their own hex values.
+/// Feature widgets use these tokens, [MogoPalette], or [ThemeData]. They do
+/// not declare their own hex values.
 abstract final class MogoColors {
   static const Color coral = Color(0xFF9E412E);
   static const Color coralDark = Color(0xFF7F2B19);
@@ -28,4 +28,21 @@ abstract final class MogoColors {
   static const Color error = Color(0xFFBA1A1A);
   static const Color success = Color(0xFF546348);
   static const Color warning = Color(0xFF9C7127);
+
+  /// Warm night surfaces. Coral stays the action color.
+  static const Color night = Color(0xFF1C1916);
+  static const Color nightSurface = Color(0xFF26221E);
+  static const Color nightCard = Color(0xFF2E2924);
+  static const Color nightHigh = Color(0xFF3A342E);
+  static const Color nightBorder = Color(0xFF4A433C);
+  static const Color nightText = Color(0xFFF6F1E8);
+  static const Color nightTextSecondary = Color(0xFFD4C8BC);
+  static const Color nightTextMuted = Color(0xFFB5A89A);
+  static const Color nightCoral = Color(0xFFE8A090);
+  static const Color nightCoralSoft = Color(0xFF4A2E28);
+  static const Color nightMint = Color(0xFF2F3D2C);
+  static const Color nightSage = Color(0xFFC5D4B4);
+  static const Color nightOat = Color(0xFF3F3428);
+  static const Color nightSand = Color(0xFF332E29);
+  static const Color nightError = Color(0xFFFFB4AB);
 }
