@@ -212,6 +212,27 @@ void main() {
     );
   });
 
+  test('cover decode is at least the displayed size times DPR', () {
+    const boxWidth = 288.0;
+    const boxHeight = 240.0;
+    const dpr = 3.0;
+    final cache = mogoPhotoDecodeCache(
+      width: boxWidth,
+      height: boxHeight,
+      devicePixelRatio: dpr,
+      imageWidth: 1200,
+      imageHeight: 900,
+    );
+    final displayWidth = (boxWidth * dpr).ceil();
+    final displayHeight = (boxHeight * dpr).ceil();
+    expect(cache.width, isNotNull);
+    expect(cache.height, isNull);
+    expect(cache.width, greaterThanOrEqualTo(displayWidth));
+    final decodedHeight = (cache.width! * 900 / 1200).round();
+    expect(decodedHeight, greaterThanOrEqualTo(displayHeight));
+    expect(cache.width, 960);
+  });
+
   Future<void> phone(
     WidgetTester tester, {
     Size size = const Size(390, 844),
@@ -290,6 +311,7 @@ void main() {
     expect(find.textContaining('Зураг:'), findsOneWidget);
     expect(find.text('LittleT889'), findsOneWidget);
     expect(find.text('CC BY 4.0'), findsOneWidget);
+    expect(find.text(mogoPhotoModifiedNote), findsOneWidget);
 
     final authorSize = tester.getSize(
       find.byKey(const Key('recipe-photo-credit-author')),
@@ -333,6 +355,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('recipe-photo-credit')), findsNothing);
     expect(find.textContaining('Зураг:'), findsNothing);
+    expect(find.text(mogoPhotoModifiedNote), findsNothing);
 
     router.pop();
     await tester.pumpAndSettle();
@@ -357,6 +380,7 @@ void main() {
       findsNothing,
     );
     expect(find.byKey(const Key('recipe-photo-credit')), findsNothing);
+    expect(find.text(mogoPhotoModifiedNote), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -384,6 +408,7 @@ void main() {
     );
     expect(find.text(mogoPhotoSourcesEmptyTitle), findsOneWidget);
     expect(find.text(mogoPhotoSourcesEmptyMessage), findsOneWidget);
+    expect(find.text(mogoPhotoModifiedNote), findsNothing);
 
     await tester.tap(find.byTooltip('Буцах'));
     await tester.pumpAndSettle();
@@ -413,6 +438,7 @@ void main() {
     expect(find.text('Банш'), findsWidgets);
     expect(find.text('Зохиогч: LittleT889'), findsOneWidget);
     expect(find.text('Лиценз: CC BY 4.0'), findsOneWidget);
+    expect(find.text(mogoPhotoModifiedNote), findsOneWidget);
 
     await tester.tap(find.text('Зохиогч: LittleT889'));
     await tester.pumpAndSettle();
@@ -428,6 +454,40 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'photo credit stays readable in light mode at 1.3 scale on 320px',
+    (tester) async {
+      await phone(
+        tester,
+        size: const Size(320, 568),
+        brightness: Brightness.light,
+        textScale: 1.3,
+      );
+      await pumpCatalog(
+        tester,
+        fixtureCatalog(banshImage: true, banshCredit: true),
+      );
+      final router = MogoScope.of(tester.element(find.byType(MogoShell)));
+      router.open(MogoPlace.recipe, recipeId: 'bansh');
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('recipe-photo-credit')), findsOneWidget);
+      expect(find.text(mogoPhotoModifiedNote), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      await openSources(tester);
+      await tester.scrollUntilVisible(
+        find.text(mogoPhotoModifiedNote),
+        300,
+        scrollable: sourcesScrollable(),
+      );
+      expect(find.text(mogoPhotoModifiedNote), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'photo credit stays readable in dark mode at 1.3 scale on 320px',
@@ -447,12 +507,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('recipe-photo-credit')), findsOneWidget);
+      expect(find.text(mogoPhotoModifiedNote), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       final prefix = tester.widget<Text>(find.text(mogoPhotoCreditPrefix));
       expect(prefix.style?.color, MogoPalette.dark.textSecondary);
       final author = tester.widget<Text>(find.text('LittleT889'));
       expect(author.style?.color, MogoPalette.dark.coral);
+      final modified = tester.widget<Text>(find.text(mogoPhotoModifiedNote));
+      expect(modified.style?.color, MogoPalette.dark.textSecondary);
 
       router.pop();
       await tester.pumpAndSettle();
@@ -469,6 +532,7 @@ void main() {
         scrollable: sourcesScrollable(),
       );
       expect(find.text('Зохиогч: LittleT889'), findsOneWidget);
+      expect(find.text(mogoPhotoModifiedNote), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -496,7 +560,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     final image = tester.widget<Image>(find.byType(Image));
     final dpr = tester.view.devicePixelRatio;
@@ -504,8 +568,49 @@ void main() {
     expect(image.image, isA<ResizeImage>());
     final resized = image.image as ResizeImage;
     expect(resized.width, expected);
+    expect(resized.width, greaterThanOrEqualTo(expected));
     expect(resized.width, lessThan(1200));
     expect(resized.height, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('detail-sized photo decode covers the box at device DPR', (
+    tester,
+  ) async {
+    const boxWidth = 288.0;
+    const boxHeight = 240.0;
+    await tester.pumpWidget(
+      DefaultAssetBundle(
+        bundle: _BytesBundle(_png),
+        child: MaterialApp(
+          theme: MogoTheme.light,
+          home: const Center(
+            child: SizedBox(
+              height: boxHeight,
+              width: boxWidth,
+              child: MogoPhoto(
+                url: 'assets/images/recipes/bansh.webp',
+                recipeId: 'bansh',
+                cuisine: 'Монгол амт',
+                meal: 'Оройн хоол',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final image = tester.widget<Image>(find.byType(Image));
+    expect(image.image, isA<ResizeImage>());
+    final resized = image.image as ResizeImage;
+    final dpr = tester.view.devicePixelRatio;
+    final displayWidth = (boxWidth * dpr).ceil();
+    final displayHeight = (boxHeight * dpr).ceil();
+    expect(resized.width, isNotNull);
+    expect(resized.width, greaterThanOrEqualTo(displayWidth));
+    // The fixture PNG is square, so a cover decode uses the longer box side.
+    expect(resized.width, greaterThanOrEqualTo(displayHeight));
     expect(tester.takeException(), isNull);
   });
 }

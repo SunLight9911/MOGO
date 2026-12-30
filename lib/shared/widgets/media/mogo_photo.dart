@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import 'mogo_recipe_art.dart';
@@ -41,24 +44,7 @@ class MogoPhoto extends StatelessWidget {
       return fallback;
     }
     if (MogoRecipeArt.isAssetPath(address)) {
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final dpr = MediaQuery.devicePixelRatioOf(context);
-          final cache = mogoPhotoDecodeCache(
-            width: constraints.maxWidth,
-            height: constraints.maxHeight,
-            devicePixelRatio: dpr,
-          );
-          return Image.asset(
-            address,
-            fit: fit,
-            gaplessPlayback: true,
-            cacheWidth: cache.width,
-            cacheHeight: cache.height,
-            errorBuilder: (context, error, stackTrace) => fallback,
-          );
-        },
-      );
+      return _CoverAssetPhoto(address: address, fit: fit, fallback: fallback);
     }
     if (!_allowNetwork || !MogoRecipeArt.isNetworkPath(address)) {
       return fallback;
@@ -80,16 +66,31 @@ class MogoPhoto extends StatelessWidget {
 
 /// Decode size for an asset photo, in physical pixels.
 ///
-/// Only one of [width] or [height] is set so the bitmap keeps its aspect
-/// ratio. The longer laid-out side is used so [BoxFit.cover] still has
-/// enough pixels after the crop. Unbounded sides are left unset.
+/// Only [width] is set so the bitmap keeps its aspect ratio. When the
+/// intrinsic size is known, the width is large enough for [BoxFit.cover]
+/// so both decoded sides are at least the laid-out size × DPR. Unbounded
+/// sides are left unset.
 ({int? width, int? height}) mogoPhotoDecodeCache({
   required double width,
   required double height,
   required double devicePixelRatio,
+  int? imageWidth,
+  int? imageHeight,
 }) {
   final widthPx = _cachePx(width, devicePixelRatio);
   final heightPx = _cachePx(height, devicePixelRatio);
+  if (widthPx != null &&
+      heightPx != null &&
+      imageWidth != null &&
+      imageHeight != null &&
+      imageWidth > 0 &&
+      imageHeight > 0) {
+    final coverWidth = math.max(
+      widthPx,
+      (heightPx * imageWidth / imageHeight).ceil(),
+    );
+    return (width: coverWidth, height: null);
+  }
   if (widthPx != null && heightPx != null) {
     if (widthPx >= heightPx) {
       return (width: widthPx, height: null);
@@ -111,6 +112,104 @@ int? _cachePx(double logical, double devicePixelRatio) {
     return 1;
   }
   return pixels;
+}
+
+class _CoverAssetPhoto extends StatefulWidget {
+  const _CoverAssetPhoto({
+    required this.address,
+    required this.fit,
+    required this.fallback,
+  });
+
+  final String address;
+  final BoxFit fit;
+  final Widget fallback;
+
+  @override
+  State<_CoverAssetPhoto> createState() => _CoverAssetPhotoState();
+}
+
+class _CoverAssetPhotoState extends State<_CoverAssetPhoto> {
+  int? _imageWidth;
+  int? _imageHeight;
+  bool _failed = false;
+  int _loadId = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadHeader();
+  }
+
+  @override
+  void didUpdateWidget(covariant _CoverAssetPhoto oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.address != widget.address) {
+      _loadHeader();
+    }
+  }
+
+  Future<void> _loadHeader() async {
+    final loadId = ++_loadId;
+    final address = widget.address;
+    try {
+      final data = await DefaultAssetBundle.of(context).load(address);
+      final bytes = data.buffer.asUint8List(
+        data.offsetInBytes,
+        data.lengthInBytes,
+      );
+      final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+      final descriptor = await ui.ImageDescriptor.encoded(buffer);
+      final width = descriptor.width;
+      final height = descriptor.height;
+      descriptor.dispose();
+      buffer.dispose();
+      if (!mounted || loadId != _loadId) {
+        return;
+      }
+      setState(() {
+        _imageWidth = width;
+        _imageHeight = height;
+        _failed = false;
+      });
+    } catch (_) {
+      if (!mounted || loadId != _loadId) {
+        return;
+      }
+      setState(() {
+        _failed = true;
+        _imageWidth = null;
+        _imageHeight = null;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_failed) {
+      return widget.fallback;
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        final cache = mogoPhotoDecodeCache(
+          width: constraints.maxWidth,
+          height: constraints.maxHeight,
+          devicePixelRatio: dpr,
+          imageWidth: _imageWidth,
+          imageHeight: _imageHeight,
+        );
+        return Image.asset(
+          widget.address,
+          fit: widget.fit,
+          gaplessPlayback: true,
+          cacheWidth: cache.width,
+          cacheHeight: cache.height,
+          errorBuilder: (context, error, stackTrace) => widget.fallback,
+        );
+      },
+    );
+  }
 }
 
 class _RecipeFallback extends StatelessWidget {

@@ -28,6 +28,9 @@ const String mogoPhotoSourcesEmptyTitle = 'Зургийн эх сурвалж а
 const String mogoPhotoSourcesEmptyMessage =
     'Жорын зургийн зохиогч, лиценз одоогоор бүртгэгдээгүй.';
 
+/// Photos in the catalog were cropped, resized, and converted to WebP.
+const String mogoPhotoModifiedNote = 'тайрч, хэмжээг өөрчилсөн';
+
 /// Opens [url] and tells the cook when the system cannot.
 Future<void> mogoOpenAttributionUrl(BuildContext context, String? url) async {
   final opened = await MogoLinks.openRaw(url);
@@ -130,7 +133,8 @@ class RecipeAttribution extends StatelessWidget {
   }
 }
 
-/// Small caption under a real recipe photo: «Зураг: author · license».
+/// Small caption under a real recipe photo:
+/// «Зураг: author · license · тайрч, хэмжээг өөрчилсөн».
 ///
 /// Author opens [MogoImageCredit.sourceUrl]. License opens
 /// [MogoImageCredit.licenseUrl]. Hidden when [credit] cannot be shown.
@@ -176,6 +180,15 @@ class RecipePhotoCredit extends StatelessWidget {
             url: credit.licenseUrl,
             style: captionStyle,
           ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(' · ', style: captionStyle),
+        ),
+        Padding(
+          key: const Key('recipe-photo-credit-modified'),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(mogoPhotoModifiedNote, style: captionStyle),
+        ),
       ],
     );
   }
@@ -219,6 +232,13 @@ class RecipePhotoCreditTile extends StatelessWidget {
                 color: palette.textSecondary,
               ),
             ),
+          Text(
+            mogoPhotoModifiedNote,
+            key: const Key('recipe-photo-credit-modified'),
+            style: MogoTypography.caption.copyWith(
+              color: palette.textSecondary,
+            ),
+          ),
         ],
       ),
     );
