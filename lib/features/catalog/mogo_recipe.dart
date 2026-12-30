@@ -59,6 +59,50 @@ class MogoRecipeSource {
   }
 }
 
+/// Photo credit for a recipe image. Missing keys stay null.
+///
+/// A credit is [isDisplayable] only when it names an author or a license.
+/// [licenseUrl] and [sourceUrl] are kept only when they are http or https.
+class MogoImageCredit {
+  const MogoImageCredit({
+    this.author,
+    this.license,
+    this.licenseUrl,
+    this.sourceUrl,
+  });
+
+  final String? author;
+  final String? license;
+  final String? licenseUrl;
+  final String? sourceUrl;
+
+  bool get hasAuthor => author != null && author!.isNotEmpty;
+
+  bool get hasLicense => license != null && license!.isNotEmpty;
+
+  /// Enough copy to show a caption or a sources-screen row.
+  bool get isDisplayable => hasAuthor || hasLicense;
+
+  /// Short license name for the cook, such as «CC BY-SA 4.0».
+  String? get licenseLabel {
+    final value = license;
+    if (value == null || value.isEmpty) {
+      return null;
+    }
+    return switch (value) {
+      'CC-BY-4.0' || 'CC BY 4.0' => 'CC BY 4.0',
+      'CC-BY-2.0' || 'CC BY 2.0' => 'CC BY 2.0',
+      'CC-BY-SA-4.0' || 'CC BY-SA 4.0' => 'CC BY-SA 4.0',
+      'CC-BY-SA-3.0' || 'CC BY-SA 3.0' => 'CC BY-SA 3.0',
+      'CC-BY-SA-2.0' || 'CC BY-SA 2.0' => 'CC BY-SA 2.0',
+      'CC-BY-SA-1.0' || 'CC BY-SA 1.0' => 'CC BY-SA 1.0',
+      'CC0-1.0' || 'CC0' || 'CC0 1.0' => 'CC0 1.0',
+      'public-domain' || 'Public domain' => 'Нийтийн эзэмшил',
+      _ => value,
+    };
+  }
+}
+
 /// One cooking step. [timerSeconds] is omitted when the step has no countdown.
 class MogoRecipeStep {
   const MogoRecipeStep({
@@ -93,6 +137,7 @@ class MogoRecipe {
     this.rating,
     this.image,
     this.source,
+    this.imageCredit,
     this.favorite = false,
   }) : assert(baseServings > 0);
 
@@ -133,4 +178,13 @@ class MogoRecipe {
 
   /// Attribution. Null on the in-memory demo fixtures.
   final MogoRecipeSource? source;
+
+  /// Photo credit. Null when the catalog omits it or it cannot be shown.
+  final MogoImageCredit? imageCredit;
+
+  /// True when [image] is a non-blank path the photo widget can load.
+  bool get hasPhoto {
+    final path = image?.trim() ?? '';
+    return path.isNotEmpty;
+  }
 }

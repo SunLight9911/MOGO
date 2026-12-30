@@ -92,6 +92,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
           ),
         ),
+        if (recipe.hasPhoto &&
+            (recipe.imageCredit?.isDisplayable ?? false)) ...[
+          const SizedBox(height: 4),
+          RecipePhotoCredit(credit: recipe.imageCredit),
+        ],
         const SizedBox(height: 14),
         Text(
           '${recipe.cuisine} · ${recipe.meal}',
