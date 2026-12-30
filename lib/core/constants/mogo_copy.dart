@@ -101,6 +101,12 @@ abstract final class MogoCopy {
   static const String syncSkippedDismiss = 'Хаах';
   static const String pantryNameTooLong =
       'Орцын нэр хамгийн ихдээ 80 тэмдэгт байна.';
+  static const String avoidLimitHint = 'Зайлсхийх орц хамгийн ихдээ 50 байна.';
+  static String syncSkippedMore(int count) => '+$count бусад';
+  static const String passwordTooLong =
+      'Нууц үг хамгийн ихдээ 128 тэмдэгт байна.';
+  static const String displayNameTooLong =
+      'Нэр хамгийн ихдээ 80 тэмдэгт байна.';
   static const String signedInAs = 'Нэвтэрсэн';
   static const String accountSection = 'Бүртгэл';
 }

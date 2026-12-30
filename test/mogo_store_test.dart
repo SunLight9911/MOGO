@@ -416,6 +416,45 @@ void main() {
     );
     expect(store.grocery, hasLength(1));
   });
+
+  test(
+    'pantry amount and avoid count follow the OpenAPI write limits',
+    () async {
+      final repository = MogoMemoryRepository.seeded();
+      final store = await MogoStore.open(
+        repository: repository,
+        recipes: repository.catalog,
+      );
+
+      expect(
+        await store.addPantryItem(
+          name: 'Гурил 200000',
+          label: 'Гурил 200000',
+          detail: '500 г · Шүүгээ',
+        ),
+        isTrue,
+      );
+      expect(store.pantryHas('гурил 200000'), isTrue);
+      expect(
+        await store.addPantryItem(
+          name: 'Хэт их',
+          label: 'Хэт их',
+          detail: '100001 г · Шүүгээ',
+        ),
+        isFalse,
+      );
+      expect(store.pantryHas('хэт их'), isFalse);
+      expect(
+        await store.replacePreferences(
+          MogoPreferences(
+            avoid: <String>[for (var i = 0; i < 51; i++) 'орц$i'],
+          ),
+        ),
+        isFalse,
+      );
+      expect(store.preferences.avoid, isNot(hasLength(51)));
+    },
+  );
 }
 
 class _FakeRepository implements MogoRepository {

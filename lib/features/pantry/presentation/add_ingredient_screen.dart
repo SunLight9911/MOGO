@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/api/mogo_api_limits.dart';
 import '../../../core/constants/mogo_copy.dart';
 import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
+import '../../../core/state/mogo_user_state.dart';
 import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -38,6 +40,7 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
     text: 'Тахианы цээж мах',
   );
   String? _nameError;
+  String? _amountError;
   int _amount = 500;
   int _category = 0;
   int _unit = 0;
@@ -105,6 +108,7 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
             labelText: 'Орцын нэр',
             prefixIcon: const Icon(Icons.restaurant_rounded),
             errorText: _nameError,
+            errorMaxLines: 6,
           ),
         ),
         const SizedBox(height: 10),
@@ -140,8 +144,10 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             IconButton.filledTonal(
-              onPressed: () =>
-                  setState(() => _amount = (_amount - 50).clamp(0, 5000)),
+              onPressed: () => setState(() {
+                _amount = (_amount - 50).clamp(0, 5000);
+                _amountError = null;
+              }),
               icon: const Icon(Icons.remove_rounded),
             ),
             Padding(
@@ -149,12 +155,22 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
               child: Text('$_amount', style: MogoTypography.display),
             ),
             IconButton.filledTonal(
-              onPressed: () =>
-                  setState(() => _amount = (_amount + 50).clamp(0, 5000)),
+              onPressed: () => setState(() {
+                _amount = (_amount + 50).clamp(0, 5000);
+                _amountError = null;
+              }),
               icon: const Icon(Icons.add_rounded),
             ),
           ],
         ),
+        if (_amountError != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            _amountError!,
+            key: const Key('pantry-amount-error'),
+            style: MogoTypography.caption.copyWith(color: palette.error),
+          ),
+        ],
         Wrap(
           spacing: 8,
           children: [
@@ -201,20 +217,33 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
           icon: Icons.add_circle_outline_rounded,
           onPressed: () async {
             final name = _name.text.trim();
-            if (name.isEmpty) {
-              setState(() => _nameError = 'Орцын нэрээ оруулна уу.');
+            final detail =
+                '$_amount ${_units[_unit]} · ${_places[_place]} · ${_expiry[_expiryIndex]}';
+            final draft = MogoPantryItem(
+              id: 'draft',
+              name: name,
+              label: name,
+              detail: detail,
+            );
+            final writeError = mogoPantryWriteError(draft);
+            if (writeError != null) {
+              setState(() {
+                if (writeError.contains('Хэмжээ')) {
+                  _amountError = writeError;
+                  _nameError = null;
+                } else {
+                  _nameError = writeError;
+                  _amountError = null;
+                }
+              });
               return;
             }
-            if (name.length > 80) {
+            if (name.length > MogoApiLimits.pantryNameMax) {
               setState(() => _nameError = MogoCopy.pantryNameTooLong);
               return;
             }
-            final added = await MogoStoreScope.read(context).addPantryItem(
-              name: name,
-              label: name,
-              detail:
-                  '$_amount ${_units[_unit]} · ${_places[_place]} · ${_expiry[_expiryIndex]}',
-            );
+            final added = await MogoStoreScope.read(context)
+                .addPantryItem(name: name, label: name, detail: detail);
             if (!context.mounted) {
               return;
             }

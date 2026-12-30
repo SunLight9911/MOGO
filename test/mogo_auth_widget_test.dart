@@ -160,6 +160,21 @@ void main() {
     expect(find.byKey(const Key('sync-skipped-banner')), findsNothing);
   });
 
+  testWidgets('dead-letter notice names the hidden remainder', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'mogo.dead.user:${FakeMogoBackend.userId}': '[{"id":"1","type":"pantry.create","payload":{"label":"Нэг"}},{"id":"2","type":"pantry.create","payload":{"label":"Хоёр"}},{"id":"3","type":"pantry.create","payload":{"label":"Гурав"}},{"id":"4","type":"pantry.create","payload":{"label":"Дөрөв"}},{"id":"5","type":"pantry.create","payload":{"label":"Тав"}}]',
+    });
+    await tokens.save(accessToken: 'access-1', refreshToken: 'refresh-1');
+    await pumpApiApp(tester);
+    await openProfile(tester);
+    expect(find.text(MogoCopy.syncSkippedCount(5)), findsOneWidget);
+    expect(find.text('Нэг'), findsOneWidget);
+    expect(find.text('Хоёр'), findsOneWidget);
+    expect(find.text('Гурав'), findsOneWidget);
+    expect(find.text('Дөрөв'), findsNothing);
+    expect(find.text(MogoCopy.syncSkippedMore(2)), findsOneWidget);
+  });
+
   testWidgets('offline sync shows a Mongolian banner', (tester) async {
     await tokens.save(accessToken: 'access-1', refreshToken: 'refresh-1');
     await pumpApiApp(tester);

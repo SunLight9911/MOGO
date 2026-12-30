@@ -16,6 +16,21 @@ class MogoApiLimits {
   static const avoidItemsMax = 50;
   static const mealNoteMax = 80;
   static const mealSlotsPerDayMax = 8;
+  static const recipeIdMax = 64;
+  static const cuisineItemsMax = 20;
+  static const dietItemsMax = 20;
+  static const cuisineMax = 80;
+  static const dietMax = 80;
+  static const emailMin = 3;
+  static const emailMax = 254;
+  static const passwordMin = 8;
+  static const passwordMax = 128;
+  static const loginPasswordMin = 1;
+  static const displayNameMax = 80;
+  static const pantryAmountMin = 0;
+  static const pantryAmountMax = 100000;
+  static const servingsMin = 1;
+  static const servingsMax = 10;
 
   static const pantryCategories = <String>{
     'Мах, уураг',
@@ -56,7 +71,9 @@ String? mogoPantryWriteError(MogoPantryItem item) {
   }
   final body = pantryWriteBody(item);
   final amount = body['amount'];
-  if (amount is! num || amount < 0 || amount > 100000) {
+  if (amount is! num ||
+      amount < MogoApiLimits.pantryAmountMin ||
+      amount > MogoApiLimits.pantryAmountMax) {
     return 'Хэмжээ 0-ээс 100000 хооронд байна.';
   }
   if (!mogoPantryUnits.contains(body['unit'])) {
@@ -99,8 +116,35 @@ String? mogoGroceryWriteError(MogoGroceryItem item) {
 }
 
 String? mogoPreferencesWriteError(MogoPreferences preferences) {
-  if (preferences.people < 1 || preferences.people > 10) {
+  if (preferences.people < MogoApiLimits.servingsMin ||
+      preferences.people > MogoApiLimits.servingsMax) {
     return 'Порц 1-ээс 10 хооронд байна.';
+  }
+  if (preferences.cuisineIndexes.length > MogoApiLimits.cuisineItemsMax) {
+    return 'Дуртай гал тогоо хамгийн ихдээ 20 байна.';
+  }
+  for (final index in preferences.cuisineIndexes) {
+    if (index < 0 || index >= mogoCuisineLabels.length) {
+      return 'Гал тогооны сонголт буруу байна.';
+    }
+    if (mogoCuisineLabels[index].length > MogoApiLimits.cuisineMax) {
+      return 'Гал тогооны нэр хамгийн ихдээ 80 тэмдэгт байна.';
+    }
+  }
+  if (preferences.dietIndexes.length > MogoApiLimits.dietItemsMax) {
+    return 'Хооллолтын дэглэм хамгийн ихдээ 20 байна.';
+  }
+  for (final index in preferences.dietIndexes) {
+    if (index < 0 || index >= mogoDietLabels.length) {
+      return 'Хооллолтын дэглэм буруу байна.';
+    }
+    if (mogoDietLabels[index].length > MogoApiLimits.dietMax) {
+      return 'Дэглэмийн нэр хамгийн ихдээ 80 тэмдэгт байна.';
+    }
+  }
+  if (preferences.timeIndex < 0 ||
+      preferences.timeIndex >= mogoCookTimeLabels.length) {
+    return 'Хоол хийх хугацаа буруу байна.';
   }
   if (preferences.avoid.length > MogoApiLimits.avoidItemsMax) {
     return 'Зайлсхийх орц хамгийн ихдээ 50 байна.';
@@ -110,6 +154,57 @@ String? mogoPreferencesWriteError(MogoPreferences preferences) {
     if (value.isEmpty || value.length > MogoApiLimits.avoidMax) {
       return 'Зайлсхийх орц 1-ээс 80 тэмдэгт байна.';
     }
+  }
+  return null;
+}
+
+String? mogoFavoriteWriteError(String recipeId) {
+  final id = recipeId.trim();
+  if (id.isEmpty ||
+      id.length > MogoApiLimits.recipeIdMax ||
+      !MogoApiLimits.recipeIdPattern.hasMatch(id)) {
+    return 'Жорын дугаар буруу байна.';
+  }
+  return null;
+}
+
+String? mogoEmailWriteError(String email) {
+  final value = email.trim();
+  if (value.length < MogoApiLimits.emailMin ||
+      value.length > MogoApiLimits.emailMax ||
+      !value.contains('@')) {
+    return 'И-мэйл хаягаа зөв оруулна уу.';
+  }
+  return null;
+}
+
+String? mogoLoginPasswordWriteError(String password) {
+  if (password.length < MogoApiLimits.loginPasswordMin) {
+    return 'И-мэйл эсвэл нууц үг буруу байна.';
+  }
+  if (password.length > MogoApiLimits.passwordMax) {
+    return 'Нууц үг хамгийн ихдээ 128 тэмдэгт байна.';
+  }
+  return null;
+}
+
+String? mogoRegisterPasswordWriteError(String password) {
+  if (password.length < MogoApiLimits.passwordMin) {
+    return 'Нууц үг хамгийн багадаа 8 тэмдэгт байна.';
+  }
+  if (password.length > MogoApiLimits.passwordMax) {
+    return 'Нууц үг хамгийн ихдээ 128 тэмдэгт байна.';
+  }
+  return null;
+}
+
+String? mogoDisplayNameWriteError(String? displayName) {
+  final value = displayName?.trim() ?? '';
+  if (value.isEmpty) {
+    return null;
+  }
+  if (value.length > MogoApiLimits.displayNameMax) {
+    return 'Нэр хамгийн ихдээ 80 тэмдэгт байна.';
   }
   return null;
 }
@@ -129,9 +224,7 @@ String? mogoMealPlanWriteError(MogoMealPlan plan) {
     if (!MogoApiLimits.clockTimePattern.hasMatch(slot.time)) {
       return 'Цаг HH:MM хэлбэртэй байна.';
     }
-    if (slot.recipeId.isEmpty ||
-        slot.recipeId.length > 64 ||
-        !MogoApiLimits.recipeIdPattern.hasMatch(slot.recipeId)) {
+    if (mogoFavoriteWriteError(slot.recipeId) != null) {
       return 'Жорын дугаар буруу байна.';
     }
     if ((slot.note ?? '').length > MogoApiLimits.mealNoteMax) {

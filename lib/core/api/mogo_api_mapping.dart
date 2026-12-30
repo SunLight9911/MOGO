@@ -109,14 +109,16 @@ MogoPantryItem pantryFromRemote(MogoRemotePantryItem item) {
 }
 
 Map<String, Object?> pantryWriteBody(MogoPantryItem item) {
-  final parsed = parsePantryDetail('${item.label} ${item.name} ${item.detail}');
+  // Amount, unit, and place live in `detail`. A number in the name
+  // (for example «Гурил 200000») must not become the quantity.
+  final parsed = parsePantryDetail(item.detail);
   return <String, Object?>{
     'name': item.name,
     'label': item.label.isEmpty ? item.name : item.label,
     'amount': parsed.amount,
     'unit': parsed.unit,
     'note': item.detail,
-    'category': parsed.category,
+    'category': _pantryCategory('${item.label} ${item.name} ${item.detail}'),
     'place': parsed.place,
     if (item.expiryLabel != null &&
         RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(item.expiryLabel!))

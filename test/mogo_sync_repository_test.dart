@@ -486,20 +486,56 @@ void main() {
     );
   });
 
-  test('an oversized pantry name is not queued', () async {
+  test(
+    'an oversized pantry name is dead-lettered instead of dropped',
+    () async {
+      await auth.login(email: backend.email, password: backend.password);
+      await sync.syncAfterLogin();
+      final before = backend.pantry.length;
+      await sync.savePantry(<MogoPantryItem>[
+        ...await sync.loadPantry(),
+        MogoPantryItem(
+          id: 'pantry-long',
+          name: 'а' * 81,
+          label: 'Урт нэр',
+          detail: '1 ш',
+        ),
+      ]);
+      expect(backend.pantry, hasLength(before));
+      expect(
+        MogoSyncQueue(
+          await SharedPreferences.getInstance(),
+          FakeMogoBackend.userId,
+        ).load(),
+        isEmpty,
+      );
+      expect(sync.deadLetterCount, 1);
+      expect(sync.deadLetterLabels, contains('Урт нэр'));
+    },
+  );
+
+  test('invalid preferences and grocery writes become dead letters', () async {
     await auth.login(email: backend.email, password: backend.password);
     await sync.syncAfterLogin();
-    final before = backend.pantry.length;
-    await sync.savePantry(<MogoPantryItem>[
-      ...await sync.loadPantry(),
-      MogoPantryItem(
-        id: 'pantry-long',
-        name: 'а' * 81,
-        label: 'Урт нэр',
-        detail: '1 ш',
+    await sync.savePreferences(
+      MogoPreferences(avoid: <String>[for (var i = 0; i < 51; i++) 'орц$i']),
+    );
+    expect(sync.deadLetterCount, 1);
+    expect(backend.preferences['avoid'], isEmpty);
+
+    await sync.saveGrocery(<MogoGroceryItem>[
+      ...await sync.loadGrocery(),
+      MogoGroceryItem(
+        id: 'grocery-long',
+        name: 'а' * 121,
+        note: '',
+        amount: '1 ш',
+        checked: false,
+        group: 'Бусад',
+        ingredientName: 'урт',
       ),
     ]);
-    expect(backend.pantry, hasLength(before));
+    expect(sync.deadLetterCount, 2);
     expect(
       MogoSyncQueue(
         await SharedPreferences.getInstance(),
@@ -507,7 +543,45 @@ void main() {
       ).load(),
       isEmpty,
     );
-    expect(sync.deadLetterCount, 0);
+  });
+
+  test('dismissDeadLetters waits for the same serial lock as writes', () async {
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    backend.rejectPantryNames.add('арвай');
+    await sync.savePantry(<MogoPantryItem>[
+      ...await sync.loadPantry(),
+      const MogoPantryItem(
+        id: 'pantry-barley',
+        name: 'арвай',
+        label: 'Арвай',
+        detail: '1 ш',
+      ),
+    ]);
+    expect(sync.deadLetterCount, 1);
+
+    backend.rejectPantryNames.add('шар будаа');
+    final current = await sync.loadPantry();
+    final dismissed = sync.dismissDeadLetters();
+    final saved = sync.savePantry(<MogoPantryItem>[
+      ...current,
+      const MogoPantryItem(
+        id: 'pantry-millet',
+        name: 'шар будаа',
+        label: 'Шар будаа',
+        detail: '1 ш',
+      ),
+    ]);
+    await Future.wait(<Future<void>>[dismissed, saved]);
+    expect(sync.deadLetterCount, 1);
+    expect(sync.deadLetterLabels, contains('Шар будаа'));
+    expect(
+      MogoDeadLetter(
+        await SharedPreferences.getInstance(),
+        FakeMogoBackend.userId,
+      ).load(),
+      hasLength(1),
+    );
   });
 
   test('first login does not duplicate pantry already on the server', () async {

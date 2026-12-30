@@ -62,6 +62,14 @@ class ProfileScreen extends StatelessWidget {
                       color: palette.textSecondary,
                     ),
                   ),
+                if (sync.deadLetterCount > 3)
+                  Text(
+                    MogoCopy.syncSkippedMore(sync.deadLetterCount - 3),
+                    key: const Key('sync-skipped-more'),
+                    style: MogoTypography.caption.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(

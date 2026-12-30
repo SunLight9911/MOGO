@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/api/mogo_api_limits.dart';
 import '../../../core/api/mogo_auth_scope.dart';
 import '../../../core/constants/mogo_copy.dart';
 import '../../../core/state/mogo_store.dart';
@@ -24,6 +25,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _name = TextEditingController();
   String? _emailError;
   String? _passwordError;
+  String? _nameError;
 
   @override
   void dispose() {
@@ -37,10 +39,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final email = _email.text.trim();
     final password = _password.text;
     setState(() {
-      _emailError = email.contains('@') ? null : MogoCopy.emailInvalid;
-      _passwordError = password.length < 8 ? MogoCopy.passwordTooShort : null;
+      _emailError = mogoEmailWriteError(email);
+      _passwordError = mogoRegisterPasswordWriteError(password);
+      _nameError = mogoDisplayNameWriteError(_name.text);
     });
-    if (_emailError != null || _passwordError != null) {
+    if (_emailError != null || _passwordError != null || _nameError != null) {
       return;
     }
     final auth = MogoAuthScope.of(context);
@@ -91,6 +94,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               controller: _name,
               label: MogoCopy.displayNameLabel,
               textInputAction: TextInputAction.next,
+              error: _nameError,
+              maxLength: MogoApiLimits.displayNameMax,
             ),
             const SizedBox(height: 12),
             MogoTextField(
@@ -100,6 +105,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               error: _emailError,
+              maxLength: MogoApiLimits.emailMax,
             ),
             const SizedBox(height: 12),
             MogoTextField(
@@ -110,6 +116,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               helper: MogoCopy.passwordTooShort,
               textInputAction: TextInputAction.done,
               error: _passwordError,
+              maxLength: MogoApiLimits.passwordMax,
               onSubmitted: (_) => _submit(),
             ),
             if (auth.message != null) ...[

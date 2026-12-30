@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/catalog/mogo_recipe.dart';
 import '../../features/recipe/mogo_amount_label.dart';
+import '../api/mogo_api_limits.dart';
 import 'mogo_repository.dart';
 import 'mogo_user_state.dart';
 
@@ -273,11 +274,7 @@ class MogoStore extends ChangeNotifier {
   }) {
     return _enqueueList(() async {
       final canonical = mogoCanonicalName(name);
-      if (canonical.isEmpty ||
-          canonical.length > 80 ||
-          label.trim().length > 120 ||
-          detail.length > 200 ||
-          pantryHas(canonical)) {
+      if (canonical.isEmpty || pantryHas(canonical)) {
         return false;
       }
       final item = MogoPantryItem(
@@ -287,6 +284,9 @@ class MogoStore extends ChangeNotifier {
         detail: detail,
         expiryLabel: expiryLabel,
       );
+      if (mogoPantryWriteError(item) != null) {
+        return false;
+      }
       final next = List<MogoPantryItem>.of(_pantry)..add(item);
       await _repository.savePantry(next);
       await _adoptPantry();
@@ -361,13 +361,17 @@ class MogoStore extends ChangeNotifier {
 
   MogoPreferences get preferences => _preferences;
 
-  Future<void> replacePreferences(MogoPreferences preferences) async {
+  Future<bool> replacePreferences(MogoPreferences preferences) async {
+    if (mogoPreferencesWriteError(preferences) != null) {
+      return false;
+    }
     if (preferences == _preferences) {
-      return;
+      return true;
     }
     await _repository.savePreferences(preferences);
     _preferences = preferences;
     notifyListeners();
+    return true;
   }
 
   MogoMealPlan get mealPlan => _mealPlan;

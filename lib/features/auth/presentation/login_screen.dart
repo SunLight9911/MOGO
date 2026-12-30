@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/api/mogo_api_limits.dart';
 import '../../../core/api/mogo_auth_scope.dart';
 import '../../../core/constants/mogo_copy.dart';
 import '../../../core/state/mogo_store.dart';
@@ -35,8 +36,8 @@ class _LoginScreenState extends State<LoginScreen> {
     final email = _email.text.trim();
     final password = _password.text;
     setState(() {
-      _emailError = email.contains('@') ? null : MogoCopy.emailInvalid;
-      _passwordError = password.isEmpty ? MogoCopy.loginFailed : null;
+      _emailError = mogoEmailWriteError(email);
+      _passwordError = mogoLoginPasswordWriteError(password);
     });
     if (_emailError != null || _passwordError != null) {
       return;
@@ -90,6 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               error: _emailError,
+              maxLength: MogoApiLimits.emailMax,
             ),
             const SizedBox(height: 12),
             MogoTextField(
@@ -99,6 +101,7 @@ class _LoginScreenState extends State<LoginScreen> {
               obscureText: true,
               textInputAction: TextInputAction.done,
               error: _passwordError,
+              maxLength: MogoApiLimits.passwordMax,
               onSubmitted: (_) => _submit(),
             ),
             if (auth.message != null) ...[
