@@ -360,7 +360,7 @@ void main() {
           MogoMealSlot(
             id: 'slot-1',
             date: '2026-12-28',
-            meal: 'lunch',
+            meal: 'Өдрийн хоол',
             time: '12:30',
             recipeId: 'bansh',
           ),
@@ -445,12 +445,13 @@ void main() {
   test('a permanent pantry 400 does not block later queue work', () async {
     await auth.login(email: backend.email, password: backend.password);
     await sync.syncAfterLogin();
+    backend.rejectPantryNames.add('арвай');
     await sync.savePantry(<MogoPantryItem>[
       ...await sync.loadPantry(),
-      MogoPantryItem(
-        id: 'pantry-long',
-        name: 'а' * 81,
-        label: 'Урт нэр',
+      const MogoPantryItem(
+        id: 'pantry-barley',
+        name: 'арвай',
+        label: 'Арвай',
         detail: '1 ш',
       ),
     ]);
@@ -470,6 +471,43 @@ void main() {
       ).load(),
       isNotEmpty,
     );
+    expect(sync.deadLetterCount, 1);
+    expect(sync.deadLetterLabels, contains('Арвай'));
+    await sync.syncAfterLogin();
+    expect(sync.deadLetterCount, 1);
+    await sync.dismissDeadLetters();
+    expect(sync.deadLetterCount, 0);
+    expect(
+      MogoDeadLetter(
+        await SharedPreferences.getInstance(),
+        FakeMogoBackend.userId,
+      ).load(),
+      isEmpty,
+    );
+  });
+
+  test('an oversized pantry name is not queued', () async {
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    final before = backend.pantry.length;
+    await sync.savePantry(<MogoPantryItem>[
+      ...await sync.loadPantry(),
+      MogoPantryItem(
+        id: 'pantry-long',
+        name: 'а' * 81,
+        label: 'Урт нэр',
+        detail: '1 ш',
+      ),
+    ]);
+    expect(backend.pantry, hasLength(before));
+    expect(
+      MogoSyncQueue(
+        await SharedPreferences.getInstance(),
+        FakeMogoBackend.userId,
+      ).load(),
+      isEmpty,
+    );
+    expect(sync.deadLetterCount, 0);
   });
 
   test('first login does not duplicate pantry already on the server', () async {
@@ -654,7 +692,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'mogo.grocery': '[{"id":"g1","name":"Сонгино","note":"","amount":"1 ш","checked":false,"group":"Ногоо","ingredientName":"сонгино"}]',
       'mogo.meal_plan':
-          '{"weekStart":"$weekStart","slots":[{"id":"s1","date":"$weekStart","meal":"lunch","time":"12:30","recipeId":"bansh"}]}',
+          '{"weekStart":"$weekStart","slots":[{"id":"s1","date":"$weekStart","meal":"Өдрийн хоол","time":"12:30","recipeId":"bansh"}]}',
     });
     final prefs = await SharedPreferences.getInstance();
     final namespaced = MogoNamespacedRepository(prefs);

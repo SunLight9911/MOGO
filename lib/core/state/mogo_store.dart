@@ -273,7 +273,11 @@ class MogoStore extends ChangeNotifier {
   }) {
     return _enqueueList(() async {
       final canonical = mogoCanonicalName(name);
-      if (canonical.isEmpty || canonical.length > 80 || pantryHas(canonical)) {
+      if (canonical.isEmpty ||
+          canonical.length > 80 ||
+          label.trim().length > 120 ||
+          detail.length > 200 ||
+          pantryHas(canonical)) {
         return false;
       }
       final item = MogoPantryItem(

@@ -37,6 +37,7 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
   final TextEditingController _name = TextEditingController(
     text: 'Тахианы цээж мах',
   );
+  String? _nameError;
   int _amount = 500;
   int _category = 0;
   int _unit = 0;
@@ -95,9 +96,15 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
         TextField(
           controller: _name,
           maxLength: 80,
-          decoration: const InputDecoration(
+          onChanged: (_) {
+            if (_nameError != null) {
+              setState(() => _nameError = null);
+            }
+          },
+          decoration: InputDecoration(
             labelText: 'Орцын нэр',
-            prefixIcon: Icon(Icons.restaurant_rounded),
+            prefixIcon: const Icon(Icons.restaurant_rounded),
+            errorText: _nameError,
           ),
         ),
         const SizedBox(height: 10),
@@ -195,11 +202,11 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
           onPressed: () async {
             final name = _name.text.trim();
             if (name.isEmpty) {
-              mogoToast(context, 'Орцын нэрээ оруулна уу.');
+              setState(() => _nameError = 'Орцын нэрээ оруулна уу.');
               return;
             }
             if (name.length > 80) {
-              mogoToast(context, MogoCopy.pantryNameTooLong);
+              setState(() => _nameError = MogoCopy.pantryNameTooLong);
               return;
             }
             final added = await MogoStoreScope.read(context).addPantryItem(

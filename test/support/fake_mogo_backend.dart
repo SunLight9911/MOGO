@@ -23,6 +23,7 @@ class FakeMogoBackend {
   int refreshCalls = 0;
   int authorizedCalls = 0;
   int delayMs = 0;
+  final Set<String> rejectPantryNames = <String>{};
   String accountId = FakeMogoBackend.defaultUserId;
 
   final Set<String> favorites = <String>{};
@@ -186,7 +187,9 @@ class FakeMogoBackend {
     if (path == '/v1/pantry-items' && method == 'POST') {
       final body = _body(request);
       final name = '${body['name'] ?? ''}';
-      if (name.isEmpty || name.length > 80) {
+      if (name.isEmpty ||
+          name.length > 80 ||
+          rejectPantryNames.contains(name)) {
         return _error(400, 'validation_error', 'Pantry name is invalid.');
       }
       final row = <String, Object?>{

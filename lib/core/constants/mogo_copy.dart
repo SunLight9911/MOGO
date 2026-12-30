@@ -96,8 +96,9 @@ abstract final class MogoCopy {
   static const String emailInvalid = 'И-мэйл хаягаа зөв оруулна уу.';
   static const String offlineBanner =
       'Сүлжээнд холбогдож чадсангүй. Төхөөрөмж дээрх мэдээлэл харагдаж байна.';
-  static const String syncSkipped =
-      'Зарим өөрчлөлт серверт хадгалагдаагүй. Бусад өөрчлөлт үргэлжилсэн.';
+  static String syncSkippedCount(int count) =>
+      '$count өөрчлөлт серверт хадгалагдсангүй';
+  static const String syncSkippedDismiss = 'Хаах';
   static const String pantryNameTooLong =
       'Орцын нэр хамгийн ихдээ 80 тэмдэгт байна.';
   static const String signedInAs = 'Нэвтэрсэн';

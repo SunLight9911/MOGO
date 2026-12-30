@@ -138,6 +138,28 @@ void main() {
     expect(find.byKey(const Key('profile-login')), findsOneWidget);
   });
 
+  testWidgets('dead-letter notice stays until the cook dismisses it', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'mogo.dead.user:${FakeMogoBackend.userId}': '[{"id":"op-1","type":"pantry.create","statusCode":400,"payload":{"label":"Гурил","name":"гурил"}}]',
+    });
+    await tokens.save(accessToken: 'access-1', refreshToken: 'refresh-1');
+    await pumpApiApp(tester);
+    await openProfile(tester);
+    expect(find.byKey(const Key('sync-skipped-banner')), findsOneWidget);
+    expect(find.text(MogoCopy.syncSkippedCount(1)), findsOneWidget);
+    expect(find.text('Гурил'), findsOneWidget);
+    final dismiss = tester.getSize(
+      find.byKey(const Key('sync-skipped-dismiss')),
+    );
+    expect(dismiss.height, greaterThanOrEqualTo(48));
+    expect(dismiss.width, greaterThanOrEqualTo(48));
+    await tester.tap(find.byKey(const Key('sync-skipped-dismiss')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sync-skipped-banner')), findsNothing);
+  });
+
   testWidgets('offline sync shows a Mongolian banner', (tester) async {
     await tokens.save(accessToken: 'access-1', refreshToken: 'refresh-1');
     await pumpApiApp(tester);

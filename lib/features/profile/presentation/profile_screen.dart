@@ -43,6 +43,42 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
+        if (sync != null && sync.deadLetterCount > 0) ...[
+          MogoSoftCard(
+            key: const Key('sync-skipped-banner'),
+            color: palette.oat,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  MogoCopy.syncSkippedCount(sync.deadLetterCount),
+                  style: MogoTypography.label.copyWith(color: palette.text),
+                ),
+                const SizedBox(height: 6),
+                for (final label in sync.deadLetterLabels.take(3))
+                  Text(
+                    label,
+                    style: MogoTypography.caption.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    key: const Key('sync-skipped-dismiss'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      foregroundColor: palette.text,
+                    ),
+                    onPressed: sync.dismissDeadLetters,
+                    child: const Text(MogoCopy.syncSkippedDismiss),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         Center(
           child: CircleAvatar(
             radius: 64,

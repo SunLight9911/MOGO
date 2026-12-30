@@ -178,4 +178,8 @@ class MogoDeadLetter {
       });
     await _prefs.setString(key, jsonEncode(next));
   }
+
+  Future<void> clear() async {
+    await _prefs.remove(key);
+  }
 }

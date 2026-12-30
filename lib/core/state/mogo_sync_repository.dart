@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/mogo_api_client.dart';
 import '../api/mogo_api_exception.dart';
+import '../api/mogo_api_limits.dart';
 import '../api/mogo_api_mapping.dart';
 import '../api/mogo_api_models.dart';
 import '../api/mogo_auth_controller.dart';
@@ -34,11 +35,17 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
   final SharedPreferences prefs;
 
   String? _offlineMessage;
+  List<String> _deadLetterLabels = <String>[];
   int _opSerial = 0;
   int _epoch = 0;
   Future<void> _mutex = Future<void>.value();
 
   String? get offlineMessage => _offlineMessage;
+
+  List<String> get deadLetterLabels =>
+      List<String>.unmodifiable(_deadLetterLabels);
+
+  int get deadLetterCount => _deadLetterLabels.length;
 
   bool get isSignedIn => auth.isLoggedIn;
 
@@ -47,10 +54,24 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
   Future<void> activateGuest() async {
     _epoch++;
     store.activate(MogoNamespacedRepository.guestOwner);
+    _deadLetterLabels = <String>[];
+    notifyListeners();
   }
 
   Future<void> activateUser(String userId) async {
     store.activate(MogoNamespacedRepository.userOwner(userId));
+    _loadDeadLetters(userId);
+  }
+
+  /// Hides the saved-change notice and drops that user's dead letters.
+  Future<void> dismissDeadLetters() async {
+    final userId = auth.user?.id;
+    if (userId == null) {
+      return;
+    }
+    await MogoDeadLetter(prefs, userId).clear();
+    _deadLetterLabels = <String>[];
+    notifyListeners();
   }
 
   Future<void> syncAfterLogin() {
@@ -72,6 +93,7 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
         }
         if (_alive(session)) {
           _clearOffline();
+          _loadDeadLetters(session.userId);
         }
       } on MogoApiException catch (error) {
         if (_alive(session)) {
@@ -144,6 +166,9 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
       final nextIds = <String>{for (final item in next) item.id};
       for (final item in next) {
         final before = previousById[item.id];
+        if (mogoGroceryWriteError(item) != null) {
+          continue;
+        }
         if (before == null) {
           await _enqueue(
             session.userId,
@@ -195,7 +220,8 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
       };
       final nextIds = <String>{for (final item in next) item.id};
       for (final item in next) {
-        if (!previousById.containsKey(item.id)) {
+        if (!previousById.containsKey(item.id) &&
+            mogoPantryWriteError(item) == null) {
           await _enqueue(session.userId, 'pantry.create', _pantryPayload(item));
         }
       }
@@ -222,7 +248,7 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
       await _ensureOwner();
       await store.savePreferences(preferences);
       final session = _sessionOrNull();
-      if (session == null) {
+      if (session == null || mogoPreferencesWriteError(preferences) != null) {
         return;
       }
       await _enqueue(
@@ -254,7 +280,7 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
       await _ensureOwner();
       await store.saveMealPlan(plan);
       final session = _sessionOrNull();
-      if (session == null) {
+      if (session == null || mogoMealPlanWriteError(plan) != null) {
         return;
       }
       await _enqueue(session.userId, 'mealPlan.replace', <String, Object?>{
@@ -372,6 +398,7 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
       await _flushLocked(session);
       if (_alive(session)) {
         _clearOffline();
+        _loadDeadLetters(session.userId);
       }
     } on MogoApiException catch (error) {
       if (_alive(session)) {
@@ -402,8 +429,7 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
           ).add(op, statusCode: error.statusCode);
           await queue.remove(op.id);
           if (_alive(session)) {
-            _offlineMessage = MogoCopy.syncSkipped;
-            notifyListeners();
+            _loadDeadLetters(session.userId);
           }
           continue;
         }
@@ -712,6 +738,10 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     await prefs.remove(_ids(userId).key);
     await prefs.remove(MogoDeadLetter(prefs, userId).key);
     await prefs.remove(migrationKey(userId));
+    if (auth.user?.id == userId) {
+      _deadLetterLabels = <String>[];
+      notifyListeners();
+    }
   }
 
   Future<void> _replaceGroceryId(
@@ -828,6 +858,14 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
       return;
     }
     _offlineMessage = null;
+    notifyListeners();
+  }
+
+  void _loadDeadLetters(String userId) {
+    _deadLetterLabels = <String>[
+      for (final entry in MogoDeadLetter(prefs, userId).load())
+        mogoDeadLetterLabel(entry),
+    ];
     notifyListeners();
   }
 

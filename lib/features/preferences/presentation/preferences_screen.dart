@@ -43,6 +43,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   int _people = 2;
   bool _hydrated = false;
   final TextEditingController _avoidInput = TextEditingController();
+  String? _avoidError;
 
   @override
   void didChangeDependencies() {
@@ -170,8 +171,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             Expanded(
               child: TextField(
                 controller: _avoidInput,
-                decoration: const InputDecoration(
+                maxLength: 80,
+                decoration: InputDecoration(
                   hintText: 'Орц эсвэл амтлагч бичих...',
+                  errorText: _avoidError,
                 ),
                 onSubmitted: _addAvoid,
               ),
@@ -258,7 +261,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     if (trimmed.isEmpty) {
       return;
     }
+    if (trimmed.length > 80) {
+      setState(() => _avoidError = 'Зайлсхийх орц 1-ээс 80 тэмдэгт байна.');
+      return;
+    }
     setState(() {
+      _avoidError = null;
       if (!_avoid.contains(trimmed)) {
         _avoid.add(trimmed);
       }
