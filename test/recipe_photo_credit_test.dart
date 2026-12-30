@@ -39,10 +39,23 @@ void main() {
     File('content/recipes/recipes.json').readAsStringSync(),
   ) as List<dynamic>;
 
+  List<Map<String, dynamic>> clonedCatalog() {
+    return <Map<String, dynamic>>[
+      for (final item in catalogJson) Map<String, dynamic>.from(item as Map),
+    ];
+  }
+
+  void stripPhoto(Map<String, dynamic> recipe) {
+    recipe['image'] = null;
+    recipe.remove('imageCredit');
+  }
+
   Map<String, dynamic> banshJson() {
-    return Map<String, dynamic>.from(
+    final recipe = Map<String, dynamic>.from(
       catalogJson.firstWhere((item) => (item as Map)['id'] == 'bansh') as Map,
     );
+    stripPhoto(recipe);
+    return recipe;
   }
 
   List<MogoRecipe> parseBansh(void Function(Map<String, dynamic> recipe) edit) {
@@ -51,25 +64,22 @@ void main() {
     return MogoRecipeCatalog.parse(jsonEncode(<Object?>[recipe]));
   }
 
-  List<MogoRecipe> catalogWithBanshPhoto({
-    Object? image = 'assets/images/recipes/bansh.webp',
-    Object? imageCredit = _fullCredit,
-    bool setImage = true,
-    bool setCredit = true,
+  /// Fixture catalog with every shipped photo and credit removed, then
+  /// optional bansh photo/credit applied. Independent of content PRs.
+  List<MogoRecipe> fixtureCatalog({
+    bool banshImage = false,
+    bool banshCredit = false,
   }) {
-    final recipes = <Map<String, dynamic>>[
-      for (final item in catalogJson) Map<String, dynamic>.from(item as Map),
-    ];
+    final recipes = clonedCatalog();
     for (final recipe in recipes) {
-      if (recipe['id'] != 'bansh') {
-        continue;
-      }
-      if (setImage) {
-        recipe['image'] = image;
-      }
-      if (setCredit) {
-        recipe['imageCredit'] = imageCredit;
-      }
+      stripPhoto(recipe);
+    }
+    final bansh = recipes.firstWhere((recipe) => recipe['id'] == 'bansh');
+    if (banshImage) {
+      bansh['image'] = 'assets/images/recipes/bansh.webp';
+    }
+    if (banshCredit) {
+      bansh['imageCredit'] = Map<String, Object?>.from(_fullCredit);
     }
     return MogoRecipeCatalog.parse(jsonEncode(recipes));
   }
@@ -82,10 +92,16 @@ void main() {
     MogoLinks.open = MogoLinks.launch;
   });
 
-  test('shipped catalog recipes have no photo credit yet', () {
+  test('shipped catalog parses and photographed recipes have credits', () {
     final recipes = MogoRecipeCatalog.parse(jsonEncode(catalogJson));
     expect(recipes, isNotEmpty);
-    expect(recipes.every((recipe) => recipe.imageCredit == null), isTrue);
+    for (final recipe in recipes) {
+      if (!recipe.hasPhoto) {
+        continue;
+      }
+      expect(recipe.imageCredit, isNotNull, reason: recipe.id);
+      expect(recipe.imageCredit!.isDisplayable, isTrue, reason: recipe.id);
+    }
   });
 
   test('parses a full imageCredit object', () {
@@ -261,7 +277,10 @@ void main() {
       opened.add(uri);
       return true;
     };
-    await pumpCatalog(tester, catalogWithBanshPhoto());
+    await pumpCatalog(
+      tester,
+      fixtureCatalog(banshImage: true, banshCredit: true),
+    );
     final router = MogoScope.of(tester.element(find.byType(MogoShell)));
     router.open(MogoPlace.recipe, recipeId: 'bansh');
     await tester.pumpAndSettle();
@@ -308,7 +327,7 @@ void main() {
     tester,
   ) async {
     await phone(tester);
-    await pumpCatalog(tester, MogoRecipeCatalog.parse(jsonEncode(catalogJson)));
+    await pumpCatalog(tester, fixtureCatalog());
     var router = MogoScope.of(tester.element(find.byType(MogoShell)));
     router.open(MogoPlace.recipe, recipeId: 'bansh');
     await tester.pumpAndSettle();
@@ -317,7 +336,7 @@ void main() {
 
     router.pop();
     await tester.pumpAndSettle();
-    await pumpCatalog(tester, catalogWithBanshPhoto(setCredit: false));
+    await pumpCatalog(tester, fixtureCatalog(banshImage: true));
     router = MogoScope.of(tester.element(find.byType(MogoShell)));
     router.open(MogoPlace.recipe, recipeId: 'bansh');
     await tester.pumpAndSettle();
@@ -326,7 +345,7 @@ void main() {
 
     router.pop();
     await tester.pumpAndSettle();
-    await pumpCatalog(tester, catalogWithBanshPhoto(setImage: false));
+    await pumpCatalog(tester, fixtureCatalog(banshCredit: true));
     router = MogoScope.of(tester.element(find.byType(MogoShell)));
     router.open(MogoPlace.recipe, recipeId: 'bansh');
     await tester.pumpAndSettle();
@@ -345,7 +364,7 @@ void main() {
     tester,
   ) async {
     await phone(tester);
-    await pumpCatalog(tester, MogoRecipeCatalog.parse(jsonEncode(catalogJson)));
+    await pumpCatalog(tester, fixtureCatalog());
     await openSources(tester);
     expect(find.byType(RecipeSourcesScreen), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -374,7 +393,10 @@ void main() {
       opened.add(uri);
       return true;
     };
-    await pumpCatalog(tester, catalogWithBanshPhoto());
+    await pumpCatalog(
+      tester,
+      fixtureCatalog(banshImage: true, banshCredit: true),
+    );
     await openSources(tester);
     final photoSection = find.byKey(const Key('recipe-photo-sources-section'));
     await tester.scrollUntilVisible(
@@ -416,7 +438,10 @@ void main() {
         brightness: Brightness.dark,
         textScale: 1.3,
       );
-      await pumpCatalog(tester, catalogWithBanshPhoto());
+      await pumpCatalog(
+        tester,
+        fixtureCatalog(banshImage: true, banshCredit: true),
+      );
       final router = MogoScope.of(tester.element(find.byType(MogoShell)));
       router.open(MogoPlace.recipe, recipeId: 'bansh');
       await tester.pumpAndSettle();
