@@ -23,6 +23,7 @@ class MogoTextField extends StatelessWidget {
     this.obscureText = false,
     this.prefixIcon,
     this.suffixIcon,
+    this.maxLength,
   });
 
   final TextEditingController? controller;
@@ -39,6 +40,7 @@ class MogoTextField extends StatelessWidget {
   final bool obscureText;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +71,7 @@ class MogoTextField extends StatelessWidget {
           textInputAction: textInputAction,
           onChanged: onChanged,
           onSubmitted: onSubmitted,
+          maxLength: maxLength,
           style: MogoTypography.bodyLarge.copyWith(
             color: enabled ? palette.text : palette.textMuted,
           ),
@@ -115,8 +118,10 @@ class MogoTextField extends StatelessWidget {
               borderSide: BorderSide(color: palette.error, width: 1.5),
             ),
             errorText: hasError ? error : null,
+            errorMaxLines: 6,
             errorStyle: MogoTypography.caption.copyWith(color: palette.error),
             helperText: hasError ? null : helper,
+            counterText: maxLength == null ? null : '',
             helperStyle: MogoTypography.caption.copyWith(
               color: palette.textSecondary,
             ),

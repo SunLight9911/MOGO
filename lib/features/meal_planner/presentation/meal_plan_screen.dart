@@ -57,39 +57,48 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
         (_shortDays[i], '${monday.add(Duration(days: i)).day}'),
     ];
     final selected = monday.add(Duration(days: _day));
+    final selectedDate =
+        '${selected.year}-${selected.month.toString().padLeft(2, '0')}-${selected.day.toString().padLeft(2, '0')}';
+    final storedSlots = store.mealPlan.slotsOn(selectedDate);
     final used = <String>{};
-    final meals = <(String, String, MogoRecipe)>[
-      (
-        'Өглөөний цай',
-        '08:00',
-        MogoRecipeCatalog.pick(
-          store.recipes,
-          id: 'avocado',
-          meal: 'Өглөөний цай',
-          used: used,
-        ),
-      ),
-      (
-        'Өдрийн хоол',
-        '13:00',
-        MogoRecipeCatalog.pick(
-          store.recipes,
-          id: 'teriyaki',
-          meal: 'Өдрийн хоол',
-          used: used,
-        ),
-      ),
-      (
-        'Оройн хоол',
-        '19:30',
-        MogoRecipeCatalog.pick(
-          store.recipes,
-          id: 'pasta',
-          meal: 'Оройн хоол',
-          used: used,
-        ),
-      ),
-    ];
+    final meals = storedSlots.isNotEmpty
+        ? <(String, String, MogoRecipe)>[
+            for (final slot in storedSlots)
+              if (store.tryRecipeById(slot.recipeId) != null)
+                (slot.meal, slot.time, store.recipeById(slot.recipeId)),
+          ]
+        : <(String, String, MogoRecipe)>[
+            (
+              'Өглөөний цай',
+              '08:00',
+              MogoRecipeCatalog.pick(
+                store.recipes,
+                id: 'avocado',
+                meal: 'Өглөөний цай',
+                used: used,
+              ),
+            ),
+            (
+              'Өдрийн хоол',
+              '13:00',
+              MogoRecipeCatalog.pick(
+                store.recipes,
+                id: 'teriyaki',
+                meal: 'Өдрийн хоол',
+                used: used,
+              ),
+            ),
+            (
+              'Оройн хоол',
+              '19:30',
+              MogoRecipeCatalog.pick(
+                store.recipes,
+                id: 'pasta',
+                meal: 'Оройн хоол',
+                used: used,
+              ),
+            ),
+          ];
 
     final palette = MogoPalette.of(context);
     return MogoScreenScroll(

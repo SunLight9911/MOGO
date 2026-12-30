@@ -35,13 +35,43 @@ List<MogoPantryItem> mogoCanonicalPantry(List<MogoPantryItem> items) {
   return out;
 }
 
-/// One grocery row per canonical ingredient. The first row wins.
+String? mogoUnitFromAmount(String amount) {
+  final parts = amount.trim().split(RegExp(r'\s+'));
+  if (parts.length < 2) {
+    return null;
+  }
+  final unit = parts.last;
+  if (unit.isEmpty || unit.length > 32) {
+    return null;
+  }
+  return unit;
+}
+
+/// Dedupe key matching the backend unique constraints.
+///
+/// Meal-plan rows: origin + planWeek + ingredientName + unit.
+/// Manual rows: origin + ingredientName + unit.
+/// A missing unit does not collapse rows, because the server unique
+/// indexes only apply when unit is set.
+String mogoGroceryDedupeKey(MogoGroceryItem item) {
+  final name = mogoCanonicalName(item.ingredientName);
+  final unit = (item.unit ?? mogoUnitFromAmount(item.amount) ?? '').trim();
+  if (unit.isEmpty) {
+    return 'id|${item.id}';
+  }
+  if (item.origin == 'meal-plan') {
+    return 'meal-plan|${item.planWeek ?? ''}|$name|$unit';
+  }
+  return 'manual|$name|$unit';
+}
+
+/// One grocery row per backend unique key. The first row wins.
 List<MogoGroceryItem> mogoCanonicalGrocery(List<MogoGroceryItem> items) {
   final seen = <String>{};
   final out = <MogoGroceryItem>[];
   for (final item in items) {
     final name = mogoCanonicalName(item.ingredientName);
-    if (name.isNotEmpty && !seen.add(name)) {
+    if (name.isNotEmpty && !seen.add(mogoGroceryDedupeKey(item))) {
       continue;
     }
     out.add(
@@ -53,6 +83,9 @@ List<MogoGroceryItem> mogoCanonicalGrocery(List<MogoGroceryItem> items) {
         checked: item.checked,
         group: item.group,
         ingredientName: name,
+        origin: item.origin,
+        planWeek: item.planWeek,
+        unit: item.unit,
       ),
     );
   }
@@ -69,6 +102,9 @@ class MogoGroceryItem {
     required this.checked,
     required this.group,
     required this.ingredientName,
+    this.origin = 'manual',
+    this.planWeek,
+    this.unit,
   });
 
   final String id;
@@ -81,6 +117,15 @@ class MogoGroceryItem {
   /// Canonical ingredient key used to avoid duplicate rows.
   final String ingredientName;
 
+  /// Server origin. Manual rows stay `manual`.
+  final String origin;
+
+  /// Meal-plan week for imported rows. Null on a manual row.
+  final String? planWeek;
+
+  /// Unit from the recipe or the display amount. Part of the server key.
+  final String? unit;
+
   MogoGroceryItem copyWith({bool? checked}) {
     return MogoGroceryItem(
       id: id,
@@ -90,6 +135,9 @@ class MogoGroceryItem {
       checked: checked ?? this.checked,
       group: group,
       ingredientName: ingredientName,
+      origin: origin,
+      planWeek: planWeek,
+      unit: unit,
     );
   }
 }
@@ -113,6 +161,46 @@ class MogoPantryItem {
   final String? expiryLabel;
 
   bool get expiring => expiryLabel != null;
+}
+
+/// One planned meal on a Monday-start week.
+class MogoMealSlot {
+  const MogoMealSlot({
+    required this.id,
+    required this.date,
+    required this.meal,
+    required this.time,
+    required this.recipeId,
+    this.note,
+  });
+
+  final String id;
+  final String date;
+  final String meal;
+  final String time;
+  final String recipeId;
+  final String? note;
+}
+
+/// A stored week of meal slots. Empty when the cook has not saved a plan.
+class MogoMealPlan {
+  const MogoMealPlan({required this.weekStart, required this.slots});
+
+  factory MogoMealPlan.empty(String weekStart) {
+    return MogoMealPlan(weekStart: weekStart, slots: const <MogoMealSlot>[]);
+  }
+
+  final String weekStart;
+  final List<MogoMealSlot> slots;
+
+  bool get isEmpty => slots.isEmpty;
+
+  List<MogoMealSlot> slotsOn(String date) {
+    return <MogoMealSlot>[
+      for (final slot in slots)
+        if (slot.date == date) slot,
+    ];
+  }
 }
 
 /// Saved taste preferences. Lists are copied and not mutated.

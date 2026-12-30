@@ -21,6 +21,7 @@ class MogoPrefsRepository implements MogoRepository {
   static const pantryKey = 'mogo.pantry';
   static const preferencesKey = 'mogo.preferences';
   static const onboardingSeenKey = 'mogo.onboarding_seen';
+  static const mealPlanKey = 'mogo.meal_plan';
   static const schemaVersionKey = 'mogo.schema_version';
   static const schemaVersion = 1;
 
@@ -108,6 +109,9 @@ class MogoPrefsRepository implements MogoRepository {
             'checked': item.checked,
             'group': item.group,
             'ingredientName': item.ingredientName,
+            'origin': item.origin,
+            'planWeek': item.planWeek,
+            'unit': item.unit,
           },
       ]),
     );
@@ -199,6 +203,47 @@ class MogoPrefsRepository implements MogoRepository {
     await _prefs.setBool(onboardingSeenKey, seen);
   }
 
+  @override
+  Future<MogoMealPlan> loadMealPlan(String weekStart) async {
+    final decoded = _readJson(mealPlanKey);
+    if (decoded is! Map) {
+      return MogoMealPlan.empty(weekStart);
+    }
+    final map = decoded.map((key, value) => MapEntry(key.toString(), value));
+    if (map['weekStart'] != weekStart) {
+      return MogoMealPlan.empty(weekStart);
+    }
+    final slots = map['slots'];
+    if (slots is! List) {
+      return MogoMealPlan.empty(weekStart);
+    }
+    return MogoMealPlan(
+      weekStart: weekStart,
+      slots: <MogoMealSlot>[for (final slot in slots) ..._mealSlot(slot)],
+    );
+  }
+
+  @override
+  Future<void> saveMealPlan(MogoMealPlan plan) async {
+    await _prefs.setString(
+      mealPlanKey,
+      jsonEncode(<String, Object?>{
+        'weekStart': plan.weekStart,
+        'slots': <Object?>[
+          for (final slot in plan.slots)
+            <String, Object?>{
+              'id': slot.id,
+              'date': slot.date,
+              'meal': slot.meal,
+              'time': slot.time,
+              'recipeId': slot.recipeId,
+              'note': slot.note,
+            },
+        ],
+      }),
+    );
+  }
+
   /// Null when the stored value is missing, the wrong type, or not JSON.
   Object? _readJson(String key) {
     final String? raw;
@@ -247,6 +292,9 @@ Iterable<MogoGroceryItem> _groceryItem(Object? raw) sync* {
     checked: checked,
     group: group,
     ingredientName: ingredientName,
+    origin: map['origin'] is String ? map['origin']! as String : 'manual',
+    planWeek: map['planWeek'] is String ? map['planWeek']! as String : null,
+    unit: map['unit'] is String ? map['unit']! as String : null,
   );
 }
 
@@ -273,6 +321,35 @@ Iterable<MogoPantryItem> _pantryItem(Object? raw) sync* {
     label: label,
     detail: detail,
     expiryLabel: expiry as String?,
+  );
+}
+
+Iterable<MogoMealSlot> _mealSlot(Object? raw) sync* {
+  if (raw is! Map) {
+    return;
+  }
+  final map = raw.map((key, value) => MapEntry(key.toString(), value));
+  final id = map['id'];
+  final date = map['date'];
+  final meal = map['meal'];
+  final time = map['time'];
+  final recipeId = map['recipeId'];
+  final note = map['note'];
+  if (id is! String ||
+      date is! String ||
+      meal is! String ||
+      time is! String ||
+      recipeId is! String ||
+      (note != null && note is! String)) {
+    return;
+  }
+  yield MogoMealSlot(
+    id: id,
+    date: date,
+    meal: meal,
+    time: time,
+    recipeId: recipeId,
+    note: note as String?,
   );
 }
 

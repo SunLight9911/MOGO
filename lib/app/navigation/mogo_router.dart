@@ -12,6 +12,8 @@ enum MogoPlace {
   assistant,
   preferences,
   premium,
+  login,
+  register,
 }
 
 class MogoLayer {

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/state/mogo_store.dart';
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
 import '../../features/assistant/presentation/assistant_screen.dart';
 import '../../features/cooking/presentation/cooking_screen.dart';
 import '../../features/discover/presentation/discover_screen.dart';
@@ -93,6 +95,8 @@ class MogoShell extends StatelessWidget {
       MogoPlace.assistant => const AssistantScreen(),
       MogoPlace.preferences => const PreferencesScreen(),
       MogoPlace.premium => const PremiumScreen(),
+      MogoPlace.login => const LoginScreen(),
+      MogoPlace.register => const RegisterScreen(),
     };
   }
 }

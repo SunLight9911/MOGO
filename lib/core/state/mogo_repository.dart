@@ -32,4 +32,8 @@ abstract class MogoRepository {
   Future<bool> loadOnboardingSeen();
 
   Future<void> saveOnboardingSeen({required bool seen});
+
+  Future<MogoMealPlan> loadMealPlan(String weekStart);
+
+  Future<void> saveMealPlan(MogoMealPlan plan);
 }

@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/api/mogo_api_client.dart';
+import '../core/api/mogo_api_config.dart';
+import '../core/api/mogo_auth_controller.dart';
+import '../core/api/mogo_auth_scope.dart';
+import '../core/api/mogo_token_store.dart';
 import '../core/constants/mogo_copy.dart';
 import '../core/state/mogo_memory_repository.dart';
+import '../core/state/mogo_namespaced_repository.dart';
 import '../core/state/mogo_prefs_repository.dart';
 import '../core/state/mogo_repository.dart';
 import '../core/state/mogo_store.dart';
+import '../core/state/mogo_sync_repository.dart';
 import '../core/theme/colors/mogo_palette.dart';
 import '../core/theme/spacing/mogo_spacing.dart';
 import '../core/theme/theme/mogo_theme.dart';
@@ -23,6 +32,9 @@ class MogoApp extends StatefulWidget {
     this.skipOnboarding = false,
     this.repository,
     this.catalogLoader,
+    this.apiBaseUrl,
+    this.httpClient,
+    this.tokenStore,
   });
 
   final bool skipOnboarding;
@@ -35,6 +47,15 @@ class MogoApp extends StatefulWidget {
   /// Optional catalog reader. Production uses [MogoRecipeCatalog.load].
   final Future<List<MogoRecipe>> Function()? catalogLoader;
 
+  /// Overrides `--dart-define=MOGO_API_BASE_URL`. Empty keeps local mode.
+  final String? apiBaseUrl;
+
+  /// Test double for the HTTP stack. Production uses the default client.
+  final http.Client? httpClient;
+
+  /// Test double for token storage. Production uses secure storage.
+  final MogoTokenStore? tokenStore;
+
   @override
   State<MogoApp> createState() => _MogoAppState();
 }
@@ -42,6 +63,9 @@ class MogoApp extends StatefulWidget {
 class _MogoAppState extends State<MogoApp> {
   final MogoRouter _router = MogoRouter();
   MogoStore? _store;
+  MogoAuthController? _auth;
+  MogoSyncRepository? _sync;
+  MogoApiClient? _client;
   Object? _loadError;
   late bool _showHome = widget.skipOnboarding;
 
@@ -53,20 +77,80 @@ class _MogoAppState extends State<MogoApp> {
 
   Future<void> _loadStore() async {
     try {
-      final repository = widget.repository ?? await MogoPrefsRepository.open();
-      final recipes = repository is MogoMemoryRepository
-          ? repository.catalog
+      final local = widget.repository ?? await MogoPrefsRepository.open();
+      final recipes = local is MogoMemoryRepository
+          ? local.catalog
           : await (widget.catalogLoader ?? MogoRecipeCatalog.load)();
+      final baseUrl = (widget.apiBaseUrl ?? MogoApiConfig.baseUrl).trim();
+      MogoRepository repository = local;
+      MogoAuthController? auth;
+      MogoSyncRepository? sync;
+      MogoApiClient? client;
+      if (MogoApiConfig.isEnabled(baseUrl)) {
+        final tokens = widget.tokenStore ?? MogoSecureTokenStore();
+        late final MogoAuthController createdAuth;
+        late final MogoSyncRepository createdSync;
+        final prefs = await SharedPreferences.getInstance();
+        final namespaced = MogoNamespacedRepository(prefs);
+        client = MogoApiClient(
+          baseUrl: baseUrl,
+          tokens: tokens,
+          httpClient: widget.httpClient,
+          onSessionExpired: () {
+            createdAuth.handleSessionExpired();
+            createdSync.activateGuest().then((_) => _store?.reload());
+          },
+        );
+        createdAuth = MogoAuthController(
+          client: client,
+          tokens: tokens,
+          prefs: prefs,
+          onAccountDeleted: (userId) => createdSync.forgetUser(userId),
+        );
+        auth = createdAuth;
+        createdSync = MogoSyncRepository(
+          store: namespaced,
+          client: client,
+          auth: auth,
+          prefs: prefs,
+        );
+        sync = createdSync;
+        createdAuth.addListener(() {
+          if (!createdAuth.isLoggedIn) {
+            createdSync.activateGuest().then((_) => _store?.reload());
+          }
+        });
+        await auth.restore();
+        await namespaced.migrateLegacyData(userId: auth.user?.id);
+        if (auth.user == null) {
+          await namespaced.seedGuestFrom(local);
+        }
+        repository = sync;
+        if (auth.isLoggedIn && auth.user != null) {
+          await sync.syncAfterLogin();
+        } else {
+          await sync.activateGuest();
+        }
+      }
       final store = await MogoStore.open(
         repository: repository,
         recipes: recipes,
       );
       if (!mounted) {
         store.dispose();
+        sync?.dispose();
+        auth?.dispose();
+        client?.close();
         return;
       }
+      _sync?.dispose();
+      _auth?.dispose();
+      _client?.close();
       setState(() {
         _store = store;
+        _auth = auth;
+        _sync = sync;
+        _client = client;
         _loadError = null;
         _showHome = widget.skipOnboarding || store.onboardingSeen;
       });
@@ -96,6 +180,9 @@ class _MogoAppState extends State<MogoApp> {
   @override
   void dispose() {
     _store?.dispose();
+    _sync?.dispose();
+    _auth?.dispose();
+    _client?.close();
     _router.dispose();
     super.dispose();
   }
@@ -126,7 +213,7 @@ class _MogoAppState extends State<MogoApp> {
         ),
       );
     }
-    return MogoStoreScope(
+    Widget tree = MogoStoreScope(
       store: store,
       child: MaterialApp(
         title: MogoCopy.appName,
@@ -142,6 +229,15 @@ class _MogoAppState extends State<MogoApp> {
         ),
       ),
     );
+    final sync = _sync;
+    final auth = _auth;
+    if (sync != null) {
+      tree = MogoSyncScope(sync: sync, child: tree);
+    }
+    if (auth != null) {
+      tree = MogoAuthScope(auth: auth, child: tree);
+    }
+    return tree;
   }
 }
 

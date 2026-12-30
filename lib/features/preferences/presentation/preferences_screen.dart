@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/api/mogo_api_limits.dart';
+import '../../../core/constants/mogo_copy.dart';
 import '../../../core/state/mogo_store.dart';
 import '../../../core/state/mogo_user_state.dart';
 import '../../../core/theme/colors/mogo_palette.dart';
@@ -43,6 +45,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   int _people = 2;
   bool _hydrated = false;
   final TextEditingController _avoidInput = TextEditingController();
+  String? _avoidError;
 
   @override
   void didChangeDependencies() {
@@ -170,6 +173,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             Expanded(
               child: TextField(
                 controller: _avoidInput,
+                maxLength: MogoApiLimits.avoidMax,
+                enabled: _avoid.length < MogoApiLimits.avoidItemsMax,
                 decoration: const InputDecoration(
                   hintText: 'Орц эсвэл амтлагч бичих...',
                 ),
@@ -178,12 +183,32 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             ),
             const SizedBox(width: 8),
             IconButton.filledTonal(
+              key: const Key('avoid-add'),
               tooltip: 'Нэмэх',
-              onPressed: () => _addAvoid(_avoidInput.text),
+              onPressed: _avoid.length >= MogoApiLimits.avoidItemsMax
+                  ? null
+                  : () => _addAvoid(_avoidInput.text),
               icon: const Icon(Icons.add_rounded),
             ),
           ],
         ),
+        if (_avoidError != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            _avoidError!,
+            key: const Key('avoid-error'),
+            style: MogoTypography.caption.copyWith(color: palette.error),
+          ),
+        ] else if (_avoid.length >= MogoApiLimits.avoidItemsMax) ...[
+          const SizedBox(height: 6),
+          Text(
+            MogoCopy.avoidLimitHint,
+            key: const Key('avoid-limit-hint'),
+            style: MogoTypography.caption.copyWith(
+              color: palette.textSecondary,
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         const Text('Хоол хийх дундаж хугацаа', style: MogoTypography.h3),
         const SizedBox(height: 8),
@@ -233,16 +258,28 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         MogoWideButton(
           label: 'Сонголтыг хадгалах',
           onPressed: () async {
-            await MogoStoreScope.read(context).replacePreferences(
-              MogoPreferences(
-                cuisineIndexes: (_cuisine.toList()..sort()),
-                dietIndexes: (_diet.toList()..sort()),
-                avoid: List<String>.of(_avoid),
-                timeIndex: _time,
-                people: _people,
-              ),
+            final next = MogoPreferences(
+              cuisineIndexes: (_cuisine.toList()..sort()),
+              dietIndexes: (_diet.toList()..sort()),
+              avoid: List<String>.of(_avoid),
+              timeIndex: _time,
+              people: _people,
             );
+            final writeError = mogoPreferencesWriteError(next);
+            if (writeError != null) {
+              setState(() => _avoidError = writeError);
+              return;
+            }
+            final saved = await MogoStoreScope.read(context)
+                .replacePreferences(next);
             if (!context.mounted) {
+              return;
+            }
+            if (!saved) {
+              setState(
+                () => _avoidError =
+                    mogoPreferencesWriteError(next) ?? MogoCopy.avoidLimitHint,
+              );
               return;
             }
             mogoToast(context, 'Хоолны сонголт хадгалагдлаа.');
@@ -258,7 +295,17 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     if (trimmed.isEmpty) {
       return;
     }
+    if (trimmed.length > MogoApiLimits.avoidMax) {
+      setState(() => _avoidError = 'Зайлсхийх орц 1-ээс 80 тэмдэгт байна.');
+      return;
+    }
+    if (_avoid.length >= MogoApiLimits.avoidItemsMax &&
+        !_avoid.contains(trimmed)) {
+      setState(() => _avoidError = MogoCopy.avoidLimitHint);
+      return;
+    }
     setState(() {
+      _avoidError = null;
       if (!_avoid.contains(trimmed)) {
         _avoid.add(trimmed);
       }
