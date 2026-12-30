@@ -1,6 +1,7 @@
 [
   {
     "id": "bansh",
+    "image": "assets/images/recipes/bansh.webp",
     "title": "Банш",
     "blurb": "Оройн хоолонд зориулсан бүтэн банш. Махыг эхэлж амталж, хальсыг нь дараа нь богинохон амраана.",
     "cuisine": "Монгол амт",
@@ -96,6 +97,7 @@
   },
   {
     "id": "tsuivan",
+    "image": "assets/images/recipes/tsuivan.webp",
     "title": "Цуйван",
     "blurb": "Гоймоныг усанд чанаж, тусад нь хуурсан махтай хольдог цуйван. Тогоонд давхарлаж жигнэхгүй.",
     "cuisine": "Монгол амт",
@@ -211,6 +213,7 @@
   },
   {
     "id": "guriltaishul",
+    "image": "assets/images/recipes/guriltaishul.webp",
     "title": "Гурилтай шөл",
     "blurb": "Тунгалаг махан шөл, тусад нь чанасан ногоо, хамгийн сүүлд хийх гар гоймонтой шөл.",
     "cuisine": "Монгол амт",
@@ -343,6 +346,7 @@
   },
   {
     "id": "bantan",
+    "image": null,
     "title": "Бантан",
     "blurb": "Өглөөний бантан. Үйрмэгийг шөлөөс өмнө бэлдэж, махыг нь бүтнээр нь чанаад дараа нь хэрчинэ.",
     "cuisine": "Монгол амт",
@@ -449,6 +453,7 @@
   },
   {
     "id": "khorkhoghome",
+    "image": "assets/images/recipes/khorkhoghome.webp",
     "title": "Гэрийн хорхог",
     "blurb": "Хотын тогоонд хийх хорхог. Мах, төмс, ногоогоо анхнаасаа хамт хийж нэг удаа таглана.",
     "cuisine": "Монгол амт",
@@ -544,6 +549,7 @@
   },
   {
     "id": "suuteitsai",
+    "image": "assets/images/recipes/suuteitsai.webp",
     "title": "Сүүтэй цай",
     "blurb": "Богинохон сүүтэй цай. Ус, цайгаа хамт буцалгаж, сүүгээ сүүлд нь нэг удаа хийнэ.",
     "cuisine": "Монгол амт",
@@ -619,6 +625,7 @@
   },
   {
     "id": "boortsog",
+    "image": "assets/images/recipes/boortsog.webp",
     "title": "Боорцог",
     "blurb": "Мушгирсан боорцог. Дөрвөлжин зүсэхгүй, туузлан мушгиж шардаг.",
     "cuisine": "Монгол амт",
@@ -738,6 +745,7 @@
   },
   {
     "id": "budaataikhuurga",
+    "image": null,
     "title": "Будаатай хуурга",
     "blurb": "Нэг хайруулын будаатай хуурга. Будаагаа урьдчилан чанахгүй, түүхийгээр нь махтай хамт хийнэ.",
     "cuisine": "Монгол амт",
@@ -839,6 +847,7 @@
   },
   {
     "id": "chanasanmakh",
+    "image": "assets/images/recipes/chanasanmakh.webp",
     "title": "Чанасан мах",
     "blurb": "Мах, ногоогоо тус тусад нь чанаж, таваг дээр л нийлүүлдэг чанасан мах.",
     "cuisine": "Монгол амт",
@@ -945,6 +954,7 @@
   },
   {
     "id": "eezgii",
+    "image": null,
     "title": "Ээзгий",
     "blurb": "Тарагны амтаар эхлүүлсэн ээзгий. Сүүгээ шууд ширгээлгүй, эхлээд бүлээн тарагтай хольж өтгөрүүлнө.",
     "cuisine": "Монгол амт",
@@ -1019,6 +1029,7 @@
   },
   {
     "id": "khailmag",
+    "image": null,
     "title": "Хайлмаг",
     "blurb": "Гурилгүй хайлмаг. Өрөм, сахар, үзмийг нэг дор хайлуулж, гурилаар өтгөрүүлэхгүй.",
     "cuisine": "Монгол амт",
@@ -1093,6 +1104,7 @@
   },
   {
     "id": "gambir",
+    "image": null,
     "title": "Гамбир",
     "blurb": "Сахарыг зуурмагт хийхгүй. Юуны өмнө хавтгай шараад, дараа нь тос сахар түрхэж давхарлана.",
     "cuisine": "Монгол амт",
@@ -1192,6 +1204,7 @@
   },
   {
     "id": "ulboov",
+    "image": "assets/images/recipes/ulboov.webp",
     "title": "Ул боов",
     "blurb": "Тосонд шахдаггүй ул боов. Зууханд жигнэж, хээгээ шарахаасаа өмнө дардаг.",
     "cuisine": "Монгол амт",
@@ -1280,6 +1293,7 @@
   },
   {
     "id": "niislelsalat",
+    "image": "assets/images/recipes/niislelsalat.webp",
     "title": "Нийслэл салат",
     "blurb": "Нэг саванд чанадаг нийслэл салат. Төмс, лууван, өндгөө хамт хийж, хиам нь түүхийгээрээ орно.",
     "cuisine": "Монгол амт",
@@ -1388,6 +1402,7 @@
   },
   {
     "id": "suuteibudaa",
+    "image": "assets/images/recipes/suuteibudaa.webp",
     "title": "Сүүтэй будаа",
     "blurb": "Будаагаа эхлээд тосонд хуурж, дараа нь ус, сүүгээр чанадаг өглөөний будаа.",
     "cuisine": "Монгол амт",
@@ -1494,6 +1509,7 @@
   },
   {
     "id": "piroshki",
+    "image": "assets/images/recipes/piroshki.webp",
     "title": "Махтай пирошки",
     "blurb": "Гүн тосонд шахдаггүй пирошки. Хайруулын тавган дээр бага тосоор, мөөгөнцөртэй зуурмагаар хийнэ.",
     "cuisine": "Монгол амт",
@@ -1601,6 +1617,7 @@
   },
   {
     "id": "mantuu",
+    "image": "assets/images/recipes/mantuu.webp",
     "title": "Мантуу",
     "blurb": "Нэг л удаа хөөлгөдөг мантуу. Бөөрөнхийлсний дараа дахин хүлээлгүй шууд ууранд хийнэ.",
     "cuisine": "Монгол амт",
@@ -1688,6 +1705,7 @@
   },
   {
     "id": "banshtaishul",
+    "image": "assets/images/recipes/banshtaishul.webp",
     "title": "Банштай шөл",
     "blurb": "Эхлээд баншаа бүрэн боож, дараа нь шөлийг нь чанадаг банштай шөл.",
     "cuisine": "Монгол амт",
@@ -1788,6 +1806,7 @@
   },
   {
     "id": "makhankhuurga",
+    "image": null,
     "title": "Махан хуурга",
     "blurb": "Махаа эхлээд даршилдаг хуурга. Будааг нь тогооны үлдэгдэл халуунд дараа нь хийнэ.",
     "cuisine": "Монгол амт",
@@ -1921,6 +1940,7 @@
   },
   {
     "id": "banshtaitsai",
+    "image": "assets/images/recipes/banshtaitsai.webp",
     "title": "Банштай цай",
     "blurb": "Цайгаа эхлээд бэлдээд, баншаа тэр цайндаа чанадаг өглөөний хоол. Будаа ордоггүй.",
     "cuisine": "Монгол амт",
@@ -2022,6 +2042,7 @@
   },
   {
     "id": "spaghetticarbonara",
+    "image": "assets/images/recipes/spaghetticarbonara.webp",
     "title": "Карбонара спагетти",
     "blurb": "Өндөгний шар, пармезан, шаржигнуур утсан махтай тослог спагетти.",
     "cuisine": "Итали зоог",
@@ -2135,6 +2156,7 @@
   },
   {
     "id": "lasagne",
+    "image": "assets/images/recipes/lasagne.webp",
     "title": "Махтай лазанья",
     "blurb": "Үхрийн махан соус, бешамель, лазанийн хуудсыг давхарлан жигнэсэн гэр бүлийн хоол.",
     "cuisine": "Итали зоог",
@@ -2310,6 +2332,7 @@
   },
   {
     "id": "minestrone",
+    "image": "assets/images/recipes/minestrone.webp",
     "title": "Минестроне шөл",
     "blurb": "Улирлын ногоо, цагаан будаатай өтгөн итали шөл.",
     "cuisine": "Итали зоог",
@@ -2459,6 +2482,7 @@
   },
   {
     "id": "mushroomrisotto",
+    "image": "assets/images/recipes/mushroomrisotto.webp",
     "title": "Мөөгтэй ризотто",
     "blurb": "Ногооны шөлөөр аажим болгосон, пармезантай зөөлөн мөөгтэй будаа.",
     "cuisine": "Итали зоог",
@@ -2586,6 +2610,7 @@
   },
   {
     "id": "bruschetta",
+    "image": "assets/images/recipes/bruschetta.webp",
     "title": "Улаан лоолийн брускетта",
     "blurb": "Шарсан талхан дээр шинэхэн улаан лооль, базилик тавьсан хөнгөн зууш.",
     "cuisine": "Итали зоог",
@@ -2688,6 +2713,7 @@
   },
   {
     "id": "pannacotta",
+    "image": "assets/images/recipes/pannacotta.webp",
     "title": "Жимсний соустай панна котта",
     "blurb": "Цөцгий, сүүгээр хийсэн зөөлөн тогтмол амттан, улаан жимсний соустай.",
     "cuisine": "Итали зоог",
@@ -2793,6 +2819,7 @@
   },
   {
     "id": "capresesalad",
+    "image": "assets/images/recipes/capresesalad.webp",
     "title": "Капрезе салат",
     "blurb": "Улаан лооль, моцарелла, базиликийг давхцуулан өрсөн энгийн итали салат.",
     "cuisine": "Итали зоог",
@@ -2889,6 +2916,7 @@
   },
   {
     "id": "veggiepizza",
+    "image": "assets/images/recipes/veggiepizza.webp",
     "title": "Ногоотой пицца",
     "blurb": "Бэлэн ул дээр мөөг, чинжүү, бууцай, хоёр төрлийн бяслаг тавьсан пицца.",
     "cuisine": "Итали зоог",
@@ -3044,6 +3072,7 @@
   },
   {
     "id": "eggfriedrice",
+    "image": "assets/images/recipes/eggfriedrice.webp",
     "title": "Өндөгтэй шарсан будаа",
     "blurb": "Өмнөх өдрийн будаагаар хийх, ногоо, өндөгтэй түргэн хуурга.",
     "cuisine": "Ази хоол",
@@ -3178,6 +3207,7 @@
   },
   {
     "id": "padthai",
+    "image": "assets/images/recipes/padthai.webp",
     "title": "Тахиатай пад тай",
     "blurb": "Будааны гоймон, тахиа, өндөг, самартай исгэлэн чихэрлэг тай хуурга.",
     "cuisine": "Ази хоол",
@@ -3346,6 +3376,7 @@
   },
   {
     "id": "misosoup",
+    "image": "assets/images/recipes/misosoup.webp",
     "title": "Тофутай мисо шөл",
     "blurb": "Мисо, тофу, мөөг, далайн замагтай хөнгөн япон шөл.",
     "cuisine": "Ази хоол",
@@ -3448,6 +3479,7 @@
   },
   {
     "id": "japanesechickencurry",
+    "image": "assets/images/recipes/japanesechickencurry.webp",
     "title": "Япон маягийн тахианы карри",
     "blurb": "Төмс, лууван, тахиатай, зутангаар өтгөрүүлсэн зөөлөн амттай карри.",
     "cuisine": "Ази хоол",
@@ -3603,6 +3635,7 @@
   },
   {
     "id": "bibimbap",
+    "image": "assets/images/recipes/bibimbap.webp",
     "title": "Бибимбап",
     "blurb": "Будаан дээр амталсан ногоо, мах, шарсан өндөг тавьсан солонгос хоол.",
     "cuisine": "Ази хоол",
@@ -3778,6 +3811,7 @@
   },
   {
     "id": "gyoza",
+    "image": "assets/images/recipes/gyoza.webp",
     "title": "Гёза",
     "blurb": "Доод тал нь шаржигнуур, дээд тал нь уураар болсон япон банш.",
     "cuisine": "Ази хоол",
@@ -3906,6 +3940,7 @@
   },
   {
     "id": "kungpaochicken",
+    "image": "assets/images/recipes/kungpaochicken.webp",
     "title": "Кун пао тахиа",
     "blurb": "Тахиа, газрын самар, чинжүүг исгэлэн амтлаг соусаар хуурсан хятад хоол.",
     "cuisine": "Ази хоол",
@@ -4081,6 +4116,7 @@
   },
   {
     "id": "fluffypancakes",
+    "image": "assets/images/recipes/fluffypancakes.webp",
     "title": "Хөвсгөр панкейк",
     "blurb": "Өндөгний цагааныг хөөсрүүлж хийсэн зузаан, зөөлөн панкейк.",
     "cuisine": "Америк хоол",
@@ -4188,6 +4224,7 @@
   },
   {
     "id": "oatporridge",
+    "image": "assets/images/recipes/oatporridge.webp",
     "title": "Гадилтай овъёосны будаа",
     "blurb": "Сүү, устай чанасан овъёос, гадил, зөгийн балтай өглөөний будаа.",
     "cuisine": "Европ хоол",
@@ -4283,6 +4320,7 @@
   },
   {
     "id": "frenchomelette",
+    "image": "assets/images/recipes/frenchomelette.webp",
     "title": "Франц омлет",
     "blurb": "Дотроо зөөлөн, гадна талдаа өнгө оруулалгүй эвхсэн омлет.",
     "cuisine": "Европ хоол",
@@ -4377,6 +4415,7 @@
   },
   {
     "id": "shakshuka",
+    "image": "assets/images/recipes/shakshuka.webp",
     "title": "Шакшука",
     "blurb": "Халуун ногоотой улаан лоолийн соусанд болгосон өндөг.",
     "cuisine": "Газар дундын хоол",
@@ -4518,6 +4557,7 @@
   },
   {
     "id": "frenchtoast",
+    "image": "assets/images/recipes/frenchtoast.webp",
     "title": "Франц шарсан талх",
     "blurb": "Өндөг, сүүнд дүрж цөцгийн тосонд шарсан шанцайтай талх.",
     "cuisine": "Европ хоол",
@@ -4619,6 +4659,7 @@
   },
   {
     "id": "greeksalad",
+    "image": "assets/images/recipes/greeksalad.webp",
     "title": "Грек салат",
     "blurb": "Улаан лооль, өргөст хэмх, чидун, фета бяслагтай шинэхэн салат.",
     "cuisine": "Газар дундын хоол",
@@ -4735,6 +4776,7 @@
   },
   {
     "id": "chickencaesarsalad",
+    "image": "assets/images/recipes/chickencaesarsalad.webp",
     "title": "Тахиатай цезарь салат",
     "blurb": "Шарсан тахиа, шаржигнуур талх, пармезан, зөөлөн өндөгтэй салат.",
     "cuisine": "Америк хоол",
@@ -4869,6 +4911,7 @@
   },
   {
     "id": "cucumbertomatosalad",
+    "image": "assets/images/recipes/cucumbertomatosalad.webp",
     "title": "Өргөст хэмх, улаан лоолийн салат",
     "blurb": "Гурван орцтой, тосоор амталсан энгийн зуны салат.",
     "cuisine": "Европ хоол",
@@ -4950,6 +4993,7 @@
   },
   {
     "id": "borscht",
+    "image": "assets/images/recipes/borscht.webp",
     "title": "Борщ",
     "blurb": "Улаан манжин, байцаа, төмстэй исгэлэн чихэрлэг амттай шөл.",
     "cuisine": "Европ хоол",
@@ -5105,6 +5149,7 @@
   },
   {
     "id": "pumpkinsoup",
+    "image": "assets/images/recipes/pumpkinsoup.webp",
     "title": "Хулууны нухаш шөл",
     "blurb": "Хулуу, төмс, луувангаар хийсэн гөлгөр, зөөлөн нухаш шөл.",
     "cuisine": "Европ хоол",
@@ -5233,6 +5278,7 @@
   },
   {
     "id": "redlentilsoup",
+    "image": "assets/images/recipes/redlentilsoup.webp",
     "title": "Улаан сэвэг зарамтай шөл",
     "blurb": "Сэвэг зарам, лууван, сармистай, нимбэгээр амталсан өтгөн шөл.",
     "cuisine": "Газар дундын хоол",
@@ -5348,6 +5394,7 @@
   },
   {
     "id": "fudgebrownies",
+    "image": "assets/images/recipes/fudgebrownies.webp",
     "title": "Шоколадтай брауни",
     "blurb": "Какаогоор хийсэн, дотроо нягт чийглэг шоколадтай боов.",
     "cuisine": "Америк хоол",
@@ -5454,6 +5501,7 @@
   },
   {
     "id": "bananabread",
+    "image": "assets/images/recipes/bananabread.webp",
     "title": "Гадилтай кекс",
     "blurb": "Боловсорсон гадилаар хийсэн чийглэг, анхилуун кекс талх.",
     "cuisine": "Америк хоол",
@@ -5574,6 +5622,7 @@
   },
   {
     "id": "applecake",
+    "image": "assets/images/recipes/applecake.webp",
     "title": "Алимтай бялуу",
     "blurb": "Шанцай, задийн үнэртэй, алимтай зөөлөн бялуу.",
     "cuisine": "Европ хоол",
@@ -5687,6 +5736,7 @@
   },
   {
     "id": "crepes",
+    "image": "assets/images/recipes/crepes.webp",
     "title": "Чанамалтай нимгэн бин",
     "blurb": "Франц маягийн нимгэн бинд чанамал түрхэж ороосон амттан.",
     "cuisine": "Европ хоол",

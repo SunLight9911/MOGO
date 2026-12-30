@@ -46,8 +46,15 @@ void main() {
       isTrue,
     );
 
+    final referenced = <String>{};
     for (final recipe in recipes) {
-      expect(recipe.image, isNull, reason: recipe.id);
+      final image = recipe.image;
+      if (image != null) {
+        final expected = 'assets/images/recipes/${recipe.id}.webp';
+        expect(image, expected, reason: recipe.id);
+        expect(File(expected).existsSync(), isTrue, reason: expected);
+        referenced.add(expected);
+      }
       expect(recipe.rating, isNull, reason: recipe.id);
       expect(recipe.favorite, isFalse, reason: recipe.id);
       expect(recipe.ingredients, isNotEmpty, reason: recipe.id);
@@ -94,6 +101,26 @@ void main() {
     }
 
     expect(ingredientSignatures.length, greaterThan(40));
+
+    final webps = Directory('assets/images/recipes')
+        .listSync()
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.webp'))
+        .toList();
+    expect(webps, isNotEmpty);
+    for (final file in webps) {
+      final relative = 'assets/images/recipes/${file.uri.pathSegments.last}';
+      expect(
+        referenced,
+        contains(relative),
+        reason: 'orphan recipe photo $relative',
+      );
+      expect(
+        file.lengthSync(),
+        lessThanOrEqualTo(200 * 1024),
+        reason: relative,
+      );
+    }
   });
 
   test(

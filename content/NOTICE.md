@@ -279,7 +279,7 @@ Calories on MOGO-original recipes are per serving, rounded to the nearest 10. Th
 ## Recipe photos
 
 Each photo below was cropped to 4:3, resized to 1200×900, and converted to WebP.
-The recipe catalog JSON does not include an `image` field, so these files are credited here.
+Recipes with a photo set `image` to `assets/images/recipes/<recipeId>.webp`.
 
 ### bansh
 

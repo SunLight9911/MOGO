@@ -121,7 +121,7 @@ void main() {
 
     await pumpCatalog(tester);
     final router = MogoScope.of(tester.element(find.byType(MogoShell)));
-    router.open(MogoPlace.recipe, recipeId: 'bansh');
+    router.open(MogoPlace.recipe, recipeId: 'bantan');
     await tester.pumpAndSettle();
 
     final hero = find.descendant(
@@ -138,9 +138,22 @@ void main() {
       find.descendant(of: hero, matching: find.byType(Icon)),
       findsWidgets,
     );
+
+    router.pop();
+    await tester.pumpAndSettle();
+    router.open(MogoPlace.recipe, recipeId: 'bansh');
+    await tester.pumpAndSettle();
+    final banshHero = find.descendant(
+      of: find.byType(RecipeDetailScreen),
+      matching: find.byType(MogoPhoto),
+    );
     expect(
-      find.descendant(of: hero, matching: find.byType(Image)),
-      findsNothing,
+      tester.widget<MogoPhoto>(banshHero).url,
+      'assets/images/recipes/bansh.webp',
+    );
+    expect(
+      find.descendant(of: banshHero, matching: find.byType(Image)),
+      findsOneWidget,
     );
 
     router.pop();
@@ -150,7 +163,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(RecipeTile), findsWidgets);
-    expect(find.byType(Image), findsNothing);
+    expect(find.byType(Image), findsWidgets);
     expect(tester.takeException(), isNull);
 
     final banshTile = find.descendant(

@@ -94,7 +94,13 @@ const requiredKeys = <String>{
   'source',
 };
 
-const forbiddenKeys = <String>{'minutes', 'rating', 'image', 'favorite'};
+const forbiddenKeys = <String>{'minutes', 'rating', 'favorite'};
+
+const optionalKeys = <String>{'image'};
+
+const recipeImageMaxBytes = 200 * 1024;
+
+String recipeImagePath(String id) => 'assets/images/recipes/$id.webp';
 
 const ingredientKeys = <String>{'name', 'label', 'note', 'amount', 'unit'};
 
@@ -166,6 +172,36 @@ void main() {
     );
     final errors = validateRecipes(decoded as List<dynamic>, demoIds);
     expect(errors, isEmpty, reason: errors.join('\n'));
+
+    final referenced = <String>{};
+    for (final item in decoded) {
+      final recipe = item as Map<String, dynamic>;
+      final image = recipe['image'];
+      if (image is String) referenced.add(image);
+    }
+    final imageDir = Directory('assets/images/recipes');
+    expect(imageDir.existsSync(), isTrue, reason: imageDir.path);
+    final webps =
+        imageDir
+            .listSync()
+            .whereType<File>()
+            .where((file) => file.path.endsWith('.webp'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
+    expect(webps, isNotEmpty);
+    for (final file in webps) {
+      final relative = 'assets/images/recipes/${file.uri.pathSegments.last}';
+      expect(
+        referenced,
+        contains(relative),
+        reason: 'orphan recipe photo $relative',
+      );
+      expect(
+        file.lengthSync(),
+        lessThanOrEqualTo(recipeImageMaxBytes),
+        reason: relative,
+      );
+    }
   });
 
   test('duration phrases sum to whole seconds', () {
@@ -485,6 +521,22 @@ void main() {
       schemaErrors([withRating], const {}),
       contains(contains('forbidden field rating')),
     );
+
+    final mismatchedImage = validRecipe()
+      ..['image'] = 'assets/images/recipes/other.webp';
+    expect(
+      schemaErrors([mismatchedImage], const {}),
+      contains(
+        contains('image must be null or assets/images/recipes/sampledish.webp'),
+      ),
+    );
+
+    final missingImageFile = validRecipe()
+      ..['image'] = 'assets/images/recipes/sampledish.webp';
+    expect(
+      schemaErrors([missingImageFile], const {}),
+      contains(contains('image file is missing')),
+    );
   });
 }
 
@@ -498,6 +550,7 @@ List<String> schemaErrors(List<dynamic> data, Set<String> demoIds) {
 Map<String, dynamic> validRecipe() {
   return <String, dynamic>{
     'id': 'sampledish',
+    'image': null,
     'title': 'Жишээ хоол',
     'blurb': 'Богино тайлбар.',
     'cuisine': 'Монгол амт',
@@ -615,7 +668,9 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
         recipe.keys
             .where(
               (key) =>
-                  !requiredKeys.contains(key) && !forbiddenKeys.contains(key),
+                  !requiredKeys.contains(key) &&
+                  !optionalKeys.contains(key) &&
+                  !forbiddenKeys.contains(key),
             )
             .toList()
           ..sort();
@@ -623,6 +678,21 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
       err('$where: unknown fields $extra');
     }
     if (!typesOk) continue;
+
+    final idForImage = recipe['id'];
+    if (idForImage is String) {
+      if (!recipe.containsKey('image')) {
+        err('$where: missing image');
+      } else {
+        final image = recipe['image'];
+        final expected = recipeImagePath(idForImage);
+        if (image != null && (image is! String || image != expected)) {
+          err('$where: image must be null or $expected');
+        } else if (image is String && !File(expected).existsSync()) {
+          err('$where: image file is missing: $expected');
+        }
+      }
+    }
 
     final id = recipe['id'] as String;
     final title = recipe['title'] as String;
