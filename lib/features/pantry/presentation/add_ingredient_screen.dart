@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 
@@ -50,24 +50,28 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return MogoScreenScroll(
       bottom: 24,
       header: const MogoBackBar(title: 'Орц нэмэх'),
       children: [
-        const Text('Орц нэмэх', style: MogoTypography.h1),
+        Text(
+          'Орц нэмэх',
+          style: MogoTypography.h1.copyWith(color: palette.text),
+        ),
         Text(
           'Хөргөгч эсвэл шүүгээндээ шинэ хүнс, амтлагч нэмэх.',
-          style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
+          style: MogoTypography.body.copyWith(color: palette.textSecondary),
         ),
         if (MogoFeatures.showIngredientAiCard) ...[
           const SizedBox(height: 12),
-          const MogoSoftCard(
-            color: MogoColors.mint,
+          MogoSoftCard(
+            color: palette.mint,
             child: Row(
               children: [
                 MogoIconDisc(
                   icon: Icons.auto_awesome_rounded,
-                  background: MogoColors.white,
+                  background: palette.card,
                 ),
                 SizedBox(width: 10),
                 Expanded(

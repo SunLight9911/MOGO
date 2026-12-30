@@ -201,7 +201,17 @@ class MogoTopBar extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Хайх',
-            visualDensity: VisualDensity.compact,
+            style: IconButton.styleFrom(
+              minimumSize: const Size(
+                MogoSpacing.tapTarget,
+                MogoSpacing.tapTarget,
+              ),
+              fixedSize: const Size(
+                MogoSpacing.tapTarget,
+                MogoSpacing.tapTarget,
+              ),
+              tapTargetSize: MaterialTapTargetSize.padded,
+            ),
             onPressed: () => router.open(MogoPlace.search, showNav: true),
             icon: const Icon(Icons.search_rounded),
           ),

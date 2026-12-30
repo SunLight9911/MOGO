@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/spacing/mogo_spacing.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -14,9 +14,10 @@ class MogoTagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: MogoColors.sand,
+      decoration: BoxDecoration(
+        color: palette.sand,
         borderRadius: MogoRadius.xsAll,
       ),
       child: Padding(
@@ -28,12 +29,12 @@ class MogoTagChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 14, color: MogoColors.textSecondary),
+              Icon(icon, size: 14, color: palette.textSecondary),
               const SizedBox(width: MogoSpacing.space4),
             ],
             Text(
               label,
-              style: MogoTypography.label.copyWith(color: MogoColors.text),
+              style: MogoTypography.label.copyWith(color: palette.text),
             ),
           ],
         ),

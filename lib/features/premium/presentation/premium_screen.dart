@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -35,6 +35,7 @@ class PremiumScreen extends StatelessWidget {
       ),
     ];
 
+    final palette = MogoPalette.of(context);
     return MogoScreenScroll(
       bottom: 28,
       header: const MogoBackBar(title: 'MOGO Премиум'),
@@ -44,23 +45,23 @@ class PremiumScreen extends StatelessWidget {
             'MOGO ПРЕМИУМ · ТУН УДАХГҮЙ',
             textAlign: TextAlign.center,
             style: MogoTypography.caption.copyWith(
-              color: MogoColors.coral,
+              color: palette.coral,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.8,
             ),
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Өдөр бүр хоол сонгох, төлөвлөхөд илүү амар.',
           textAlign: TextAlign.center,
-          style: MogoTypography.h1,
+          style: MogoTypography.h1.copyWith(color: palette.text),
         ),
         const SizedBox(height: 6),
         Text(
           'MOGO Премиум нь таны амт, цаг, гэрт байгаа орцод тохирсон хоолны санаа, төлөвлөгөөг санал болгох зорилготой.',
           textAlign: TextAlign.center,
-          style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
+          style: MogoTypography.body.copyWith(color: palette.textSecondary),
         ),
         const SizedBox(height: 14),
         ClipRRect(
@@ -100,7 +101,7 @@ class PremiumScreen extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'Премиум одоогоор бэлэн болоогүй байна. Боломжууд бэлэн болмогц эндээс мэдэгдэнэ.',
-          style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
+          style: MogoTypography.body.copyWith(color: palette.textSecondary),
         ),
         const SizedBox(height: 14),
         Text(

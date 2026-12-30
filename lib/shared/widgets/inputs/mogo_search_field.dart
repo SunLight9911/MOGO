@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/mogo_copy.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../buttons/mogo_icon_button.dart';
 import 'mogo_text_field.dart';
 
@@ -81,9 +81,9 @@ class _MogoSearchFieldState extends State<MogoSearchField> {
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       textInputAction: TextInputAction.search,
-      prefixIcon: const Icon(
+      prefixIcon: Icon(
         Icons.search_rounded,
-        color: MogoColors.textMuted,
+        color: MogoPalette.of(context).textMuted,
         size: 22,
       ),
       suffixIcon: _controller.text.isEmpty

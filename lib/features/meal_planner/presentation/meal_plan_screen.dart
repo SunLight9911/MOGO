@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -91,47 +91,56 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
       ),
     ];
 
+    final palette = MogoPalette.of(context);
     return MogoScreenScroll(
       header: const MogoTopBar(pill: 'Төлөвлөгөө'),
       children: [
         Text(
           '7 ХОНОГИЙН ХООЛНЫ ХУВААРЬ',
           style: MogoTypography.caption.copyWith(
-            color: MogoColors.coral,
+            color: palette.coral,
             fontWeight: FontWeight.w800,
           ),
         ),
-        const Text('Миний төлөвлөгөө', style: MogoTypography.h1),
+        Text(
+          'Миний төлөвлөгөө',
+          style: MogoTypography.h1.copyWith(color: palette.text),
+        ),
         Text(
           'Энэ долоо хоногийн тэнцвэртэй, амттай хоолнууд.',
-          style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
+          style: MogoTypography.body.copyWith(color: palette.textSecondary),
         ),
         const SizedBox(height: 12),
         MogoSoftCard(
-          color: MogoColors.mint.withValues(alpha: 0.45),
+          color: palette.mint.withValues(alpha: 0.45),
           child: Row(
             children: [
-              const MogoIconDisc(
+              MogoIconDisc(
                 icon: Icons.restaurant_menu_rounded,
-                background: MogoColors.white,
-                foreground: MogoColors.sageDark,
+                background: palette.card,
+                foreground: palette.sage,
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Энэ 7 хоногт', style: MogoTypography.label),
+                    Text(
+                      'Энэ 7 хоногт',
+                      style: MogoTypography.label.copyWith(color: palette.text),
+                    ),
                     Text(
                       '14 хоол төлөвлөсөн · 3 хоосон үлдсэн',
-                      style: MogoTypography.caption,
+                      style: MogoTypography.caption.copyWith(
+                        color: palette.textSecondary,
+                      ),
                     ),
                   ],
                 ),
               ),
               Text(
                 '82%',
-                style: MogoTypography.h2.copyWith(color: MogoColors.sageDark),
+                style: MogoTypography.h2.copyWith(color: palette.sage),
               ),
             ],
           ),
@@ -150,6 +159,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
             separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
               final isSelected = index == _day;
+              final chip = MogoPalette.of(context);
               return Material(
                 color: Colors.transparent,
                 child: InkWell(
@@ -160,9 +170,9 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                     constraints: const BoxConstraints(minHeight: 48),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: isSelected ? MogoColors.coral : MogoColors.white,
+                      color: isSelected ? chip.coral : chip.card,
                       borderRadius: MogoRadius.buttonAll,
-                      border: Border.all(color: MogoColors.border),
+                      border: Border.all(color: chip.border),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -170,17 +180,13 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                         Text(
                           days[index].$1,
                           style: MogoTypography.caption.copyWith(
-                            color: isSelected
-                                ? MogoColors.white
-                                : MogoColors.textMuted,
+                            color: isSelected ? chip.onAccent : chip.textMuted,
                           ),
                         ),
                         Text(
                           days[index].$2,
                           style: MogoTypography.h3.copyWith(
-                            color: isSelected
-                                ? MogoColors.white
-                                : MogoColors.text,
+                            color: isSelected ? chip.onAccent : chip.text,
                           ),
                         ),
                       ],
@@ -208,9 +214,9 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                 ? MogoFeatures.comingSoon
                 : 'Зууш нэмэх сонголт нээгдлээ.',
           ),
-          child: const Row(
+          child: Row(
             children: [
-              MogoIconDisc(icon: Icons.add_rounded, background: MogoColors.oat),
+              MogoIconDisc(icon: Icons.add_rounded, background: palette.oat),
               SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -249,6 +255,7 @@ class _MealRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recipe = meal.$3;
+    final palette = MogoPalette.of(context);
     return MogoSoftCard(
       onTap: () =>
           MogoScope.of(context).open(MogoPlace.recipe, recipeId: recipe.id),
@@ -283,9 +290,7 @@ class _MealRow extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '${recipe.minutes} мин · ${recipe.kcal} ккал · ${recipe.portions}',
-                  style: MogoTypography.caption.copyWith(
-                    color: MogoColors.sageDark,
-                  ),
+                  style: MogoTypography.caption.copyWith(color: palette.sage),
                 ),
               ],
             ),

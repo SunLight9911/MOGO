@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/spacing/mogo_spacing.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -35,6 +35,7 @@ class MogoDailyMealCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return MogoCard(
       radius: MogoRadius.hero,
       padding: EdgeInsets.zero,
@@ -53,9 +54,7 @@ class MogoDailyMealCard extends StatelessWidget {
               children: [
                 Text(
                   recommendation,
-                  style: MogoTypography.label.copyWith(
-                    color: MogoColors.sageDark,
-                  ),
+                  style: MogoTypography.label.copyWith(color: palette.sage),
                 ),
                 const SizedBox(height: MogoSpacing.space8),
                 Text(title, style: MogoTypography.h2),
@@ -64,7 +63,7 @@ class MogoDailyMealCard extends StatelessWidget {
                   Text(
                     meta!,
                     style: MogoTypography.body.copyWith(
-                      color: MogoColors.textSecondary,
+                      color: palette.textSecondary,
                     ),
                   ),
                 ],

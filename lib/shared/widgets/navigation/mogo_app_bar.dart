@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/spacing/mogo_spacing.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 
@@ -41,13 +41,14 @@ class MogoAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           );
 
+    final palette = MogoPalette.of(context);
     return AppBar(
       automaticallyImplyLeading: showBack,
       titleSpacing: showBack ? null : 0,
       title: titleWidget,
       actions: actions,
-      backgroundColor: MogoColors.cream,
-      foregroundColor: MogoColors.text,
+      backgroundColor: palette.background,
+      foregroundColor: palette.text,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,

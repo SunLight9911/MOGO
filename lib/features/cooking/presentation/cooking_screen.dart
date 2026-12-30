@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/state/mogo_store.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -100,6 +100,7 @@ class _CookingScreenState extends State<CookingScreen> {
     final steps = recipe.steps;
     final step = _step;
     final timerSeconds = step.timerSeconds;
+    final palette = MogoPalette.of(context);
     return MogoScreenScroll(
       bottom: 24,
       header: const MogoBackBar(title: 'Хоол хийх горим'),
@@ -112,8 +113,8 @@ class _CookingScreenState extends State<CookingScreen> {
                 child: LinearProgressIndicator(
                   minHeight: 6,
                   value: (_index + 1) / steps.length,
-                  color: MogoColors.coral,
-                  backgroundColor: MogoColors.sand,
+                  color: palette.coral,
+                  backgroundColor: palette.sand,
                 ),
               ),
             ),
@@ -128,7 +129,7 @@ class _CookingScreenState extends State<CookingScreen> {
         Text(
           '${_index + 1} / ${steps.length} АЛХАМ · ${step.timeLabel}',
           style: MogoTypography.caption.copyWith(
-            color: MogoColors.coral,
+            color: palette.coral,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -137,7 +138,7 @@ class _CookingScreenState extends State<CookingScreen> {
         const SizedBox(height: 6),
         Text(
           step.body,
-          style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
+          style: MogoTypography.body.copyWith(color: palette.textSecondary),
         ),
         const SizedBox(height: 12),
         ClipRRect(
@@ -206,7 +207,7 @@ class _CookingScreenState extends State<CookingScreen> {
         if (step.tip != null) ...[
           const SizedBox(height: 12),
           MogoSoftCard(
-            color: MogoColors.oat,
+            color: palette.oat,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

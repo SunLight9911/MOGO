@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
 import '../../../shared/widgets/media/mogo_photo.dart';
@@ -33,20 +33,24 @@ class PantryScreen extends StatelessWidget {
         if (item.expiryLabel == null) item,
     ];
 
+    final palette = MogoPalette.of(context);
     return MogoScreenScroll(
       header: const MogoTopBar(pill: 'Гал тогоо'),
       children: [
         Text(
           'УХААЛАГ ХӨРГӨГЧ',
           style: MogoTypography.caption.copyWith(
-            color: MogoColors.coral,
+            color: palette.coral,
             fontWeight: FontWeight.w800,
           ),
         ),
-        const Text('Миний гал тогоо', style: MogoTypography.h1),
+        Text(
+          'Миний гал тогоо',
+          style: MogoTypography.h1.copyWith(color: palette.text),
+        ),
         Text(
           'Гэрт байгаа орцоо бүртгээд шинэ, амтат хоолны санаагаа аваарай.',
-          style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
+          style: MogoTypography.body.copyWith(color: palette.textSecondary),
         ),
         const SizedBox(height: 12),
         Row(
@@ -110,7 +114,7 @@ class PantryScreen extends StatelessWidget {
                   Text(
                     item.expiryLabel!,
                     style: MogoTypography.caption.copyWith(
-                      color: MogoColors.coral,
+                      color: palette.coral,
                     ),
                   ),
                 ],
@@ -165,10 +169,10 @@ class PantryScreen extends StatelessWidget {
             child: MogoSoftCard(
               child: Row(
                 children: [
-                  const MogoIconDisc(
+                  MogoIconDisc(
                     icon: Icons.restaurant_rounded,
-                    background: MogoColors.sand,
-                    foreground: MogoColors.text,
+                    background: palette.sand,
+                    foreground: palette.text,
                     size: 36,
                   ),
                   const SizedBox(width: 10),
@@ -204,16 +208,19 @@ class _Count extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return MogoSoftCard(
-      color: alert ? MogoColors.coralSoft : MogoColors.white,
+      color: alert ? palette.coralSoft : palette.card,
       padding: const EdgeInsets.all(12),
       child: Column(
         children: [
-          Text(value, style: MogoTypography.h2),
+          Text(value, style: MogoTypography.h2.copyWith(color: palette.text)),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: MogoTypography.caption,
+            style: MogoTypography.caption.copyWith(
+              color: palette.textSecondary,
+            ),
           ),
         ],
       ),
@@ -235,6 +242,7 @@ class _Cookable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recipe = MogoStoreScope.read(context).recipeById(recipeId);
+    final palette = MogoPalette.of(context);
     return MogoSoftCard(
       padding: EdgeInsets.zero,
       onTap: () =>
@@ -268,10 +276,15 @@ class _Cookable extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: MogoColors.white.withValues(alpha: 0.92),
+                      color: palette.card.withValues(alpha: 0.92),
                       borderRadius: BorderRadius.circular(99),
                     ),
-                    child: Text(badge, style: MogoTypography.caption),
+                    child: Text(
+                      badge,
+                      style: MogoTypography.caption.copyWith(
+                        color: palette.text,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -292,9 +305,7 @@ class _Cookable extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   ready,
-                  style: MogoTypography.caption.copyWith(
-                    color: MogoColors.sageDark,
-                  ),
+                  style: MogoTypography.caption.copyWith(color: palette.sage),
                 ),
               ],
             ),

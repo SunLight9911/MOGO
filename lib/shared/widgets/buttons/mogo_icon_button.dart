@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import 'mogo_pressable.dart';
 
 /// Icon action with a 48 dp target and a required spoken label.
@@ -31,10 +31,10 @@ class MogoIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !isLoading;
+    final palette = MogoPalette.of(context);
     final resolvedBackground =
-        backgroundColor ?? (selected ? MogoColors.coralSoft : null);
-    final resolvedIcon =
-        iconColor ?? (selected ? MogoColors.coralDark : MogoColors.text);
+        backgroundColor ?? (selected ? palette.coralSoft : null);
+    final resolvedIcon = iconColor ?? (selected ? palette.coral : palette.text);
     final radius = BorderRadius.circular(size / 2);
 
     return Tooltip(
@@ -54,7 +54,7 @@ class MogoIconButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: resolvedBackground,
               shape: BoxShape.circle,
-              border: outlined ? Border.all(color: MogoColors.border) : null,
+              border: outlined ? Border.all(color: palette.border) : null,
             ),
             child: Center(
               child: isLoading

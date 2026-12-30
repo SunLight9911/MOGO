@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
 import '../../../core/state/mogo_store.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
 import '../../../shared/widgets/chrome/mogo_chrome.dart';
@@ -63,6 +63,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       for (var i = 0; i < ingredients.length; i++)
         if (!_checked.contains(i)) ingredients[i],
     ];
+    final palette = MogoPalette.of(context);
     return MogoScreenScroll(
       bottom: 28,
       header: MogoBackBar(
@@ -95,16 +96,19 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         Text(
           '${recipe.cuisine} · ${recipe.meal}',
           style: MogoTypography.caption.copyWith(
-            color: MogoColors.sageDark,
+            color: palette.sage,
             fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(height: 4),
-        Text(recipe.title, style: MogoTypography.h1),
+        Text(
+          recipe.title,
+          style: MogoTypography.h1.copyWith(color: palette.text),
+        ),
         const SizedBox(height: 6),
         Text(
           recipe.blurb,
-          style: MogoTypography.body.copyWith(color: MogoColors.textSecondary),
+          style: MogoTypography.body.copyWith(color: palette.textSecondary),
         ),
         if (recipe.source != null) ...[
           const SizedBox(height: 12),
@@ -161,9 +165,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             const Spacer(),
             Text(
               '${_checked.length} / ${ingredients.length} бэлэн',
-              style: MogoTypography.caption.copyWith(
-                color: MogoColors.sageDark,
-              ),
+              style: MogoTypography.caption.copyWith(color: palette.sage),
             ),
           ],
         ),
@@ -178,7 +180,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 _checked.remove(i);
               }
             }),
-            activeColor: MogoColors.sageDark,
+            activeColor: palette.sage,
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(ingredients[i].label, style: MogoTypography.label),
@@ -243,6 +245,7 @@ class _Fact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.only(right: 8),
@@ -251,7 +254,7 @@ class _Fact extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: MogoColors.coral, size: 18),
+              Icon(icon, color: palette.coral, size: 18),
               const SizedBox(height: 6),
               Text(title, style: MogoTypography.label),
               Text(detail, style: MogoTypography.caption),
@@ -276,13 +279,14 @@ class _RoundIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return IconButton(
       tooltip: tooltip,
       onPressed: onTap,
       icon: Icon(icon, size: 22),
       style: IconButton.styleFrom(
-        backgroundColor: MogoColors.sand,
-        foregroundColor: MogoColors.text,
+        backgroundColor: palette.sand,
+        foregroundColor: palette.text,
         minimumSize: const Size(48, 48),
         fixedSize: const Size(48, 48),
         tapTargetSize: MaterialTapTargetSize.padded,
@@ -306,6 +310,7 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -313,10 +318,10 @@ class _Step extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 16,
-            backgroundColor: MogoColors.coralSoft,
+            backgroundColor: palette.coralSoft,
             child: Text(
               index,
-              style: MogoTypography.label.copyWith(color: MogoColors.coral),
+              style: MogoTypography.label.copyWith(color: palette.coral),
             ),
           ),
           const SizedBox(width: 10),
@@ -324,11 +329,14 @@ class _Step extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('$title · $time', style: MogoTypography.label),
+                Text(
+                  '$title · $time',
+                  style: MogoTypography.label.copyWith(color: palette.text),
+                ),
                 Text(
                   body,
                   style: MogoTypography.body.copyWith(
-                    color: MogoColors.textSecondary,
+                    color: palette.textSecondary,
                   ),
                 ),
               ],

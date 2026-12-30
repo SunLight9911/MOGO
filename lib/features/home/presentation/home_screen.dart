@@ -4,7 +4,6 @@ import '../../../app/navigation/mogo_router.dart';
 import '../../../core/constants/mogo_copy.dart';
 import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/spacing/mogo_spacing.dart';
@@ -342,7 +341,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text(
                               'ЛХАГВА',
                               style: MogoTypography.caption.copyWith(
-                                color: MogoColors.coral,
+                                color: palette.coral,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w800,
                               ),

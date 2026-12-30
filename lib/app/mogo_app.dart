@@ -81,7 +81,11 @@ class _MogoAppState extends State<MogoApp> {
   Future<void> _finishOnboarding() async {
     final store = _store;
     if (store != null) {
-      await store.markOnboardingSeen();
+      try {
+        await store.markOnboardingSeen();
+      } catch (_) {
+        // A failed persist must not trap the cook on onboarding.
+      }
     }
     if (!mounted) {
       return;

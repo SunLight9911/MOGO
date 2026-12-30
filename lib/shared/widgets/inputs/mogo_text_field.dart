@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/spacing/mogo_spacing.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -42,11 +42,12 @@ class MogoTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
     final hasError = error != null && error!.isNotEmpty;
     const radius = MogoRadius.buttonAll;
-    const border = OutlineInputBorder(
+    final border = OutlineInputBorder(
       borderRadius: radius,
-      borderSide: BorderSide(color: MogoColors.border),
+      borderSide: BorderSide(color: palette.border),
     );
 
     return Column(
@@ -55,7 +56,7 @@ class MogoTextField extends StatelessWidget {
         if (label != null) ...[
           Text(
             label!,
-            style: MogoTypography.label.copyWith(color: MogoColors.text),
+            style: MogoTypography.label.copyWith(color: palette.text),
           ),
           const SizedBox(height: MogoSpacing.space8),
         ],
@@ -69,16 +70,16 @@ class MogoTextField extends StatelessWidget {
           onChanged: onChanged,
           onSubmitted: onSubmitted,
           style: MogoTypography.bodyLarge.copyWith(
-            color: enabled ? MogoColors.text : MogoColors.textMuted,
+            color: enabled ? palette.text : palette.textMuted,
           ),
-          cursorColor: MogoColors.coralDark,
+          cursorColor: palette.coral,
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: MogoTypography.bodyLarge.copyWith(
-              color: MogoColors.textMuted,
+              color: palette.textMuted,
             ),
             filled: true,
-            fillColor: enabled ? MogoColors.white : MogoColors.sand,
+            fillColor: enabled ? palette.card : palette.sand,
             isDense: false,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: MogoSpacing.space16,
@@ -97,29 +98,27 @@ class MogoTextField extends StatelessWidget {
             ),
             border: border,
             enabledBorder: border,
-            focusedBorder: const OutlineInputBorder(
+            focusedBorder: OutlineInputBorder(
               borderRadius: radius,
-              borderSide: BorderSide(color: MogoColors.coral, width: 1.5),
+              borderSide: BorderSide(color: palette.coral, width: 1.5),
             ),
-            disabledBorder: const OutlineInputBorder(
+            disabledBorder: OutlineInputBorder(
               borderRadius: radius,
-              borderSide: BorderSide(color: MogoColors.sand),
+              borderSide: BorderSide(color: palette.sand),
             ),
-            errorBorder: const OutlineInputBorder(
+            errorBorder: OutlineInputBorder(
               borderRadius: radius,
-              borderSide: BorderSide(color: MogoColors.error),
+              borderSide: BorderSide(color: palette.error),
             ),
-            focusedErrorBorder: const OutlineInputBorder(
+            focusedErrorBorder: OutlineInputBorder(
               borderRadius: radius,
-              borderSide: BorderSide(color: MogoColors.error, width: 1.5),
+              borderSide: BorderSide(color: palette.error, width: 1.5),
             ),
             errorText: hasError ? error : null,
-            errorStyle: MogoTypography.caption.copyWith(
-              color: MogoColors.error,
-            ),
+            errorStyle: MogoTypography.caption.copyWith(color: palette.error),
             helperText: hasError ? null : helper,
             helperStyle: MogoTypography.caption.copyWith(
-              color: MogoColors.textSecondary,
+              color: palette.textSecondary,
             ),
             floatingLabelBehavior: FloatingLabelBehavior.never,
           ),

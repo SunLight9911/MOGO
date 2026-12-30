@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/mogo_copy.dart';
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
 import '../../../core/theme/spacing/mogo_spacing.dart';
 import '../../../core/theme/typography/mogo_typography.dart';
@@ -167,48 +167,52 @@ class _MogoLabeledButton extends StatefulWidget {
 class _MogoLabeledButtonState extends State<_MogoLabeledButton> {
   bool _pressed = false;
 
-  _ButtonColors _colors({required bool enabled, required bool pressed}) {
+  _ButtonColors _colors({
+    required MogoPalette palette,
+    required bool enabled,
+    required bool pressed,
+  }) {
     if (!enabled) {
       return switch (widget.kind) {
-        _MogoButtonKind.text => const _ButtonColors(
+        _MogoButtonKind.text => _ButtonColors(
           background: Colors.transparent,
-          foreground: MogoColors.textMuted,
+          foreground: palette.textMuted,
         ),
-        _MogoButtonKind.outlined => const _ButtonColors(
-          background: MogoColors.white,
-          foreground: MogoColors.textMuted,
-          borderColor: MogoColors.sand,
+        _MogoButtonKind.outlined => _ButtonColors(
+          background: palette.card,
+          foreground: palette.textMuted,
+          borderColor: palette.sand,
         ),
-        _ => const _ButtonColors(
-          background: MogoColors.sand,
-          foreground: MogoColors.textMuted,
+        _ => _ButtonColors(
+          background: palette.sand,
+          foreground: palette.textMuted,
         ),
       };
     }
 
     return switch (widget.kind) {
       _MogoButtonKind.primary => _ButtonColors(
-        background: pressed ? MogoColors.coralDark : MogoColors.coral,
-        foreground: MogoColors.white,
+        background: palette.coral,
+        foreground: palette.onAccent,
       ),
       _MogoButtonKind.secondary => _ButtonColors(
         background: pressed
             ? Color.alphaBlend(
-                MogoColors.coral.withValues(alpha: 0.14),
-                MogoColors.coralSoft,
+                palette.coral.withValues(alpha: 0.14),
+                palette.coralSoft,
               )
-            : MogoColors.coralSoft,
-        foreground: MogoColors.coralDark,
+            : palette.coralSoft,
+        foreground: palette.coral,
       ),
       _MogoButtonKind.outlined => _ButtonColors(
-        background: pressed ? MogoColors.coralSoft : MogoColors.white,
-        foreground: pressed ? MogoColors.coralDark : MogoColors.text,
-        borderColor: pressed ? MogoColors.coral : MogoColors.border,
+        background: pressed ? palette.coralSoft : palette.card,
+        foreground: pressed ? palette.coral : palette.text,
+        borderColor: pressed ? palette.coral : palette.border,
         borderWidth: pressed ? 1.5 : 1,
       ),
       _MogoButtonKind.text => _ButtonColors(
-        background: pressed ? MogoColors.coralSoft : Colors.transparent,
-        foreground: MogoColors.coralDark,
+        background: pressed ? palette.coralSoft : Colors.transparent,
+        foreground: palette.coral,
       ),
     };
   }
@@ -217,7 +221,11 @@ class _MogoLabeledButtonState extends State<_MogoLabeledButton> {
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null && !widget.isLoading;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final colors = _colors(enabled: enabled, pressed: _pressed && enabled);
+    final colors = _colors(
+      palette: MogoPalette.of(context),
+      enabled: enabled,
+      pressed: _pressed && enabled,
+    );
     final minHeight = widget.kind == _MogoButtonKind.text ? 48.0 : 52.0;
     final horizontalPadding = widget.kind == _MogoButtonKind.text
         ? MogoSpacing.space12

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/colors/mogo_colors.dart';
+import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/spacing/mogo_spacing.dart';
 import 'mogo_app_bar.dart';
 
@@ -14,7 +14,7 @@ class MogoTabPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: MogoColors.cream,
+      backgroundColor: MogoPalette.of(context).background,
       appBar: MogoAppBar(title: title),
       body: Align(
         alignment: Alignment.topCenter,
