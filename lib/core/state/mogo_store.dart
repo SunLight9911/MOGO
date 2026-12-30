@@ -106,6 +106,7 @@ class MogoStore extends ChangeNotifier {
   /// Favorite saves run one after another. Each save reads [_favorites]
   /// when it starts, so a toggle of another recipe is not lost.
   Future<void> _favoriteQueue = Future<void>.value();
+  Future<void> _listQueue = Future<void>.value();
 
   List<MogoRecipe> get recipes => _recipes;
 
@@ -170,31 +171,35 @@ class MogoStore extends ChangeNotifier {
   List<MogoGroceryItem> get grocery =>
       List<MogoGroceryItem>.unmodifiable(_grocery);
 
-  Future<void> setGroceryChecked(int index, {required bool checked}) async {
-    if (index < 0 || index >= _grocery.length) {
-      return;
-    }
-    if (_grocery[index].checked == checked) {
-      return;
-    }
-    final next = List<MogoGroceryItem>.of(_grocery);
-    next[index] = next[index].copyWith(checked: checked);
-    await _repository.saveGrocery(next);
-    await _adoptGrocery();
-    notifyListeners();
+  Future<void> setGroceryChecked(int index, {required bool checked}) {
+    return _enqueueList(() async {
+      if (index < 0 || index >= _grocery.length) {
+        return;
+      }
+      if (_grocery[index].checked == checked) {
+        return;
+      }
+      final next = List<MogoGroceryItem>.of(_grocery);
+      next[index] = next[index].copyWith(checked: checked);
+      await _repository.saveGrocery(next);
+      await _adoptGrocery();
+      notifyListeners();
+    });
   }
 
   /// Clears every check. Rows stay on the list.
-  Future<void> uncheckAllGrocery() async {
-    if (!_grocery.any((item) => item.checked)) {
-      return;
-    }
-    final next = <MogoGroceryItem>[
-      for (final item in _grocery) item.copyWith(checked: false),
-    ];
-    await _repository.saveGrocery(next);
-    await _adoptGrocery();
-    notifyListeners();
+  Future<void> uncheckAllGrocery() {
+    return _enqueueList(() async {
+      if (!_grocery.any((item) => item.checked)) {
+        return;
+      }
+      final next = <MogoGroceryItem>[
+        for (final item in _grocery) item.copyWith(checked: false),
+      ];
+      await _repository.saveGrocery(next);
+      await _adoptGrocery();
+      notifyListeners();
+    });
   }
 
   /// Appends ingredients that are not already on the list.
@@ -202,45 +207,48 @@ class MogoStore extends ChangeNotifier {
   Future<int> addIngredientsToGrocery(
     List<MogoIngredient> ingredients, {
     required double factor,
-  }) async {
-    final present = <String>{
-      for (final item in _grocery)
-        if (item.origin != 'meal-plan') mogoCanonicalName(item.ingredientName),
-    };
-    final next = List<MogoGroceryItem>.of(_grocery);
-    var serial = _grocerySerial;
-    var added = 0;
-    for (final ingredient in ingredients) {
-      final key = mogoCanonicalName(ingredient.name);
-      if (key.isEmpty || !present.add(key)) {
-        continue;
-      }
-      next.add(
-        MogoGroceryItem(
-          id: 'grocery-added-${serial++}',
-          name: ingredient.label,
-          note: ingredient.note,
-          amount: MogoAmountLabel.line(
-            ingredient.amount * factor,
-            ingredient.unit,
-            name: key,
+  }) {
+    return _enqueueList(() async {
+      final present = <String>{
+        for (final item in _grocery)
+          if (item.origin != 'meal-plan')
+            mogoCanonicalName(item.ingredientName),
+      };
+      final next = List<MogoGroceryItem>.of(_grocery);
+      var serial = _grocerySerial;
+      var added = 0;
+      for (final ingredient in ingredients) {
+        final key = mogoCanonicalName(ingredient.name);
+        if (key.isEmpty || !present.add(key)) {
+          continue;
+        }
+        next.add(
+          MogoGroceryItem(
+            id: 'grocery-added-${serial++}',
+            name: ingredient.label,
+            note: ingredient.note,
+            amount: MogoAmountLabel.line(
+              ingredient.amount * factor,
+              ingredient.unit,
+              name: key,
+            ),
+            checked: false,
+            group: 'Жороос',
+            ingredientName: key,
+            origin: 'manual',
           ),
-          checked: false,
-          group: 'Жороос',
-          ingredientName: key,
-          origin: 'manual',
-        ),
-      );
-      added++;
-    }
-    if (added == 0) {
-      return 0;
-    }
-    await _repository.saveGrocery(next);
-    await _adoptGrocery();
-    _grocerySerial = serial;
-    notifyListeners();
-    return added;
+        );
+        added++;
+      }
+      if (added == 0) {
+        return 0;
+      }
+      await _repository.saveGrocery(next);
+      await _adoptGrocery();
+      _grocerySerial = serial;
+      notifyListeners();
+      return added;
+    });
   }
 
   List<MogoPantryItem> get pantry => List<MogoPantryItem>.unmodifiable(_pantry);
@@ -262,38 +270,54 @@ class MogoStore extends ChangeNotifier {
     required String label,
     required String detail,
     String? expiryLabel,
-  }) async {
-    final canonical = mogoCanonicalName(name);
-    if (canonical.isEmpty || pantryHas(canonical)) {
-      return false;
-    }
-    final item = MogoPantryItem(
-      id: 'pantry-$_pantrySerial',
-      name: canonical,
-      label: label.trim(),
-      detail: detail,
-      expiryLabel: expiryLabel,
-    );
-    final next = List<MogoPantryItem>.of(_pantry)..add(item);
-    await _repository.savePantry(next);
-    await _adoptPantry();
-    _pantrySerial++;
-    notifyListeners();
-    return true;
+  }) {
+    return _enqueueList(() async {
+      final canonical = mogoCanonicalName(name);
+      if (canonical.isEmpty || canonical.length > 80 || pantryHas(canonical)) {
+        return false;
+      }
+      final item = MogoPantryItem(
+        id: 'pantry-$_pantrySerial',
+        name: canonical,
+        label: label.trim(),
+        detail: detail,
+        expiryLabel: expiryLabel,
+      );
+      final next = List<MogoPantryItem>.of(_pantry)..add(item);
+      await _repository.savePantry(next);
+      await _adoptPantry();
+      _pantrySerial++;
+      notifyListeners();
+      return true;
+    });
   }
 
-  Future<void> removePantryIngredient(String name) async {
-    final canonical = mogoCanonicalName(name);
-    final next = <MogoPantryItem>[
-      for (final item in _pantry)
-        if (item.name != canonical) item,
-    ];
-    if (next.length == _pantry.length) {
-      return;
-    }
-    await _repository.savePantry(next);
-    await _adoptPantry();
-    notifyListeners();
+  Future<void> removePantryIngredient(String name) {
+    return _enqueueList(() async {
+      final canonical = mogoCanonicalName(name);
+      final next = <MogoPantryItem>[
+        for (final item in _pantry)
+          if (item.name != canonical) item,
+      ];
+      if (next.length == _pantry.length) {
+        return;
+      }
+      await _repository.savePantry(next);
+      await _adoptPantry();
+      notifyListeners();
+    });
+  }
+
+  Future<T> _enqueueList<T>(Future<T> Function() action) {
+    final gate = Completer<T>();
+    _listQueue = _listQueue.then((_) async {
+      try {
+        gate.complete(await action());
+      } catch (error, stackTrace) {
+        gate.completeError(error, stackTrace);
+      }
+    });
+    return gate.future;
   }
 
   MogoPantryCoverage pantryCoverage(String recipeId) {

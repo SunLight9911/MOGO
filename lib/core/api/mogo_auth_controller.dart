@@ -11,13 +11,19 @@ import 'mogo_token_store.dart';
 
 /// Signed-in session for a configured API. Local-only builds never create one.
 class MogoAuthController extends ChangeNotifier {
-  MogoAuthController({required this.client, required this.tokens, this.prefs});
+  MogoAuthController({
+    required this.client,
+    required this.tokens,
+    this.prefs,
+    this.onAccountDeleted,
+  });
 
   static const cachedUserKey = 'mogo.cached_user';
 
   final MogoApiClient client;
   final MogoTokenStore tokens;
   final SharedPreferences? prefs;
+  final Future<void> Function(String userId)? onAccountDeleted;
 
   MogoUser? _user;
   bool _busy = false;
@@ -122,10 +128,14 @@ class MogoAuthController extends ChangeNotifier {
     _message = null;
     notifyListeners();
     try {
+      final userId = _user?.id;
       await client.deleteCurrentUser();
       client.endSession();
       await tokens.clear();
       await _clearCachedUser();
+      if (userId != null) {
+        await onAccountDeleted?.call(userId);
+      }
       _user = null;
       _heldOffline = false;
       _busy = false;

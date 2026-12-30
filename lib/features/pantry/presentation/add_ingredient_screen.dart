@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/constants/mogo_copy.dart';
 import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
 import '../../../core/theme/colors/mogo_palette.dart';
@@ -93,6 +94,7 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
         const SizedBox(height: 14),
         TextField(
           controller: _name,
+          maxLength: 80,
           decoration: const InputDecoration(
             labelText: 'Орцын нэр',
             prefixIcon: Icon(Icons.restaurant_rounded),
@@ -194,6 +196,10 @@ class _AddIngredientScreenState extends State<AddIngredientScreen> {
             final name = _name.text.trim();
             if (name.isEmpty) {
               mogoToast(context, 'Орцын нэрээ оруулна уу.');
+              return;
+            }
+            if (name.length > 80) {
+              mogoToast(context, MogoCopy.pantryNameTooLong);
               return;
             }
             final added = await MogoStoreScope.read(context).addPantryItem(

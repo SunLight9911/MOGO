@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../api/mogo_api_mapping.dart';
 import 'mogo_memory_repository.dart';
 import 'mogo_prefs_repository.dart';
 import 'mogo_repository.dart';
@@ -29,33 +30,71 @@ class MogoNamespacedRepository implements MogoRepository {
     _owner = owner;
   }
 
-  /// Copies legacy [MogoPrefsRepository] keys into the guest namespace once.
-  Future<void> migrateLegacyGuestData() async {
+  /// Copies legacy [MogoPrefsRepository] keys into [userId] or guest, once.
+  ///
+  /// A restored session owns the upgrade copy. Logged-out installs keep it
+  /// in the guest namespace. Any legacy key is enough to start the copy.
+  Future<void> migrateLegacyData({String? userId}) async {
     if (_prefs.getBool(migratedKey) == true) {
       return;
     }
     final previous = _owner;
-    _owner = guestOwner;
-    if (!_prefs.containsKey(_key('favorites')) &&
-        _prefs.containsKey(MogoPrefsRepository.favoritesKey)) {
+    _owner = userId == null || userId.isEmpty ? guestOwner : userOwner(userId);
+    if (_hasLegacyData() && !_prefs.containsKey(_key('favorites'))) {
       await _copyLegacy();
     }
     _owner = previous;
     await _prefs.setBool(migratedKey, true);
   }
 
-  /// Seeds guest data from [source] when the guest namespace is still empty.
+  /// Seeds each missing guest collection from [source].
   Future<void> seedGuestFrom(MogoRepository source) async {
     final previous = _owner;
     _owner = guestOwner;
     if (!_prefs.containsKey(_key('favorites'))) {
       await saveFavorites(await source.loadFavorites());
+    }
+    if (!_prefs.containsKey(_key('grocery'))) {
       await saveGrocery(await source.loadGrocery());
+    }
+    if (!_prefs.containsKey(_key('pantry'))) {
       await savePantry(await source.loadPantry());
+    }
+    if (!_prefs.containsKey(_key('preferences'))) {
       await savePreferences(await source.loadPreferences());
-      await saveMealPlan(await source.loadMealPlan('1970-01-05'));
+    }
+    if (!_prefs.containsKey(_key('mealPlan'))) {
+      await saveMealPlan(await source.loadMealPlan(mogoWeekStart()));
     }
     _owner = previous;
+  }
+
+  /// Drops every guest list after it has been merged into an account.
+  Future<void> clearGuest() async {
+    final guest = view(guestOwner);
+    await guest.saveFavorites(<String>{});
+    await guest.saveGrocery(const <MogoGroceryItem>[]);
+    await guest.savePantry(const <MogoPantryItem>[]);
+    await guest.savePreferences(MogoPreferences.defaults);
+    await guest.saveMealPlan(MogoMealPlan.empty(mogoWeekStart()));
+  }
+
+  /// Removes one account's namespace. Queue keys are cleared by the caller.
+  Future<void> clearUser(String userId) async {
+    final prefix = 'mogo.ns.${userOwner(userId)}.';
+    for (final key in _prefs.getKeys().toList()) {
+      if (key.startsWith(prefix)) {
+        await _prefs.remove(key);
+      }
+    }
+  }
+
+  bool _hasLegacyData() {
+    return _prefs.containsKey(MogoPrefsRepository.favoritesKey) ||
+        _prefs.containsKey(MogoPrefsRepository.groceryKey) ||
+        _prefs.containsKey(MogoPrefsRepository.pantryKey) ||
+        _prefs.containsKey(MogoPrefsRepository.preferencesKey) ||
+        _prefs.containsKey(MogoPrefsRepository.mealPlanKey);
   }
 
   MogoNamespacedRepository view(String owner) {

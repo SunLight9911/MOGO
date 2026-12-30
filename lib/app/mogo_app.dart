@@ -92,8 +92,6 @@ class _MogoAppState extends State<MogoApp> {
         late final MogoSyncRepository createdSync;
         final prefs = await SharedPreferences.getInstance();
         final namespaced = MogoNamespacedRepository(prefs);
-        await namespaced.migrateLegacyGuestData();
-        await namespaced.seedGuestFrom(local);
         client = MogoApiClient(
           baseUrl: baseUrl,
           tokens: tokens,
@@ -107,6 +105,7 @@ class _MogoAppState extends State<MogoApp> {
           client: client,
           tokens: tokens,
           prefs: prefs,
+          onAccountDeleted: (userId) => createdSync.forgetUser(userId),
         );
         auth = createdAuth;
         createdSync = MogoSyncRepository(
@@ -122,6 +121,10 @@ class _MogoAppState extends State<MogoApp> {
           }
         });
         await auth.restore();
+        await namespaced.migrateLegacyData(userId: auth.user?.id);
+        if (auth.user == null) {
+          await namespaced.seedGuestFrom(local);
+        }
         repository = sync;
         if (auth.isLoggedIn && auth.user != null) {
           await sync.syncAfterLogin();

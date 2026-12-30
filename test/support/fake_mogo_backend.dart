@@ -22,6 +22,7 @@ class FakeMogoBackend {
   bool offline = false;
   int refreshCalls = 0;
   int authorizedCalls = 0;
+  int delayMs = 0;
   String accountId = FakeMogoBackend.defaultUserId;
 
   final Set<String> favorites = <String>{};
@@ -101,6 +102,9 @@ class FakeMogoBackend {
       return _error(401, 'unauthorized', 'Authentication is required.');
     }
     authorizedCalls++;
+    if (delayMs > 0) {
+      await Future<void>.delayed(Duration(milliseconds: delayMs));
+    }
 
     if (path == '/v1/users/me' && method == 'GET') {
       return _json(200, _user());
@@ -136,6 +140,19 @@ class FakeMogoBackend {
     }
     if (path == '/v1/grocery-items' && method == 'POST') {
       final body = _body(request);
+      final duplicate = grocery.any(
+        (item) =>
+            item['origin'] == 'manual' &&
+            item['ingredientName'] == body['ingredientName'] &&
+            item['unit'] == body['unit'],
+      );
+      if (duplicate) {
+        return _error(
+          409,
+          'conflict',
+          'The request conflicts with stored state.',
+        );
+      }
       final row = <String, Object?>{
         'id': _uuid(),
         'name': body['name'],
@@ -168,6 +185,10 @@ class FakeMogoBackend {
     }
     if (path == '/v1/pantry-items' && method == 'POST') {
       final body = _body(request);
+      final name = '${body['name'] ?? ''}';
+      if (name.isEmpty || name.length > 80) {
+        return _error(400, 'validation_error', 'Pantry name is invalid.');
+      }
       final row = <String, Object?>{
         'id': _uuid(),
         'name': body['name'],

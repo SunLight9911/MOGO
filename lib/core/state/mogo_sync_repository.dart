@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/mogo_api_client.dart';
 import '../api/mogo_api_exception.dart';
 import '../api/mogo_api_mapping.dart';
+import '../api/mogo_api_models.dart';
 import '../api/mogo_auth_controller.dart';
 import '../constants/mogo_copy.dart';
 import 'mogo_namespaced_repository.dart';
@@ -32,6 +35,8 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
 
   String? _offlineMessage;
   int _opSerial = 0;
+  int _epoch = 0;
+  Future<void> _mutex = Future<void>.value();
 
   String? get offlineMessage => _offlineMessage;
 
@@ -40,6 +45,7 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
   static String migrationKey(String userId) => 'mogo.guest_merged.$userId';
 
   Future<void> activateGuest() async {
+    _epoch++;
     store.activate(MogoNamespacedRepository.guestOwner);
   }
 
@@ -47,60 +53,42 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     store.activate(MogoNamespacedRepository.userOwner(userId));
   }
 
-  Future<void> syncAfterLogin() async {
-    final user = auth.user;
-    if (!auth.isLoggedIn || user == null) {
-      return;
-    }
-    await activateUser(user.id);
-    try {
-      await _mergeGuestOnce(user.id);
-      await flushQueue();
-      if (_queue(user.id).load().isEmpty) {
-        await pullAll();
+  Future<void> syncAfterLogin() {
+    return _serialized(() async {
+      final user = auth.user;
+      if (!auth.isLoggedIn || user == null) {
+        return;
       }
-      _clearOffline();
-    } on MogoApiException catch (error) {
-      _markOffline(error);
-    }
+      final session = _capture(user.id);
+      await activateUser(user.id);
+      try {
+        await _mergeGuestOnce(session);
+        if (!_alive(session)) {
+          return;
+        }
+        await _flushLocked(session);
+        if (_alive(session) && _queue(session.userId).load().isEmpty) {
+          await _pullLocked(session);
+        }
+        if (_alive(session)) {
+          _clearOffline();
+        }
+      } on MogoApiException catch (error) {
+        if (_alive(session)) {
+          _markRetryable(error);
+        }
+      }
+    });
   }
 
-  Future<void> pullAll() async {
-    if (!auth.isLoggedIn || auth.user == null) {
-      return;
-    }
-    await localFavoritesFromServer();
-    await localGroceryFromServer();
-    await localPantryFromServer();
-    await store.savePreferences(
-      preferencesFromRemote(await client.getPreferences()),
-    );
-    final weekStart = mogoWeekStart();
-    await store.saveMealPlan(
-      mealPlanFromRemote(await client.getMealPlan(weekStart)),
-    );
-  }
-
-  Future<void> localFavoritesFromServer() async {
-    await store.saveFavorites(await client.listFavoriteIds());
-  }
-
-  Future<void> localGroceryFromServer() async {
-    await store.saveGrocery(
-      mogoCanonicalGrocery(<MogoGroceryItem>[
-        for (final item in await client.listGroceryItems())
-          groceryFromRemote(item),
-      ]),
-    );
-  }
-
-  Future<void> localPantryFromServer() async {
-    await store.savePantry(
-      mogoCanonicalPantry(<MogoPantryItem>[
-        for (final item in await client.listPantryItems())
-          pantryFromRemote(item),
-      ]),
-    );
+  Future<void> pullAll() {
+    return _serialized(() async {
+      final user = auth.user;
+      if (!auth.isLoggedIn || user == null) {
+        return;
+      }
+      await _pullLocked(_capture(user.id));
+    });
   }
 
   @override
@@ -110,20 +98,27 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
   }
 
   @override
-  Future<void> saveFavorites(Set<String> ids) async {
-    await _ensureOwner();
-    final previous = await store.loadFavorites();
-    await store.saveFavorites(ids);
-    if (!_canQueue) {
-      return;
-    }
-    for (final id in ids.difference(previous)) {
-      await _enqueue('favorite.add', <String, Object?>{'recipeId': id});
-    }
-    for (final id in previous.difference(ids)) {
-      await _enqueue('favorite.remove', <String, Object?>{'recipeId': id});
-    }
-    await _flushOrMarkOffline();
+  Future<void> saveFavorites(Set<String> ids) {
+    return _serialized(() async {
+      await _ensureOwner();
+      final previous = await store.loadFavorites();
+      await store.saveFavorites(ids);
+      final session = _sessionOrNull();
+      if (session == null) {
+        return;
+      }
+      for (final id in ids.difference(previous)) {
+        await _enqueue(session.userId, 'favorite.add', <String, Object?>{
+          'recipeId': id,
+        });
+      }
+      for (final id in previous.difference(ids)) {
+        await _enqueue(session.userId, 'favorite.remove', <String, Object?>{
+          'recipeId': id,
+        });
+      }
+      await _flushOrMark(session);
+    });
   }
 
   @override
@@ -133,36 +128,49 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
   }
 
   @override
-  Future<void> saveGrocery(List<MogoGroceryItem> items) async {
-    await _ensureOwner();
-    final previous = await store.loadGrocery();
-    final next = mogoCanonicalGrocery(items);
-    await store.saveGrocery(next);
-    if (!_canQueue) {
-      return;
-    }
-    final previousById = <String, MogoGroceryItem>{
-      for (final item in previous) item.id: item,
-    };
-    final nextIds = <String>{for (final item in next) item.id};
-    for (final item in next) {
-      final before = previousById[item.id];
-      if (before == null) {
-        await _enqueue('grocery.create', _groceryPayload(item));
-      } else if (before.checked != item.checked ||
-          before.name != item.name ||
-          before.note != item.note ||
-          before.amount != item.amount ||
-          before.group != item.group) {
-        await _enqueue('grocery.update', _groceryPayload(item));
+  Future<void> saveGrocery(List<MogoGroceryItem> items) {
+    return _serialized(() async {
+      await _ensureOwner();
+      final previous = await store.loadGrocery();
+      final next = mogoCanonicalGrocery(items);
+      await store.saveGrocery(next);
+      final session = _sessionOrNull();
+      if (session == null) {
+        return;
       }
-    }
-    for (final item in previous) {
-      if (!nextIds.contains(item.id)) {
-        await _enqueue('grocery.delete', <String, Object?>{'id': item.id});
+      final previousById = <String, MogoGroceryItem>{
+        for (final item in previous) item.id: item,
+      };
+      final nextIds = <String>{for (final item in next) item.id};
+      for (final item in next) {
+        final before = previousById[item.id];
+        if (before == null) {
+          await _enqueue(
+            session.userId,
+            'grocery.create',
+            _groceryPayload(item),
+          );
+        } else if (before.checked != item.checked ||
+            before.name != item.name ||
+            before.note != item.note ||
+            before.amount != item.amount ||
+            before.group != item.group) {
+          await _enqueue(
+            session.userId,
+            'grocery.update',
+            _groceryPayload(item),
+          );
+        }
       }
-    }
-    await _flushOrMarkOffline();
+      for (final item in previous) {
+        if (!nextIds.contains(item.id)) {
+          await _enqueue(session.userId, 'grocery.delete', <String, Object?>{
+            'id': item.id,
+          });
+        }
+      }
+      await _flushOrMark(session);
+    });
   }
 
   @override
@@ -172,29 +180,34 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
   }
 
   @override
-  Future<void> savePantry(List<MogoPantryItem> items) async {
-    await _ensureOwner();
-    final previous = await store.loadPantry();
-    final next = mogoCanonicalPantry(items);
-    await store.savePantry(next);
-    if (!_canQueue) {
-      return;
-    }
-    final previousById = <String, MogoPantryItem>{
-      for (final item in previous) item.id: item,
-    };
-    final nextIds = <String>{for (final item in next) item.id};
-    for (final item in next) {
-      if (!previousById.containsKey(item.id)) {
-        await _enqueue('pantry.create', _pantryPayload(item));
+  Future<void> savePantry(List<MogoPantryItem> items) {
+    return _serialized(() async {
+      await _ensureOwner();
+      final previous = await store.loadPantry();
+      final next = mogoCanonicalPantry(items);
+      await store.savePantry(next);
+      final session = _sessionOrNull();
+      if (session == null) {
+        return;
       }
-    }
-    for (final item in previous) {
-      if (!nextIds.contains(item.id)) {
-        await _enqueue('pantry.delete', <String, Object?>{'id': item.id});
+      final previousById = <String, MogoPantryItem>{
+        for (final item in previous) item.id: item,
+      };
+      final nextIds = <String>{for (final item in next) item.id};
+      for (final item in next) {
+        if (!previousById.containsKey(item.id)) {
+          await _enqueue(session.userId, 'pantry.create', _pantryPayload(item));
+        }
       }
-    }
-    await _flushOrMarkOffline();
+      for (final item in previous) {
+        if (!nextIds.contains(item.id)) {
+          await _enqueue(session.userId, 'pantry.delete', <String, Object?>{
+            'id': item.id,
+          });
+        }
+      }
+      await _flushOrMark(session);
+    });
   }
 
   @override
@@ -204,17 +217,21 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
   }
 
   @override
-  Future<void> savePreferences(MogoPreferences preferences) async {
-    await _ensureOwner();
-    await store.savePreferences(preferences);
-    if (!_canQueue) {
-      return;
-    }
-    await _enqueue(
-      'preferences.replace',
-      preferencesToRemote(preferences).toJson(),
-    );
-    await _flushOrMarkOffline();
+  Future<void> savePreferences(MogoPreferences preferences) {
+    return _serialized(() async {
+      await _ensureOwner();
+      await store.savePreferences(preferences);
+      final session = _sessionOrNull();
+      if (session == null) {
+        return;
+      }
+      await _enqueue(
+        session.userId,
+        'preferences.replace',
+        preferencesToRemote(preferences).toJson(),
+      );
+      await _flushOrMark(session);
+    });
   }
 
   @override
@@ -232,20 +249,74 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
   }
 
   @override
-  Future<void> saveMealPlan(MogoMealPlan plan) async {
-    await _ensureOwner();
-    await store.saveMealPlan(plan);
-    if (!_canQueue) {
-      return;
-    }
-    await _enqueue('mealPlan.replace', <String, Object?>{
-      'weekStart': plan.weekStart,
-      ...mealPlanWriteBody(plan),
+  Future<void> saveMealPlan(MogoMealPlan plan) {
+    return _serialized(() async {
+      await _ensureOwner();
+      await store.saveMealPlan(plan);
+      final session = _sessionOrNull();
+      if (session == null) {
+        return;
+      }
+      await _enqueue(session.userId, 'mealPlan.replace', <String, Object?>{
+        'weekStart': plan.weekStart,
+        ...mealPlanWriteBody(plan),
+      });
+      await _flushOrMark(session);
     });
-    await _flushOrMarkOffline();
   }
 
-  bool get _canQueue => auth.isLoggedIn && auth.user != null;
+  /// Sends queued ops in order. Accepted ops are removed from the latest queue.
+  Future<void> flushQueue() {
+    return _serialized(() async {
+      final session = _sessionOrNull();
+      if (session == null) {
+        return;
+      }
+      await _flushLocked(session);
+    });
+  }
+
+  Future<void> _pullLocked(_SyncSession session) async {
+    if (!_alive(session)) {
+      return;
+    }
+    final view = _view(session.userId);
+    final favorites = await client.listFavoriteIds();
+    if (!_alive(session)) {
+      return;
+    }
+    await view.saveFavorites(favorites);
+
+    final grocery = mogoCanonicalGrocery(<MogoGroceryItem>[
+      for (final item in await client.listGroceryItems())
+        groceryFromRemote(item),
+    ]);
+    if (!_alive(session)) {
+      return;
+    }
+    await view.saveGrocery(grocery);
+
+    final pantry = mogoCanonicalPantry(<MogoPantryItem>[
+      for (final item in await client.listPantryItems()) pantryFromRemote(item),
+    ]);
+    if (!_alive(session)) {
+      return;
+    }
+    await view.savePantry(pantry);
+
+    final preferences = preferencesFromRemote(await client.getPreferences());
+    if (!_alive(session)) {
+      return;
+    }
+    await view.savePreferences(preferences);
+
+    final weekStart = mogoWeekStart();
+    final plan = mealPlanFromRemote(await client.getMealPlan(weekStart));
+    if (!_alive(session)) {
+      return;
+    }
+    await view.saveMealPlan(plan);
+  }
 
   Future<void> _ensureOwner() async {
     final user = auth.user;
@@ -258,8 +329,34 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
 
   MogoSyncQueue _queue(String userId) => MogoSyncQueue(prefs, userId);
 
-  Future<void> _enqueue(String type, Map<String, Object?> payload) async {
-    final userId = auth.user!.id;
+  MogoIdMap _ids(String userId) => MogoIdMap(prefs, userId);
+
+  MogoNamespacedRepository _view(String userId) {
+    return store.view(MogoNamespacedRepository.userOwner(userId));
+  }
+
+  _SyncSession _capture(String userId) =>
+      _SyncSession(userId: userId, epoch: _epoch);
+
+  _SyncSession? _sessionOrNull() {
+    final user = auth.user;
+    if (!auth.isLoggedIn || user == null) {
+      return null;
+    }
+    return _capture(user.id);
+  }
+
+  bool _alive(_SyncSession session) {
+    return auth.isLoggedIn &&
+        auth.user?.id == session.userId &&
+        _epoch == session.epoch;
+  }
+
+  Future<void> _enqueue(
+    String userId,
+    String type,
+    Map<String, Object?> payload,
+  ) async {
     _opSerial++;
     await _queue(userId).enqueue(
       MogoSyncOp(
@@ -270,33 +367,44 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     );
   }
 
-  Future<void> _flushOrMarkOffline() async {
+  Future<void> _flushOrMark(_SyncSession session) async {
     try {
-      await flushQueue();
-      _clearOffline();
+      await _flushLocked(session);
+      if (_alive(session)) {
+        _clearOffline();
+      }
     } on MogoApiException catch (error) {
-      _markOffline(error);
+      if (_alive(session)) {
+        _markRetryable(error);
+      }
     }
   }
 
-  /// Sends queued ops in order. Accepted ops are removed. The rest stay.
-  Future<void> flushQueue() async {
-    final user = auth.user;
-    if (user == null) {
-      return;
-    }
-    final queue = _queue(user.id);
-    final ops = queue.load();
-    while (ops.isNotEmpty) {
+  Future<void> _flushLocked(_SyncSession session) async {
+    final queue = _queue(session.userId);
+    while (_alive(session)) {
+      final ops = queue.load();
+      if (ops.isEmpty) {
+        return;
+      }
       final op = ops.first;
       try {
-        await _apply(op);
-        ops.removeAt(0);
-        await queue.save(ops);
+        await _apply(session, op);
+        if (!_alive(session)) {
+          return;
+        }
+        await queue.remove(op.id);
       } on MogoApiException catch (error) {
-        if (error.statusCode == 404 || error.statusCode == 409) {
-          ops.removeAt(0);
-          await queue.save(ops);
+        if (_isPermanent(error)) {
+          await MogoDeadLetter(
+            prefs,
+            session.userId,
+          ).add(op, statusCode: error.statusCode);
+          await queue.remove(op.id);
+          if (_alive(session)) {
+            _offlineMessage = MogoCopy.syncSkipped;
+            notifyListeners();
+          }
           continue;
         }
         rethrow;
@@ -304,62 +412,48 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     }
   }
 
-  Future<void> _apply(MogoSyncOp op) async {
+  Future<void> _apply(_SyncSession session, MogoSyncOp op) async {
+    if (!_alive(session)) {
+      return;
+    }
     switch (op.type) {
       case 'favorite.add':
         await client.addFavorite('${op.payload['recipeId']}');
       case 'favorite.remove':
         await client.removeFavorite('${op.payload['recipeId']}');
       case 'grocery.create':
-        final created = await client.createGroceryItem(
-          _groceryWriteFromPayload(op.payload),
-        );
-        await _replaceGroceryId(
-          '${op.payload['id']}',
-          groceryFromRemote(created),
-        );
-        await _rewriteQueuedIds(
-          '${op.payload['id']}',
-          created.id,
-          types: const <String>{'grocery.update', 'grocery.delete'},
-        );
+        await _createGrocery(session, op);
       case 'grocery.update':
-        final id = '${op.payload['id']}';
-        if (mogoIsUuid(id)) {
-          await client.updateGroceryItem(id, <String, Object?>{
-            'name': op.payload['name'],
-            'note': op.payload['note'],
-            'amount': op.payload['amount'],
-            'checked': op.payload['checked'] == true,
-            'group': op.payload['group'],
-          });
+        final id = _resolvedId(session.userId, '${op.payload['id']}');
+        if (!mogoIsUuid(id)) {
+          throw MogoApiException.http(
+            statusCode: 422,
+            code: 'unmapped_id',
+            message: 'Grocery id is not mapped.',
+          );
         }
+        await client.updateGroceryItem(id, <String, Object?>{
+          'name': op.payload['name'],
+          'note': op.payload['note'],
+          'amount': op.payload['amount'],
+          'checked': op.payload['checked'] == true,
+          'group': op.payload['group'],
+        });
       case 'grocery.delete':
-        final id = '${op.payload['id']}';
+        final id = _resolvedId(session.userId, '${op.payload['id']}');
         if (mogoIsUuid(id)) {
           await client.deleteGroceryItem(id);
         }
       case 'pantry.create':
-        final created = await client.createPantryItem(
-          _pantryWriteFromPayload(op.payload),
-        );
-        await _replacePantryId(
-          '${op.payload['id']}',
-          pantryFromRemote(created),
-        );
-        await _rewriteQueuedIds(
-          '${op.payload['id']}',
-          created.id,
-          types: const <String>{'pantry.delete'},
-        );
+        await _createPantry(session, op);
       case 'pantry.delete':
-        final id = '${op.payload['id']}';
+        final id = _resolvedId(session.userId, '${op.payload['id']}');
         if (mogoIsUuid(id)) {
           await client.deletePantryItem(id);
         }
       case 'preferences.replace':
         await client.replacePreferences(
-          preferencesToRemote(await store.loadPreferences()),
+          MogoRemotePreferences.fromJson(op.payload),
         );
       case 'mealPlan.replace':
         final weekStart = '${op.payload['weekStart']}';
@@ -367,48 +461,200 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
           weekStart,
           <String, Object?>{'days': op.payload['days']},
         );
-        await store.saveMealPlan(mealPlanFromRemote(stored));
+        if (!_alive(session)) {
+          return;
+        }
+        await _view(session.userId).saveMealPlan(mealPlanFromRemote(stored));
     }
   }
 
-  Future<void> _mergeGuestOnce(String userId) async {
-    if (prefs.getBool(migrationKey(userId)) == true) {
+  Future<void> _createGrocery(_SyncSession session, MogoSyncOp op) async {
+    final clientId = '${op.payload['id']}';
+    MogoRemoteGroceryItem created;
+    try {
+      created = await client.createGroceryItem(
+        _groceryWriteFromPayload(op.payload),
+      );
+    } on MogoApiException catch (error) {
+      if (error.statusCode != 409) {
+        rethrow;
+      }
+      final existing = await _findGrocery(op.payload);
+      if (existing == null) {
+        rethrow;
+      }
+      created = existing;
+    }
+    if (!_alive(session)) {
+      await _rememberId(session.userId, clientId, created.id);
       return;
     }
-    final guest = store.view(MogoNamespacedRepository.guestOwner);
-    final userFavorites = await store.loadFavorites();
-    for (final id in await guest.loadFavorites()) {
-      if (userFavorites.add(id)) {
-        await _enqueue('favorite.add', <String, Object?>{'recipeId': id});
+    await _rememberId(session.userId, clientId, created.id);
+    await _replaceGroceryId(
+      session.userId,
+      clientId,
+      groceryFromRemote(created),
+    );
+    await _queue(session.userId).rewriteIds(
+      clientId,
+      created.id,
+      types: const <String>{'grocery.update', 'grocery.delete'},
+    );
+  }
+
+  Future<void> _createPantry(_SyncSession session, MogoSyncOp op) async {
+    final clientId = '${op.payload['id']}';
+    final name = mogoCanonicalName('${op.payload['name']}');
+    if (name.isEmpty || name.length > 80) {
+      throw MogoApiException.http(
+        statusCode: 400,
+        code: 'validation_error',
+        message: 'Pantry name is invalid.',
+      );
+    }
+    final existing = await _findPantry(name);
+    final MogoRemotePantryItem created;
+    if (existing != null) {
+      created = existing;
+    } else {
+      created = await client.createPantryItem(
+        _pantryWriteFromPayload(op.payload),
+      );
+    }
+    if (!_alive(session)) {
+      await _rememberId(session.userId, clientId, created.id);
+      return;
+    }
+    await _rememberId(session.userId, clientId, created.id);
+    await _replacePantryId(session.userId, clientId, pantryFromRemote(created));
+    await _queue(
+      session.userId,
+    ).rewriteIds(clientId, created.id, types: const <String>{'pantry.delete'});
+  }
+
+  Future<MogoRemoteGroceryItem?> _findGrocery(
+    Map<String, Object?> payload,
+  ) async {
+    final want = mogoGroceryDedupeKey(
+      MogoGroceryItem(
+        id: '${payload['id']}',
+        name: '${payload['name']}',
+        note: '${payload['note'] ?? ''}',
+        amount: '${payload['amount']}',
+        checked: payload['checked'] == true,
+        group: '${payload['group']}',
+        ingredientName: '${payload['ingredientName'] ?? payload['name']}',
+        origin: payload['origin'] is String
+            ? payload['origin']! as String
+            : 'manual',
+        planWeek: payload['planWeek'] as String?,
+        unit: payload['unit'] as String?,
+      ),
+    );
+    for (final item in await client.listGroceryItems()) {
+      if (mogoGroceryDedupeKey(groceryFromRemote(item)) == want) {
+        return item;
       }
     }
-    await store.saveFavorites(userFavorites);
+    return null;
+  }
 
-    final userGrocery = List<MogoGroceryItem>.of(await store.loadGrocery());
+  Future<MogoRemotePantryItem?> _findPantry(String name) async {
+    for (final item in await client.listPantryItems()) {
+      if (mogoCanonicalName(item.name) == name) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _rememberId(
+    String userId,
+    String clientId,
+    String serverId,
+  ) async {
+    if (clientId == serverId) {
+      return;
+    }
+    await _ids(userId).put(clientId, serverId);
+  }
+
+  String _resolvedId(String userId, String id) => _ids(userId).resolve(id);
+
+  Future<void> _mergeGuestOnce(_SyncSession session) async {
+    if (prefs.getBool(migrationKey(session.userId)) == true) {
+      return;
+    }
+    if (!_alive(session)) {
+      return;
+    }
+    final view = _view(session.userId);
+    final guest = store.view(MogoNamespacedRepository.guestOwner);
+
+    final serverFavorites = await client.listFavoriteIds();
+    if (!_alive(session)) {
+      return;
+    }
+    final userFavorites = <String>{
+      ...await view.loadFavorites(),
+      ...serverFavorites,
+    };
+    for (final id in await guest.loadFavorites()) {
+      if (userFavorites.add(id)) {
+        await _enqueue(session.userId, 'favorite.add', <String, Object?>{
+          'recipeId': id,
+        });
+      }
+    }
+    await view.saveFavorites(userFavorites);
+
+    final serverGrocery = <MogoGroceryItem>[
+      for (final item in await client.listGroceryItems())
+        groceryFromRemote(item),
+    ];
+    if (!_alive(session)) {
+      return;
+    }
+    final userGrocery = List<MogoGroceryItem>.of(<MogoGroceryItem>[
+      ...await view.loadGrocery(),
+      ...serverGrocery,
+    ]);
     final groceryKeys = <String>{
       for (final item in userGrocery) mogoGroceryDedupeKey(item),
     };
     for (final item in await guest.loadGrocery()) {
       if (groceryKeys.add(mogoGroceryDedupeKey(item))) {
         userGrocery.add(item);
-        await _enqueue('grocery.create', _groceryPayload(item));
+        await _enqueue(session.userId, 'grocery.create', _groceryPayload(item));
       }
     }
-    await store.saveGrocery(userGrocery);
+    await view.saveGrocery(mogoCanonicalGrocery(userGrocery));
 
-    final userPantry = List<MogoPantryItem>.of(await store.loadPantry());
+    final serverPantry = <MogoPantryItem>[
+      for (final item in await client.listPantryItems()) pantryFromRemote(item),
+    ];
+    if (!_alive(session)) {
+      return;
+    }
+    final userPantry = List<MogoPantryItem>.of(<MogoPantryItem>[
+      ...await view.loadPantry(),
+      ...serverPantry,
+    ]);
     final pantryKeys = <String>{
       for (final item in userPantry) mogoCanonicalName(item.name),
     };
     for (final item in await guest.loadPantry()) {
       if (pantryKeys.add(mogoCanonicalName(item.name))) {
         userPantry.add(item);
-        await _enqueue('pantry.create', _pantryPayload(item));
+        await _enqueue(session.userId, 'pantry.create', _pantryPayload(item));
       }
     }
-    await store.savePantry(userPantry);
+    await view.savePantry(mogoCanonicalPantry(userPantry));
 
     final remotePreferences = await client.getPreferences();
+    if (!_alive(session)) {
+      return;
+    }
     final serverPreferencesEmpty =
         remotePreferences.cuisines.isEmpty &&
         remotePreferences.diets.isEmpty &&
@@ -417,8 +663,9 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     final guestPreferences = await guest.loadPreferences();
     if (serverPreferencesEmpty &&
         guestPreferences != MogoPreferences.defaults) {
-      await store.savePreferences(guestPreferences);
+      await view.savePreferences(guestPreferences);
       await _enqueue(
+        session.userId,
         'preferences.replace',
         preferencesToRemote(guestPreferences).toJson(),
       );
@@ -426,6 +673,9 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
 
     final weekStart = mogoWeekStart();
     final remotePlan = mealPlanFromRemote(await client.getMealPlan(weekStart));
+    if (!_alive(session)) {
+      return;
+    }
     final guestPlan = await guest.loadMealPlan(weekStart);
     if (!guestPlan.isEmpty) {
       final mergedSlots = <MogoMealSlot>[...remotePlan.slots];
@@ -441,55 +691,50 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
       }
       if (mergedSlots.length != remotePlan.slots.length) {
         final merged = MogoMealPlan(weekStart: weekStart, slots: mergedSlots);
-        await store.saveMealPlan(merged);
-        await _enqueue('mealPlan.replace', <String, Object?>{
+        await view.saveMealPlan(merged);
+        await _enqueue(session.userId, 'mealPlan.replace', <String, Object?>{
           'weekStart': merged.weekStart,
           ...mealPlanWriteBody(merged),
         });
       }
     }
 
-    await prefs.setBool(migrationKey(userId), true);
+    if (_alive(session)) {
+      await prefs.setBool(migrationKey(session.userId), true);
+      await store.clearGuest();
+    }
   }
 
-  Future<void> _rewriteQueuedIds(
-    String from,
-    String to, {
-    required Set<String> types,
-  }) async {
-    final userId = auth.user?.id;
-    if (userId == null || from == to) {
-      return;
-    }
-    final queue = _queue(userId);
-    final ops = queue.load();
-    await queue.save(<MogoSyncOp>[
-      for (final op in ops)
-        if (types.contains(op.type) && op.payload['id'] == from)
-          MogoSyncOp(
-            id: op.id,
-            type: op.type,
-            payload: <String, Object?>{...op.payload, 'id': to},
-          )
-        else
-          op,
-    ]);
+  /// Drops a deleted account's lists, queue, id map, and dead letters.
+  Future<void> forgetUser(String userId) async {
+    await store.clearUser(userId);
+    await prefs.remove(_queue(userId).key);
+    await prefs.remove(_ids(userId).key);
+    await prefs.remove(MogoDeadLetter(prefs, userId).key);
+    await prefs.remove(migrationKey(userId));
   }
 
   Future<void> _replaceGroceryId(
+    String userId,
     String localId,
     MogoGroceryItem created,
   ) async {
-    final items = await store.loadGrocery();
-    await store.saveGrocery(<MogoGroceryItem>[
+    final view = _view(userId);
+    final items = await view.loadGrocery();
+    await view.saveGrocery(<MogoGroceryItem>[
       for (final item in items)
         if (item.id == localId) created else item,
     ]);
   }
 
-  Future<void> _replacePantryId(String localId, MogoPantryItem created) async {
-    final items = await store.loadPantry();
-    await store.savePantry(<MogoPantryItem>[
+  Future<void> _replacePantryId(
+    String userId,
+    String localId,
+    MogoPantryItem created,
+  ) async {
+    final view = _view(userId);
+    final items = await view.loadPantry();
+    await view.savePantry(<MogoPantryItem>[
       for (final item in items)
         if (item.id == localId) created else item,
     ]);
@@ -551,11 +796,27 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     );
   }
 
-  void _markOffline(MogoApiException error) {
+  bool _isPermanent(MogoApiException error) {
+    if (error.offline) {
+      return false;
+    }
+    final status = error.statusCode;
+    if (status == null) {
+      return false;
+    }
+    if (status == 401 || status == 408 || status == 429 || status >= 500) {
+      return false;
+    }
+    return status >= 400;
+  }
+
+  void _markRetryable(MogoApiException error) {
     if (!error.offline &&
         error.statusCode != null &&
         error.statusCode! < 500 &&
-        error.statusCode != 401) {
+        error.statusCode != 401 &&
+        error.statusCode != 408 &&
+        error.statusCode != 429) {
       return;
     }
     _offlineMessage = MogoCopy.offlineBanner;
@@ -569,4 +830,18 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     _offlineMessage = null;
     notifyListeners();
   }
+
+  Future<T> _serialized<T>(Future<T> Function() action) {
+    final previous = _mutex;
+    final gate = Completer<void>();
+    _mutex = gate.future;
+    return previous.then((_) => action()).whenComplete(gate.complete);
+  }
+}
+
+class _SyncSession {
+  const _SyncSession({required this.userId, required this.epoch});
+
+  final String userId;
+  final int epoch;
 }

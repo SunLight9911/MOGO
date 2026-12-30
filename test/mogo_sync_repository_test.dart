@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mogo/core/api/mogo_api_client.dart';
 import 'package:mogo/core/api/mogo_auth_controller.dart';
 import 'package:mogo/core/api/mogo_token_store.dart';
+import 'package:mogo/core/api/mogo_api_mapping.dart';
 import 'package:mogo/core/state/mogo_memory_repository.dart';
+import 'package:mogo/core/state/mogo_prefs_repository.dart';
 import 'package:mogo/core/state/mogo_namespaced_repository.dart';
 import 'package:mogo/core/state/mogo_sync_queue.dart';
 import 'package:mogo/core/state/mogo_sync_repository.dart';
@@ -31,7 +33,12 @@ void main() {
       tokens: tokens,
       httpClient: backend.client,
     );
-    auth = MogoAuthController(client: client, tokens: tokens, prefs: prefs);
+    auth = MogoAuthController(
+      client: client,
+      tokens: tokens,
+      prefs: prefs,
+      onAccountDeleted: (userId) => sync.forgetUser(userId),
+    );
     sync = MogoSyncRepository(
       store: store,
       client: client,
@@ -176,7 +183,7 @@ void main() {
       await sync.saveFavorites(<String>{'bansh', 'tsuivan', 'khorkhoghome'});
       await auth.logout();
       await sync.activateGuest();
-      expect(await sync.loadFavorites(), <String>{'bansh'});
+      expect(await sync.loadFavorites(), isEmpty);
 
       backend.offline = false;
       await auth.login(email: backend.email, password: backend.password);
@@ -192,14 +199,14 @@ void main() {
     await sync.syncAfterLogin();
     await auth.logout();
     await sync.activateGuest();
-    await sync.saveFavorites(<String>{'bansh', 'mantuu'});
-    expect(await sync.loadFavorites(), <String>{'bansh', 'mantuu'});
+    await sync.saveFavorites(<String>{'mantuu'});
+    expect(await sync.loadFavorites(), <String>{'mantuu'});
 
     await auth.login(email: backend.email, password: backend.password);
     await sync.syncAfterLogin();
     await auth.logout();
     await sync.activateGuest();
-    expect(await sync.loadFavorites(), <String>{'bansh', 'mantuu'});
+    expect(await sync.loadFavorites(), <String>{'mantuu'});
   });
 
   test(
@@ -260,7 +267,7 @@ void main() {
 
       await auth.logout();
       await sync.activateGuest();
-      expect(await sync.loadFavorites(), <String>{'bansh'});
+      expect(await sync.loadFavorites(), isEmpty);
 
       backend.accountId = FakeMogoBackend.userBId;
       backend.email = 'other@mogo.test';
@@ -379,14 +386,283 @@ void main() {
     );
   });
 
+  test('queued grocery check keeps the server id after create', () async {
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    await sync.saveGrocery(const <MogoGroceryItem>[]);
+    backend.offline = true;
+    const created = MogoGroceryItem(
+      id: 'grocery-local',
+      name: 'Сонгино',
+      note: '',
+      amount: '1 ш',
+      checked: false,
+      group: 'Ногоо, жимс',
+      ingredientName: 'сонгино',
+    );
+    await sync.saveGrocery(const <MogoGroceryItem>[created]);
+    await sync.saveGrocery(<MogoGroceryItem>[created.copyWith(checked: true)]);
+    backend.offline = false;
+    await sync.flushQueue();
+    expect(
+      backend.grocery.where((item) => item['ingredientName'] == 'сонгино'),
+      hasLength(1),
+    );
+    expect(
+      backend.grocery.singleWhere(
+        (item) => item['ingredientName'] == 'сонгино',
+      )['checked'],
+      isTrue,
+    );
+  });
+
+  test('a save during an in-flight flush is not dropped', () async {
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    backend.delayMs = 60;
+    final first = sync.saveFavorites(<String>{'bansh', 'tsuivan'});
+    await Future<void>.delayed(const Duration(milliseconds: 15));
+    final second = sync.saveFavorites(<String>{
+      'bansh',
+      'tsuivan',
+      'khorkhoghome',
+    });
+    await Future.wait(<Future<void>>[first, second]);
+    backend.delayMs = 0;
+    expect(
+      backend.favorites,
+      containsAll(<String>['bansh', 'tsuivan', 'khorkhoghome']),
+    );
+    expect(
+      MogoSyncQueue(
+        await SharedPreferences.getInstance(),
+        FakeMogoBackend.userId,
+      ).load(),
+      isEmpty,
+    );
+  });
+
+  test('a permanent pantry 400 does not block later queue work', () async {
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    await sync.savePantry(<MogoPantryItem>[
+      ...await sync.loadPantry(),
+      MogoPantryItem(
+        id: 'pantry-long',
+        name: 'а' * 81,
+        label: 'Урт нэр',
+        detail: '1 ш',
+      ),
+    ]);
+    await sync.saveFavorites(<String>{'bansh', 'tsuivan'});
+    expect(backend.favorites, contains('tsuivan'));
+    expect(
+      MogoSyncQueue(
+        await SharedPreferences.getInstance(),
+        FakeMogoBackend.userId,
+      ).load(),
+      isEmpty,
+    );
+    expect(
+      MogoDeadLetter(
+        await SharedPreferences.getInstance(),
+        FakeMogoBackend.userId,
+      ).load(),
+      isNotEmpty,
+    );
+  });
+
+  test('first login does not duplicate pantry already on the server', () async {
+    await store.saveGrocery(const <MogoGroceryItem>[]);
+    await store.savePantry(const <MogoPantryItem>[
+      MogoPantryItem(
+        id: 'guest-onion',
+        name: 'сонгино',
+        label: 'Сонгино',
+        detail: '1 ш',
+      ),
+    ]);
+    backend.pantry.add(<String, Object?>{
+      'id': '22222222-2222-4222-8222-000000000077',
+      'name': 'сонгино',
+      'label': 'Сонгино',
+      'amount': 1,
+      'unit': 'ш',
+      'note': '1 ш',
+      'category': 'Ногоо, жимс',
+      'place': 'Шүүгээ',
+    });
+    backend.grocery.add(<String, Object?>{
+      'id': '22222222-2222-4222-8222-000000000078',
+      'name': 'Сонгино',
+      'note': '',
+      'amount': '1 ш',
+      'checked': false,
+      'group': 'Ногоо, жимс',
+      'ingredientName': 'сонгино',
+      'unit': 'ш',
+      'origin': 'manual',
+      'planWeek': null,
+    });
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    expect(
+      backend.pantry.where((item) => item['name'] == 'сонгино'),
+      hasLength(1),
+    );
+
+    backend.grocery.add(<String, Object?>{
+      'id': '22222222-2222-4222-8222-000000000079',
+      'name': 'Лууван',
+      'note': '',
+      'amount': '1 ш',
+      'checked': false,
+      'group': 'Ногоо, жимс',
+      'ingredientName': 'лууван',
+      'unit': 'ш',
+      'origin': 'manual',
+      'planWeek': null,
+    });
+    await sync.saveGrocery(<MogoGroceryItem>[
+      ...await sync.loadGrocery(),
+      const MogoGroceryItem(
+        id: 'grocery-dup',
+        name: 'Лууван',
+        note: '',
+        amount: '1 ш',
+        checked: true,
+        group: 'Ногоо, жимс',
+        ingredientName: 'лууван',
+      ),
+    ]);
+    expect(
+      backend.grocery.where((item) => item['ingredientName'] == 'лууван'),
+      hasLength(1),
+    );
+    final mapped = (await sync.loadGrocery()).singleWhere(
+      (item) => item.ingredientName == 'лууван',
+    );
+    expect(mapped.id, isNot('grocery-dup'));
+    await sync.saveGrocery(<MogoGroceryItem>[
+      for (final item in await sync.loadGrocery())
+        item.ingredientName == 'лууван' ? item.copyWith(checked: true) : item,
+    ]);
+    expect(
+      backend.grocery.singleWhere(
+        (item) => item['ingredientName'] == 'лууван',
+      )['checked'],
+      isTrue,
+    );
+  });
+
+  test('logout during sync does not write into the guest namespace', () async {
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    await sync.saveFavorites(<String>{'bansh', 'tsuivan'});
+    backend.delayMs = 80;
+    final pending = sync.pullAll();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await auth.logout();
+    await sync.activateGuest();
+    await pending;
+    backend.delayMs = 0;
+    expect(await sync.loadFavorites(), isEmpty);
+    expect(
+      await store.view(MogoNamespacedRepository.guestOwner).loadFavorites(),
+      isEmpty,
+    );
+  });
+
   test('legacy prefs keys migrate into the guest namespace', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'mogo.favorites': '["bansh"]',
     });
     final prefs = await SharedPreferences.getInstance();
     final namespaced = MogoNamespacedRepository(prefs);
-    await namespaced.migrateLegacyGuestData();
+    await namespaced.migrateLegacyData();
     expect(await namespaced.loadFavorites(), <String>{'bansh'});
     expect(prefs.getString('mogo.favorites'), '["bansh"]');
+  });
+
+  test('merged guest data does not flow into the next account', () async {
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    expect(backend.favorites, contains('bansh'));
+    await auth.logout();
+    await sync.activateGuest();
+    expect(await sync.loadFavorites(), isEmpty);
+
+    backend.accountId = FakeMogoBackend.userBId;
+    backend.email = 'other@mogo.test';
+    backend.favorites.clear();
+    expect(
+      await auth.login(email: backend.email, password: backend.password),
+      isTrue,
+    );
+    await sync.syncAfterLogin();
+    expect(backend.favorites, isNot(contains('bansh')));
+    expect(await sync.loadFavorites(), isNot(contains('bansh')));
+  });
+
+  test('upgrade with a session copies legacy data into that user', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'mogo.favorites': '["bansh"]',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final namespaced = MogoNamespacedRepository(prefs);
+    await namespaced.migrateLegacyData(userId: FakeMogoBackend.userId);
+    expect(
+      await namespaced
+          .view(MogoNamespacedRepository.userOwner(FakeMogoBackend.userId))
+          .loadFavorites(),
+      <String>{'bansh'},
+    );
+    expect(
+      await namespaced
+          .view(MogoNamespacedRepository.guestOwner)
+          .loadFavorites(),
+      isEmpty,
+    );
+  });
+
+  test('deleting an account wipes its namespace, queue, and id map', () async {
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    await sync.saveFavorites(<String>{'bansh', 'tsuivan'});
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      MogoSyncQueue(prefs, FakeMogoBackend.userId).key,
+      '[]',
+    );
+    await MogoIdMap(prefs, FakeMogoBackend.userId).put('local', 'server');
+    expect(await auth.deleteAccount(), isTrue);
+    expect(
+      prefs.getKeys().where(
+        (key) =>
+            key.startsWith('mogo.ns.user:${FakeMogoBackend.userId}.') ||
+            key == 'mogo.ops.user:${FakeMogoBackend.userId}' ||
+            key == 'mogo.ids.user:${FakeMogoBackend.userId}' ||
+            key == 'mogo.dead.user:${FakeMogoBackend.userId}' ||
+            key == MogoSyncRepository.migrationKey(FakeMogoBackend.userId),
+      ),
+      isEmpty,
+    );
+  });
+
+  test('legacy meal plan survives upgrade without a favorites key', () async {
+    final weekStart = mogoWeekStart();
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'mogo.grocery': '[{"id":"g1","name":"Сонгино","note":"","amount":"1 ш","checked":false,"group":"Ногоо","ingredientName":"сонгино"}]',
+      'mogo.meal_plan':
+          '{"weekStart":"$weekStart","slots":[{"id":"s1","date":"$weekStart","meal":"lunch","time":"12:30","recipeId":"bansh"}]}',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final namespaced = MogoNamespacedRepository(prefs);
+    await namespaced.migrateLegacyData();
+    await namespaced.seedGuestFrom(MogoPrefsRepository(prefs));
+    final plan = await namespaced.loadMealPlan(weekStart);
+    expect(plan.slots, hasLength(1));
+    expect(plan.slots.single.recipeId, 'bansh');
+    expect(await namespaced.loadGrocery(), isNotEmpty);
   });
 }
