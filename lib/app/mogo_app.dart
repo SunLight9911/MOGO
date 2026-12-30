@@ -9,6 +9,7 @@ import '../core/api/mogo_auth_scope.dart';
 import '../core/api/mogo_token_store.dart';
 import '../core/constants/mogo_copy.dart';
 import '../core/state/mogo_memory_repository.dart';
+import '../core/state/mogo_namespaced_repository.dart';
 import '../core/state/mogo_prefs_repository.dart';
 import '../core/state/mogo_repository.dart';
 import '../core/state/mogo_store.dart';
@@ -90,13 +91,16 @@ class _MogoAppState extends State<MogoApp> {
         late final MogoAuthController createdAuth;
         late final MogoSyncRepository createdSync;
         final prefs = await SharedPreferences.getInstance();
+        final namespaced = MogoNamespacedRepository(prefs);
+        await namespaced.migrateLegacyGuestData();
+        await namespaced.seedGuestFrom(local);
         client = MogoApiClient(
           baseUrl: baseUrl,
           tokens: tokens,
           httpClient: widget.httpClient,
           onSessionExpired: () {
             createdAuth.handleSessionExpired();
-            createdSync.restoreGuestLocal().then((_) => _store?.reload());
+            createdSync.activateGuest().then((_) => _store?.reload());
           },
         );
         createdAuth = MogoAuthController(
@@ -105,17 +109,24 @@ class _MogoAppState extends State<MogoApp> {
           prefs: prefs,
         );
         auth = createdAuth;
-        await auth.restore();
         createdSync = MogoSyncRepository(
-          local: local,
+          store: namespaced,
           client: client,
           auth: auth,
           prefs: prefs,
         );
         sync = createdSync;
+        createdAuth.addListener(() {
+          if (!createdAuth.isLoggedIn) {
+            createdSync.activateGuest().then((_) => _store?.reload());
+          }
+        });
+        await auth.restore();
         repository = sync;
-        if (auth.isLoggedIn) {
+        if (auth.isLoggedIn && auth.user != null) {
           await sync.syncAfterLogin();
+        } else {
+          await sync.activateGuest();
         }
       }
       final store = await MogoStore.open(

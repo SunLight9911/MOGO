@@ -3,6 +3,8 @@ import 'package:mogo/core/api/mogo_api_client.dart';
 import 'package:mogo/core/api/mogo_auth_controller.dart';
 import 'package:mogo/core/api/mogo_token_store.dart';
 import 'package:mogo/core/state/mogo_memory_repository.dart';
+import 'package:mogo/core/state/mogo_namespaced_repository.dart';
+import 'package:mogo/core/state/mogo_sync_queue.dart';
 import 'package:mogo/core/state/mogo_sync_repository.dart';
 import 'package:mogo/core/state/mogo_user_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,30 +19,34 @@ void main() {
   late MogoApiClient client;
   late MogoAuthController auth;
   late MogoMemoryRepository local;
+  late MogoNamespacedRepository store;
   late MogoSyncRepository sync;
 
-  setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    backend = FakeMogoBackend();
-    tokens = MogoMemoryTokenStore();
+  Future<void> openSync() async {
+    final prefs = await SharedPreferences.getInstance();
+    store = MogoNamespacedRepository(prefs);
+    await store.seedGuestFrom(local);
     client = MogoApiClient(
       baseUrl: 'http://mogo.test',
       tokens: tokens,
       httpClient: backend.client,
     );
-    auth = MogoAuthController(
-      client: client,
-      tokens: tokens,
-      prefs: await SharedPreferences.getInstance(),
-    );
-    local = MogoMemoryRepository.seeded();
-    await local.saveFavorites(<String>{'bansh'});
+    auth = MogoAuthController(client: client, tokens: tokens, prefs: prefs);
     sync = MogoSyncRepository(
-      local: local,
+      store: store,
       client: client,
       auth: auth,
-      prefs: await SharedPreferences.getInstance(),
+      prefs: prefs,
     );
+  }
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    backend = FakeMogoBackend();
+    tokens = MogoMemoryTokenStore();
+    local = MogoMemoryRepository.seeded();
+    await local.saveFavorites(<String>{'bansh'});
+    await openSync();
   });
 
   tearDown(() {
@@ -49,7 +55,7 @@ void main() {
     client.close();
   });
 
-  test('first login merges local favorites without duplicates', () async {
+  test('first login merges guest favorites without duplicates', () async {
     backend.favorites.addAll(<String>{'bansh', 'tsuivan'});
     expect(
       await auth.login(email: backend.email, password: backend.password),
@@ -57,7 +63,7 @@ void main() {
     );
     await sync.syncAfterLogin();
 
-    expect(await local.loadFavorites(), <String>{'bansh', 'tsuivan'});
+    expect(await sync.loadFavorites(), <String>{'bansh', 'tsuivan'});
     expect(backend.favorites, <String>{'bansh', 'tsuivan'});
     expect(
       (await SharedPreferences.getInstance()).getBool(
@@ -68,6 +74,27 @@ void main() {
 
     await sync.syncAfterLogin();
     expect(backend.favorites.where((id) => id == 'bansh'), hasLength(1));
+  });
+
+  test('guest merge is additive and does not delete server items', () async {
+    backend.favorites.add('khorkhoghome');
+    backend.grocery.add(<String, Object?>{
+      'id': '22222222-2222-4222-8222-000000000099',
+      'name': 'Серверийн мөр',
+      'note': '',
+      'amount': '1 ш',
+      'checked': false,
+      'group': 'Бусад',
+      'ingredientName': 'сервер',
+      'origin': 'manual',
+    });
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    expect(backend.favorites, containsAll(<String>['bansh', 'khorkhoghome']));
+    expect(
+      backend.grocery.any((item) => item['ingredientName'] == 'сервер'),
+      isTrue,
+    );
   });
 
   test('writes favorites through to the server when signed in', () async {
@@ -82,12 +109,13 @@ void main() {
     await sync.syncAfterLogin();
     backend.offline = true;
     await sync.saveFavorites(<String>{'bansh', 'tsuivan'});
-    expect(await local.loadFavorites(), <String>{'bansh', 'tsuivan'});
+    expect(await sync.loadFavorites(), <String>{'bansh', 'tsuivan'});
     expect(sync.offlineMessage, contains('Сүлжээнд холбогдож чадсангүй'));
   });
 
   test('grocery writes replace local ids with server UUIDs', () async {
     await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
     await sync.saveGrocery(<MogoGroceryItem>[
       const MogoGroceryItem(
         id: 'grocery-0',
@@ -99,10 +127,12 @@ void main() {
         ingredientName: 'сонгино',
       ),
     ]);
-    final stored = await local.loadGrocery();
-    expect(stored, hasLength(1));
-    expect(stored.single.id, isNot('grocery-0'));
-    expect(backend.grocery, hasLength(1));
+    final stored = await sync.loadGrocery();
+    expect(stored.any((item) => item.ingredientName == 'сонгино'), isTrue);
+    expect(
+      stored.firstWhere((item) => item.ingredientName == 'сонгино').id,
+      isNot('grocery-0'),
+    );
   });
 
   test('offline edit survives restart and is pushed before pull', () async {
@@ -111,10 +141,11 @@ void main() {
     backend.offline = true;
     await sync.saveFavorites(<String>{'bansh', 'tsuivan'});
     expect(
-      (await SharedPreferences.getInstance()).getBool(
-        MogoSyncRepository.pendingKey(FakeMogoBackend.userId, 'favorites'),
-      ),
-      isTrue,
+      MogoSyncQueue(
+        await SharedPreferences.getInstance(),
+        FakeMogoBackend.userId,
+      ).load(),
+      isNotEmpty,
     );
 
     sync.dispose();
@@ -122,22 +153,7 @@ void main() {
     client.close();
 
     backend.offline = false;
-    client = MogoApiClient(
-      baseUrl: 'http://mogo.test',
-      tokens: tokens,
-      httpClient: backend.client,
-    );
-    auth = MogoAuthController(
-      client: client,
-      tokens: tokens,
-      prefs: await SharedPreferences.getInstance(),
-    );
-    sync = MogoSyncRepository(
-      local: local,
-      client: client,
-      auth: auth,
-      prefs: await SharedPreferences.getInstance(),
-    );
+    await openSync();
     expect(
       await auth.login(email: backend.email, password: backend.password),
       isTrue,
@@ -145,8 +161,92 @@ void main() {
     await sync.syncAfterLogin();
     expect(backend.favorites, containsAll(<String>['bansh', 'tsuivan']));
     expect(
-      await local.loadFavorites(),
+      await sync.loadFavorites(),
       containsAll(<String>['bansh', 'tsuivan']),
+    );
+  });
+
+  test(
+    'logout with unsynced edits does not push guest data on re-login',
+    () async {
+      backend.favorites.add('khorkhoghome');
+      await auth.login(email: backend.email, password: backend.password);
+      await sync.syncAfterLogin();
+      backend.offline = true;
+      await sync.saveFavorites(<String>{'bansh', 'tsuivan', 'khorkhoghome'});
+      await auth.logout();
+      await sync.activateGuest();
+      expect(await sync.loadFavorites(), <String>{'bansh'});
+
+      backend.offline = false;
+      await auth.login(email: backend.email, password: backend.password);
+      await sync.syncAfterLogin();
+      expect(backend.favorites, contains('khorkhoghome'));
+      expect(backend.favorites, contains('tsuivan'));
+      expect(await sync.loadFavorites(), contains('khorkhoghome'));
+    },
+  );
+
+  test('guest edits after logout stay in the guest namespace', () async {
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    await auth.logout();
+    await sync.activateGuest();
+    await sync.saveFavorites(<String>{'bansh', 'mantuu'});
+    expect(await sync.loadFavorites(), <String>{'bansh', 'mantuu'});
+
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    await auth.logout();
+    await sync.activateGuest();
+    expect(await sync.loadFavorites(), <String>{'bansh', 'mantuu'});
+  });
+
+  test(
+    'later favorite toggle still sends the earlier offline change',
+    () async {
+      await auth.login(email: backend.email, password: backend.password);
+      await sync.syncAfterLogin();
+      backend.offline = true;
+      await sync.saveFavorites(<String>{'bansh', 'tsuivan'});
+      backend.offline = false;
+      await sync.saveFavorites(<String>{'bansh', 'tsuivan', 'khorkhoghome'});
+      expect(
+        backend.favorites,
+        containsAll(<String>['bansh', 'tsuivan', 'khorkhoghome']),
+      );
+    },
+  );
+
+  test('queue keeps unsent ops after a partial network failure', () async {
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    backend.offline = true;
+    await sync.saveFavorites(<String>{'bansh', 'tsuivan'});
+    await sync.saveGrocery(<MogoGroceryItem>[
+      ...await sync.loadGrocery(),
+      const MogoGroceryItem(
+        id: 'grocery-offline',
+        name: 'Лууван',
+        note: '',
+        amount: '1 ш',
+        checked: false,
+        group: 'Ногоо, жимс',
+        ingredientName: 'лууван',
+      ),
+    ]);
+    final queue = MogoSyncQueue(
+      await SharedPreferences.getInstance(),
+      FakeMogoBackend.userId,
+    );
+    expect(queue.load().length, greaterThanOrEqualTo(2));
+    backend.offline = false;
+    await sync.flushQueue();
+    expect(queue.load(), isEmpty);
+    expect(backend.favorites, contains('tsuivan'));
+    expect(
+      backend.grocery.any((item) => item['ingredientName'] == 'лууван'),
+      isTrue,
     );
   });
 
@@ -159,8 +259,8 @@ void main() {
       expect(backend.favorites, contains('tsuivan'));
 
       await auth.logout();
-      await sync.restoreGuestLocal();
-      expect(await local.loadFavorites(), <String>{'bansh'});
+      await sync.activateGuest();
+      expect(await sync.loadFavorites(), <String>{'bansh'});
 
       backend.accountId = FakeMogoBackend.userBId;
       backend.email = 'other@mogo.test';
@@ -175,8 +275,19 @@ void main() {
       );
       await sync.syncAfterLogin();
       expect(backend.favorites, isNot(contains('tsuivan')));
-      expect(await local.loadFavorites(), isNot(contains('tsuivan')));
-      expect(await local.loadFavorites(), contains('khorkhoghome'));
+      expect(await sync.loadFavorites(), isNot(contains('tsuivan')));
+      expect(await sync.loadFavorites(), contains('khorkhoghome'));
     },
   );
+
+  test('legacy prefs keys migrate into the guest namespace', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'mogo.favorites': '["bansh"]',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final namespaced = MogoNamespacedRepository(prefs);
+    await namespaced.migrateLegacyGuestData();
+    expect(await namespaced.loadFavorites(), <String>{'bansh'});
+    expect(prefs.getString('mogo.favorites'), '["bansh"]');
+  });
 }

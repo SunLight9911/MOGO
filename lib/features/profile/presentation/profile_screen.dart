@@ -224,14 +224,6 @@ class ProfileScreen extends StatelessWidget {
                 expanded: true,
                 onPressed: () async {
                   await auth.logout();
-                  if (!context.mounted) {
-                    return;
-                  }
-                  await MogoSyncScope.maybeOf(context)?.restoreGuestLocal();
-                  if (!context.mounted) {
-                    return;
-                  }
-                  await store.reload();
                 },
               ),
             ),
@@ -329,13 +321,7 @@ Future<void> _confirmDelete(
   if (!context.mounted) {
     return;
   }
-  if (deleted) {
-    await MogoSyncScope.maybeOf(context)?.restoreGuestLocal();
-    if (!context.mounted) {
-      return;
-    }
-    await store.reload();
-  } else if (auth.message != null) {
+  if (!deleted && context.mounted && auth.message != null) {
     mogoToast(context, auth.message!);
   }
 }
