@@ -204,7 +204,8 @@ class MogoStore extends ChangeNotifier {
     required double factor,
   }) async {
     final present = <String>{
-      for (final item in _grocery) mogoCanonicalName(item.ingredientName),
+      for (final item in _grocery)
+        if (item.origin != 'meal-plan') mogoCanonicalName(item.ingredientName),
     };
     final next = List<MogoGroceryItem>.of(_grocery);
     var serial = _grocerySerial;
@@ -227,6 +228,7 @@ class MogoStore extends ChangeNotifier {
           checked: false,
           group: 'Жороос',
           ingredientName: key,
+          origin: 'manual',
         ),
       );
       added++;

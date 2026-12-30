@@ -235,7 +235,7 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
   Future<void> saveMealPlan(MogoMealPlan plan) async {
     await _ensureOwner();
     await store.saveMealPlan(plan);
-    if (!_canQueue || plan.isEmpty) {
+    if (!_canQueue) {
       return;
     }
     await _enqueue('mealPlan.replace', <String, Object?>{
@@ -386,10 +386,10 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
 
     final userGrocery = List<MogoGroceryItem>.of(await store.loadGrocery());
     final groceryKeys = <String>{
-      for (final item in userGrocery) mogoCanonicalName(item.ingredientName),
+      for (final item in userGrocery) mogoGroceryDedupeKey(item),
     };
     for (final item in await guest.loadGrocery()) {
-      if (groceryKeys.add(mogoCanonicalName(item.ingredientName))) {
+      if (groceryKeys.add(mogoGroceryDedupeKey(item))) {
         userGrocery.add(item);
         await _enqueue('grocery.create', _groceryPayload(item));
       }
@@ -427,12 +427,26 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
     final weekStart = mogoWeekStart();
     final remotePlan = mealPlanFromRemote(await client.getMealPlan(weekStart));
     final guestPlan = await guest.loadMealPlan(weekStart);
-    if (remotePlan.isEmpty && !guestPlan.isEmpty) {
-      await store.saveMealPlan(guestPlan);
-      await _enqueue('mealPlan.replace', <String, Object?>{
-        'weekStart': guestPlan.weekStart,
-        ...mealPlanWriteBody(guestPlan),
-      });
+    if (!guestPlan.isEmpty) {
+      final mergedSlots = <MogoMealSlot>[...remotePlan.slots];
+      final seen = <String>{
+        for (final slot in remotePlan.slots)
+          '${slot.date}|${slot.meal}|${slot.recipeId}',
+      };
+      for (final slot in guestPlan.slots) {
+        final key = '${slot.date}|${slot.meal}|${slot.recipeId}';
+        if (seen.add(key)) {
+          mergedSlots.add(slot);
+        }
+      }
+      if (mergedSlots.length != remotePlan.slots.length) {
+        final merged = MogoMealPlan(weekStart: weekStart, slots: mergedSlots);
+        await store.saveMealPlan(merged);
+        await _enqueue('mealPlan.replace', <String, Object?>{
+          'weekStart': merged.weekStart,
+          ...mealPlanWriteBody(merged),
+        });
+      }
     }
 
     await prefs.setBool(migrationKey(userId), true);
@@ -490,6 +504,9 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
       'checked': item.checked,
       'group': item.group,
       'ingredientName': item.ingredientName,
+      'origin': item.origin,
+      'planWeek': item.planWeek,
+      'unit': item.unit,
     };
   }
 
@@ -513,6 +530,11 @@ class MogoSyncRepository extends ChangeNotifier implements MogoRepository {
         checked: payload['checked'] == true,
         group: '${payload['group']}',
         ingredientName: '${payload['ingredientName'] ?? payload['name']}',
+        origin: payload['origin'] is String
+            ? payload['origin']! as String
+            : 'manual',
+        planWeek: payload['planWeek'] as String?,
+        unit: payload['unit'] as String?,
       ),
     );
   }

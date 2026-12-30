@@ -198,9 +198,30 @@ class FakeMogoBackend {
     }
     if (path.startsWith('/v1/meal-plans/') && method == 'PUT') {
       final body = _body(request);
+      final days = body['days'];
       mealPlan = <String, Object?>{
         'weekStart': path.split('/').last,
-        'days': body['days'],
+        'days': <Map<String, Object?>>[
+          if (days is List)
+            for (final day in days)
+              if (day is Map)
+                <String, Object?>{
+                  'date': day['date'],
+                  'slots': <Map<String, Object?>>[
+                    if (day['slots'] is List)
+                      for (final slot in day['slots'] as List)
+                        if (slot is Map)
+                          <String, Object?>{
+                            'id': slot['id'] ?? _uuid(),
+                            'date': slot['date'],
+                            'meal': slot['meal'],
+                            'time': slot['time'],
+                            'recipeId': slot['recipeId'],
+                            if (slot['note'] != null) 'note': slot['note'],
+                          },
+                  ],
+                },
+        ],
       };
       return _json(200, mealPlan);
     }

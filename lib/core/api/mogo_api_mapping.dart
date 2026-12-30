@@ -64,6 +64,9 @@ MogoGroceryItem groceryFromRemote(MogoRemoteGroceryItem item) {
     checked: item.checked,
     group: item.group,
     ingredientName: mogoCanonicalName(item.ingredientName ?? item.name),
+    origin: item.origin,
+    planWeek: item.planWeek,
+    unit: item.unit ?? groceryUnitFromAmount(item.amount),
   );
 }
 

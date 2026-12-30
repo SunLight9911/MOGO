@@ -53,6 +53,7 @@ class MogoAuthController extends ChangeNotifier {
         }
       }
       _user = await client.getCurrentUser();
+      client.beginSession();
       await _cacheUser(_user!);
       _heldOffline = false;
       _offline = false;
@@ -172,6 +173,7 @@ class MogoAuthController extends ChangeNotifier {
         accessToken: session.tokens.accessToken,
         refreshToken: session.tokens.refreshToken,
       );
+      client.beginSession();
       _user = session.user;
       await _cacheUser(session.user);
       _heldOffline = false;

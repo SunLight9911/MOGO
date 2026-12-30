@@ -30,6 +30,11 @@ class MogoApiClient {
 
   Future<bool>? _refreshing;
   int _sessionGeneration = 0;
+  bool _expiryNotified = false;
+
+  void beginSession() {
+    _expiryNotified = false;
+  }
 
   /// Drops any in-flight refresh result so a late response cannot restore
   /// tokens after logout.
@@ -283,7 +288,10 @@ class MogoApiClient {
       if (!refreshed) {
         endSession();
         await tokens.clear();
-        onSessionExpired?.call();
+        if (!_expiryNotified) {
+          _expiryNotified = true;
+          onSessionExpired?.call();
+        }
         throw MogoApiException.http(
           statusCode: 401,
           code: 'invalid_refresh',
@@ -324,7 +332,7 @@ class MogoApiClient {
     }
     try {
       final streamed = await _http.send(request).timeout(timeout);
-      return await http.Response.fromStream(streamed);
+      return await http.Response.fromStream(streamed).timeout(timeout);
     } on TimeoutException {
       throw MogoApiException.offline('timeout');
     } on http.ClientException {

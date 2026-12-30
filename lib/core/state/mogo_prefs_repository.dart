@@ -109,6 +109,9 @@ class MogoPrefsRepository implements MogoRepository {
             'checked': item.checked,
             'group': item.group,
             'ingredientName': item.ingredientName,
+            'origin': item.origin,
+            'planWeek': item.planWeek,
+            'unit': item.unit,
           },
       ]),
     );
@@ -289,6 +292,9 @@ Iterable<MogoGroceryItem> _groceryItem(Object? raw) sync* {
     checked: checked,
     group: group,
     ingredientName: ingredientName,
+    origin: map['origin'] is String ? map['origin']! as String : 'manual',
+    planWeek: map['planWeek'] is String ? map['planWeek']! as String : null,
+    unit: map['unit'] is String ? map['unit']! as String : null,
   );
 }
 

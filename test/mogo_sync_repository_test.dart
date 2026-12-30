@@ -280,6 +280,105 @@ void main() {
     },
   );
 
+  test(
+    'two meal-plan weeks keep the same ingredient after pull and save',
+    () async {
+      await store.saveGrocery(const <MogoGroceryItem>[]);
+      backend.grocery.addAll(<Map<String, Object?>>[
+        <String, Object?>{
+          'id': '22222222-2222-4222-8222-000000000011',
+          'name': 'Сонгино',
+          'note': '',
+          'amount': '1 ш',
+          'checked': false,
+          'group': 'Жороос',
+          'ingredientName': 'сонгино',
+          'unit': 'ш',
+          'origin': 'meal-plan',
+          'planWeek': '2026-12-28',
+        },
+        <String, Object?>{
+          'id': '22222222-2222-4222-8222-000000000012',
+          'name': 'Сонгино',
+          'note': '',
+          'amount': '1 ш',
+          'checked': false,
+          'group': 'Жороос',
+          'ingredientName': 'сонгино',
+          'unit': 'ш',
+          'origin': 'meal-plan',
+          'planWeek': '2027-01-04',
+        },
+      ]);
+      await auth.login(email: backend.email, password: backend.password);
+      await sync.syncAfterLogin();
+      final pulled = await sync.loadGrocery();
+      expect(
+        pulled.where((item) => item.ingredientName == 'сонгино'),
+        hasLength(2),
+      );
+      final next = <MogoGroceryItem>[
+        for (final item in pulled)
+          item.id == '22222222-2222-4222-8222-000000000011'
+              ? item.copyWith(checked: true)
+              : item,
+      ];
+      await sync.saveGrocery(next);
+      expect(backend.grocery, hasLength(greaterThanOrEqualTo(2)));
+      expect(
+        backend.grocery.where((item) => item['planWeek'] == '2027-01-04'),
+        isNotEmpty,
+      );
+      expect(
+        backend.grocery.where((item) => item['planWeek'] == '2026-12-28'),
+        isNotEmpty,
+      );
+      expect(
+        (await sync.loadGrocery()).where(
+          (item) => item.ingredientName == 'сонгино',
+        ),
+        hasLength(2),
+      );
+    },
+  );
+
+  test('clearing a meal plan is saved to the server', () async {
+    await auth.login(email: backend.email, password: backend.password);
+    await sync.syncAfterLogin();
+    const weekStart = '2026-12-28';
+    await sync.saveMealPlan(
+      const MogoMealPlan(
+        weekStart: weekStart,
+        slots: <MogoMealSlot>[
+          MogoMealSlot(
+            id: 'slot-1',
+            date: '2026-12-28',
+            meal: 'lunch',
+            time: '12:30',
+            recipeId: 'bansh',
+          ),
+        ],
+      ),
+    );
+    expect(
+      (backend.mealPlan['days'] as List<Object?>).any((day) {
+        final slots = (day as Map)['slots'] as List<Object?>;
+        return slots.isNotEmpty;
+      }),
+      isTrue,
+    );
+    await sync.saveMealPlan(MogoMealPlan.empty(weekStart));
+    expect(await sync.loadMealPlan(weekStart), isA<MogoMealPlan>());
+    expect((await sync.loadMealPlan(weekStart)).isEmpty, isTrue);
+    expect(
+      (backend.mealPlan['days'] as List<Object?>).every((day) {
+        final slots = (day as Map)['slots'] as List<Object?>;
+        return slots.isEmpty;
+      }),
+      isTrue,
+    );
+  });
+
   test('legacy prefs keys migrate into the guest namespace', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'mogo.favorites': '["bansh"]',

@@ -66,6 +66,19 @@ void main() {
     expect(expired, 1);
   });
 
+  test('concurrent invalid refresh notifies session expiry once', () async {
+    await tokens.save(accessToken: 'stale', refreshToken: 'refresh-1');
+    backend.failRefresh = true;
+    final results = await Future.wait(<Future<Object?>>[
+      client.getCurrentUser().then<Object?>((_) => null, onError: (e) => e),
+      client.listFavoriteIds().then<Object?>((_) => null, onError: (e) => e),
+      client.listGroceryItems().then<Object?>((_) => null, onError: (e) => e),
+    ]);
+    expect(results, everyElement(isA<MogoApiException>()));
+    expect(expired, 1);
+    expect(await tokens.readRefreshToken(), isNull);
+  });
+
   test('network error during refresh keeps the session', () async {
     await tokens.save(accessToken: 'stale', refreshToken: 'refresh-1');
     backend.expireNextAuthorized = true;

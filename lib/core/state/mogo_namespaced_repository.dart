@@ -140,6 +140,9 @@ class MogoNamespacedRepository implements MogoRepository {
             'checked': item.checked,
             'group': item.group,
             'ingredientName': item.ingredientName,
+            'origin': item.origin,
+            'planWeek': item.planWeek,
+            'unit': item.unit,
           },
       ]),
     );
@@ -310,6 +313,9 @@ Iterable<MogoGroceryItem> _groceryItem(Object? raw) sync* {
     checked: checked,
     group: group,
     ingredientName: ingredientName,
+    origin: raw['origin'] is String ? raw['origin']! as String : 'manual',
+    planWeek: raw['planWeek'] is String ? raw['planWeek']! as String : null,
+    unit: raw['unit'] is String ? raw['unit']! as String : null,
   );
 }
 
