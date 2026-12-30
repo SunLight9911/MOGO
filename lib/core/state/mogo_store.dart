@@ -43,6 +43,7 @@ class MogoStore extends ChangeNotifier {
     required List<MogoPantryItem> pantry,
     required this._preferences,
     required this._onboardingSeen,
+    required this._mealPlan,
   }) : _recipes = List<MogoRecipe>.unmodifiable(recipes),
        _recipeIds = <String>{for (final recipe in recipes) recipe.id},
        _grocery = grocery,
@@ -74,7 +75,20 @@ class MogoStore extends ChangeNotifier {
       pantry: mogoCanonicalPantry(await repository.loadPantry()),
       preferences: await repository.loadPreferences(),
       onboardingSeen: await repository.loadOnboardingSeen(),
+      mealPlan: await repository.loadMealPlan(_currentWeekStart()),
     );
+  }
+
+  static String _currentWeekStart() {
+    final now = DateTime.now();
+    final monday = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(Duration(days: now.weekday - 1));
+    final month = monday.month.toString().padLeft(2, '0');
+    final day = monday.day.toString().padLeft(2, '0');
+    return '${monday.year}-$month-$day';
   }
 
   final MogoRepository _repository;
@@ -85,6 +99,7 @@ class MogoStore extends ChangeNotifier {
   final List<MogoPantryItem> _pantry;
   MogoPreferences _preferences;
   bool _onboardingSeen;
+  MogoMealPlan _mealPlan;
   int _grocerySerial;
   int _pantrySerial;
 
@@ -165,9 +180,7 @@ class MogoStore extends ChangeNotifier {
     final next = List<MogoGroceryItem>.of(_grocery);
     next[index] = next[index].copyWith(checked: checked);
     await _repository.saveGrocery(next);
-    _grocery
-      ..clear()
-      ..addAll(next);
+    await _adoptGrocery();
     notifyListeners();
   }
 
@@ -180,9 +193,7 @@ class MogoStore extends ChangeNotifier {
       for (final item in _grocery) item.copyWith(checked: false),
     ];
     await _repository.saveGrocery(next);
-    _grocery
-      ..clear()
-      ..addAll(next);
+    await _adoptGrocery();
     notifyListeners();
   }
 
@@ -224,9 +235,7 @@ class MogoStore extends ChangeNotifier {
       return 0;
     }
     await _repository.saveGrocery(next);
-    _grocery
-      ..clear()
-      ..addAll(next);
+    await _adoptGrocery();
     _grocerySerial = serial;
     notifyListeners();
     return added;
@@ -265,7 +274,7 @@ class MogoStore extends ChangeNotifier {
     );
     final next = List<MogoPantryItem>.of(_pantry)..add(item);
     await _repository.savePantry(next);
-    _pantry.add(item);
+    await _adoptPantry();
     _pantrySerial++;
     notifyListeners();
     return true;
@@ -281,9 +290,7 @@ class MogoStore extends ChangeNotifier {
       return;
     }
     await _repository.savePantry(next);
-    _pantry
-      ..clear()
-      ..addAll(next);
+    await _adoptPantry();
     notifyListeners();
   }
 
@@ -331,6 +338,46 @@ class MogoStore extends ChangeNotifier {
     await _repository.savePreferences(preferences);
     _preferences = preferences;
     notifyListeners();
+  }
+
+  MogoMealPlan get mealPlan => _mealPlan;
+
+  Future<void> replaceMealPlan(MogoMealPlan plan) async {
+    await _repository.saveMealPlan(plan);
+    _mealPlan = await _repository.loadMealPlan(plan.weekStart);
+    notifyListeners();
+  }
+
+  /// Reloads every collection from [repository]. Used after login or logout.
+  Future<void> reload() async {
+    final ids = _recipeIds;
+    final loadedFavorites = await _repository.loadFavorites();
+    _favorites
+      ..clear()
+      ..addAll(<String>{
+        for (final id in loadedFavorites)
+          if (ids.contains(id)) id,
+      });
+    await _adoptGrocery();
+    await _adoptPantry();
+    _preferences = await _repository.loadPreferences();
+    _onboardingSeen = await _repository.loadOnboardingSeen();
+    _mealPlan = await _repository.loadMealPlan(_currentWeekStart());
+    notifyListeners();
+  }
+
+  Future<void> _adoptGrocery() async {
+    final stored = mogoCanonicalGrocery(await _repository.loadGrocery());
+    _grocery
+      ..clear()
+      ..addAll(stored);
+  }
+
+  Future<void> _adoptPantry() async {
+    final stored = mogoCanonicalPantry(await _repository.loadPantry());
+    _pantry
+      ..clear()
+      ..addAll(stored);
   }
 
   bool get onboardingSeen => _onboardingSeen;

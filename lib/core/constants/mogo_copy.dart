@@ -70,4 +70,31 @@ abstract final class MogoCopy {
   static const String licenseLink = 'Лицензийг нээх';
   static const String sourcesIntro =
       'Нийтийн лицензтэй жорыг MOGO монгол хэлээр орчуулж найруулсан.';
+
+  static const String loginTitle = 'Нэвтрэх';
+  static const String registerTitle = 'Бүртгүүлэх';
+  static const String emailLabel = 'И-мэйл';
+  static const String passwordLabel = 'Нууц үг';
+  static const String displayNameLabel = 'Нэр (заавал биш)';
+  static const String loginAction = 'Нэвтрэх';
+  static const String registerAction = 'Бүртгэл үүсгэх';
+  static const String logoutAction = 'Гарах';
+  static const String deleteAccountAction = 'Бүртгэл устгах';
+  static const String deleteAccountTitle = 'Бүртгэлээ устгах уу?';
+  static const String deleteAccountMessage =
+      'Таны бүртгэл болон серверт хадгалсан жагсаалт устана. Энэ үйлдлийг буцаах боломжгүй.';
+  static const String deleteAccountConfirm = 'Устгах';
+  static const String cancel = 'Болих';
+  static const String noAccount = 'Бүртгэлгүй юу?';
+  static const String hasAccount = 'Бүртгэлтэй юу?';
+  static const String loginFailed = 'И-мэйл эсвэл нууц үг буруу байна.';
+  static const String registerFailed = 'Бүртгэл үүсгэж чадсангүй.';
+  static const String emailTaken = 'Энэ и-мэйл аль хэдийн бүртгэлтэй.';
+  static const String passwordTooShort =
+      'Нууц үг хамгийн багадаа 8 тэмдэгт байна.';
+  static const String emailInvalid = 'И-мэйл хаягаа зөв оруулна уу.';
+  static const String offlineBanner =
+      'Сүлжээнд холбогдож чадсангүй. Төхөөрөмж дээрх мэдээлэл харагдаж байна.';
+  static const String signedInAs = 'Нэвтэрсэн';
+  static const String accountSection = 'Бүртгэл';
 }

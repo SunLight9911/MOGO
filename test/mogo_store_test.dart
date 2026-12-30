@@ -486,6 +486,21 @@ class _FakeRepository implements MogoRepository {
     onboardingSeen = seen;
     onboardingSaves++;
   }
+
+  MogoMealPlan mealPlan = MogoMealPlan.empty('1970-01-05');
+
+  @override
+  Future<MogoMealPlan> loadMealPlan(String weekStart) async {
+    if (mealPlan.weekStart != weekStart) {
+      return MogoMealPlan.empty(weekStart);
+    }
+    return mealPlan;
+  }
+
+  @override
+  Future<void> saveMealPlan(MogoMealPlan plan) async {
+    mealPlan = plan;
+  }
 }
 
 class _FailingFavoriteSave extends _FakeRepository {

@@ -115,6 +115,46 @@ class MogoPantryItem {
   bool get expiring => expiryLabel != null;
 }
 
+/// One planned meal on a Monday-start week.
+class MogoMealSlot {
+  const MogoMealSlot({
+    required this.id,
+    required this.date,
+    required this.meal,
+    required this.time,
+    required this.recipeId,
+    this.note,
+  });
+
+  final String id;
+  final String date;
+  final String meal;
+  final String time;
+  final String recipeId;
+  final String? note;
+}
+
+/// A stored week of meal slots. Empty when the cook has not saved a plan.
+class MogoMealPlan {
+  const MogoMealPlan({required this.weekStart, required this.slots});
+
+  factory MogoMealPlan.empty(String weekStart) {
+    return MogoMealPlan(weekStart: weekStart, slots: const <MogoMealSlot>[]);
+  }
+
+  final String weekStart;
+  final List<MogoMealSlot> slots;
+
+  bool get isEmpty => slots.isEmpty;
+
+  List<MogoMealSlot> slotsOn(String date) {
+    return <MogoMealSlot>[
+      for (final slot in slots)
+        if (slot.date == date) slot,
+    ];
+  }
+}
+
 /// Saved taste preferences. Lists are copied and not mutated.
 class MogoPreferences {
   MogoPreferences({

@@ -45,6 +45,14 @@ flutter pub get --enforce-lockfile
 flutter run
 ```
 
+By default the app stays local (`MogoPrefsRepository`) and makes no API calls. To talk to the NestJS backend, pass a base URL:
+
+```bash
+flutter run --dart-define=MOGO_API_BASE_URL=http://localhost:3000
+```
+
+An empty `MOGO_API_BASE_URL` keeps the current offline behavior. The recipe catalog still loads from `content/recipes/recipes.json`.
+
 Checks (the same ones CI runs):
 
 ```bash
@@ -59,4 +67,4 @@ flutter test --coverage
 
 ## Data
 
-Catalog content is **mock and static**. Recipes, grocery rows, and related demo values live in [`lib/features/catalog/mogo_demo.dart`](lib/features/catalog/mogo_demo.dart). There is **no backend API**: nothing in the app loads meals, accounts, or lists from a server. Recipe photos are fixed image URLs in that prototype data, not a content service. Favorites, checks, and navigation stay on the device for the session.
+The recipe catalog loads from [`content/recipes/recipes.json`](content/recipes/recipes.json) and stays on the device. Favorites, grocery, pantry, preferences, meal plan, and onboarding persist locally. When `MOGO_API_BASE_URL` is set and the cook is signed in, those lists sync with the API in [`api/openapi.yaml`](api/openapi.yaml).

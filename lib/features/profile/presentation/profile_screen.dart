@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/navigation/mogo_router.dart';
+import '../../../core/api/mogo_auth_controller.dart';
+import '../../../core/api/mogo_auth_scope.dart';
 import '../../../core/constants/mogo_copy.dart';
 import '../../../core/constants/mogo_features.dart';
 import '../../../core/state/mogo_store.dart';
+import '../../../shared/widgets/buttons/mogo_button.dart';
 import '../../../core/theme/colors/mogo_colors.dart';
 import '../../../core/theme/colors/mogo_palette.dart';
 import '../../../core/theme/radius/mogo_radius.dart';
@@ -24,9 +27,22 @@ class ProfileScreen extends StatelessWidget {
     final pantryCount = store.pantry.length;
     final missingGrocery = store.grocery.where((item) => !item.checked).length;
     final palette = MogoPalette.of(context);
+    final auth = MogoAuthScope.maybeOf(context);
+    final sync = MogoSyncScope.maybeOf(context);
     return MogoScreenScroll(
       header: const MogoTopBar(pill: 'Профайл'),
       children: [
+        if (sync?.offlineMessage != null) ...[
+          MogoSoftCard(
+            key: const Key('offline-banner'),
+            color: palette.oat,
+            child: Text(
+              sync!.offlineMessage!,
+              style: MogoTypography.caption.copyWith(color: palette.text),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         Center(
           child: CircleAvatar(
             radius: 64,
@@ -179,6 +195,53 @@ class ProfileScreen extends StatelessWidget {
           subtitle: '$pantryCount бэлэн орц бүртгэлтэй',
           onTap: () => router.open(MogoPlace.pantry, showNav: true),
         ),
+        if (auth != null) ...[
+          const SizedBox(height: 8),
+          const Text(MogoCopy.accountSection, style: MogoTypography.h3),
+          const SizedBox(height: 8),
+          if (!auth.isLoggedIn)
+            _Link(
+              key: const Key('profile-login'),
+              icon: Icons.login_rounded,
+              title: MogoCopy.loginTitle,
+              subtitle: MogoCopy.registerTitle,
+              onTap: () => router.open(MogoPlace.login),
+            )
+          else ...[
+            _Link(
+              icon: Icons.person_outline_rounded,
+              title: auth.user?.displayName?.trim().isNotEmpty == true
+                  ? auth.user!.displayName!
+                  : MogoCopy.signedInAs,
+              subtitle: auth.user?.email,
+              onTap: () {},
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: MogoOutlinedButton(
+                key: const Key('profile-logout'),
+                label: MogoCopy.logoutAction,
+                expanded: true,
+                onPressed: () async {
+                  await auth.logout();
+                  if (!context.mounted) {
+                    return;
+                  }
+                  await store.reload();
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: MogoOutlinedButton(
+                key: const Key('profile-delete'),
+                label: MogoCopy.deleteAccountAction,
+                expanded: true,
+                onPressed: () => _confirmDelete(context, auth, store),
+              ),
+            ),
+          ],
+        ],
         const SizedBox(height: 8),
         const Text('Тохиргоо & систем', style: MogoTypography.h3),
         _Link(
@@ -229,6 +292,46 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
+Future<void> _confirmDelete(
+  BuildContext context,
+  MogoAuthController auth,
+  MogoStore store,
+) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: const Text(MogoCopy.deleteAccountTitle),
+        content: const Text(MogoCopy.deleteAccountMessage),
+        actions: [
+          TextButton(
+            key: const Key('delete-cancel'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text(MogoCopy.cancel),
+          ),
+          TextButton(
+            key: const Key('delete-confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(MogoCopy.deleteAccountConfirm),
+          ),
+        ],
+      );
+    },
+  );
+  if (confirmed != true || !context.mounted) {
+    return;
+  }
+  final deleted = await auth.deleteAccount();
+  if (!context.mounted) {
+    return;
+  }
+  if (deleted) {
+    await store.reload();
+  } else if (auth.message != null) {
+    mogoToast(context, auth.message!);
+  }
+}
+
 class _Stat extends StatelessWidget {
   const _Stat({required this.value, required this.label});
 
@@ -248,6 +351,7 @@ class _Stat extends StatelessWidget {
 
 class _Link extends StatelessWidget {
   const _Link({
+    super.key,
     required this.icon,
     required this.title,
     required this.onTap,

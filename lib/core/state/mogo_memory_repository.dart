@@ -13,6 +13,7 @@ class MogoMemoryRepository implements MogoRepository {
     List<MogoPantryItem> pantry = const <MogoPantryItem>[],
     MogoPreferences? preferences,
     this._onboardingSeen = false,
+    this._mealPlan,
     List<MogoRecipe>? recipeCatalog,
   }) : _favorites = Set<String>.of(favorites),
        _grocery = List<MogoGroceryItem>.of(grocery),
@@ -40,6 +41,7 @@ class MogoMemoryRepository implements MogoRepository {
   List<MogoPantryItem> _pantry;
   MogoPreferences _preferences;
   bool _onboardingSeen;
+  MogoMealPlan? _mealPlan;
 
   @override
   Future<Set<String>> loadFavorites() async => Set<String>.of(_favorites);
@@ -81,6 +83,26 @@ class MogoMemoryRepository implements MogoRepository {
   @override
   Future<void> saveOnboardingSeen({required bool seen}) async {
     _onboardingSeen = seen;
+  }
+
+  @override
+  Future<MogoMealPlan> loadMealPlan(String weekStart) async {
+    final stored = _mealPlan;
+    if (stored == null || stored.weekStart != weekStart) {
+      return MogoMealPlan.empty(weekStart);
+    }
+    return MogoMealPlan(
+      weekStart: stored.weekStart,
+      slots: List<MogoMealSlot>.of(stored.slots),
+    );
+  }
+
+  @override
+  Future<void> saveMealPlan(MogoMealPlan plan) async {
+    _mealPlan = MogoMealPlan(
+      weekStart: plan.weekStart,
+      slots: List<MogoMealSlot>.of(plan.slots),
+    );
   }
 }
 
