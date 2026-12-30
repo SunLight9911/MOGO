@@ -3,6 +3,8 @@ import {
   ExecutionContext,
   Injectable,
 } from "@nestjs/common";
+import { apiException } from "../common/api-error";
+import { PrismaService } from "../prisma/prisma.service";
 import { AuthTokens } from "./auth.tokens";
 
 export type RequestWithUser = {
@@ -12,29 +14,48 @@ export type RequestWithUser = {
 
 @Injectable()
 export class AccessGuard implements CanActivate {
-  constructor(private readonly tokens: AuthTokens) {}
+  constructor(
+    private readonly tokens: AuthTokens,
+    private readonly prisma: PrismaService,
+  ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<RequestWithUser>();
-    request.userId = this.tokens.readAccessSubject(
-      request.headers.authorization,
-    );
+    const userId = this.tokens.readAccessSubject(request.headers.authorization);
+    await requireExistingUser(this.prisma, userId);
+    request.userId = userId;
     return true;
   }
 }
 
 @Injectable()
 export class OptionalAccessGuard implements CanActivate {
-  constructor(private readonly tokens: AuthTokens) {}
+  constructor(
+    private readonly tokens: AuthTokens,
+    private readonly prisma: PrismaService,
+  ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<RequestWithUser>();
     if (!request.headers.authorization) {
       return true;
     }
-    request.userId = this.tokens.readAccessSubject(
-      request.headers.authorization,
-    );
+    const userId = this.tokens.readAccessSubject(request.headers.authorization);
+    await requireExistingUser(this.prisma, userId);
+    request.userId = userId;
     return true;
+  }
+}
+
+async function requireExistingUser(
+  prisma: PrismaService,
+  userId: string,
+): Promise<void> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true },
+  });
+  if (!user) {
+    throw apiException(401, "unauthorized", "Authentication is required.");
   }
 }

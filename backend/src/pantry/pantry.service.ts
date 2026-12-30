@@ -45,10 +45,11 @@ export class PantryService {
   }
 
   async create(userId: string, body: PantryItemWriteDto): Promise<PantryBody> {
+    const name = requireCanonicalName(body.name);
     const row = await this.prisma.pantryItem.create({
       data: {
         userId,
-        name: canonicalName(body.name),
+        name,
         label: body.label,
         amount: body.amount,
         unit: body.unit,
@@ -86,7 +87,7 @@ export class PantryService {
     const row = await this.prisma.pantryItem.update({
       where: { id: itemId },
       data: {
-        ...(body.name !== undefined ? { name: canonicalName(body.name) } : {}),
+        ...(body.name !== undefined ? { name: requireCanonicalName(body.name) } : {}),
         ...(body.label !== undefined ? { label: body.label } : {}),
         ...(body.amount !== undefined ? { amount: body.amount } : {}),
         ...(body.unit !== undefined ? { unit: body.unit } : {}),
@@ -157,4 +158,14 @@ export class PantryService {
 
 function canonicalName(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function requireCanonicalName(value: string): string {
+  const name = canonicalName(value);
+  if (name.length === 0) {
+    throw apiException(400, "validation_error", "Request validation failed.", [
+      { field: "name", message: "Name must not be empty." },
+    ]);
+  }
+  return name;
 }

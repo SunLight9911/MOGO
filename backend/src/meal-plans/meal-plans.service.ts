@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { Prisma } from "../generated/prisma/client";
 import { apiException } from "../common/api-error";
 import {
   addUtcDays,
@@ -27,6 +28,8 @@ type PlanBody = {
   weekStart: string;
   days: Array<{ date: string; slots: SlotBody[] }>;
 };
+
+type Tx = Prisma.TransactionClient;
 
 @Injectable()
 export class MealPlansService {
@@ -71,11 +74,7 @@ export class MealPlansService {
       }
     }
     const plan = await this.prisma.$transaction(async (tx) => {
-      const stored = await tx.mealPlan.upsert({
-        where: { userId_weekStart: { userId, weekStart } },
-        create: { userId, weekStart },
-        update: {},
-      });
+      const stored = await this.ensurePlanLocked(tx, userId, weekStart);
       await tx.mealSlot.deleteMany({ where: { mealPlanId: stored.id } });
       if (recipeIds.length > 0) {
         await tx.mealSlot.createMany({
@@ -107,29 +106,27 @@ export class MealPlansService {
     const weekStart = parseWeekStart(weekStartRaw);
     this.assertInWeek(weekStart, body.date);
     await this.requireRecipes([body.recipeId]);
-    const plan = await this.prisma.mealPlan.upsert({
-      where: { userId_weekStart: { userId, weekStart } },
-      create: { userId, weekStart },
-      update: {},
-    });
     const date = parseIsoDate(body.date, "date");
-    const count = await this.prisma.mealSlot.count({
-      where: { mealPlanId: plan.id, date },
-    });
-    if (count >= 8) {
-      throw apiException(400, "validation_error", "Request validation failed.", [
-        { field: "date", message: "A day can have at most 8 slots." },
-      ]);
-    }
-    const slot = await this.prisma.mealSlot.create({
-      data: {
-        mealPlanId: plan.id,
-        date,
-        meal: body.meal,
-        time: body.time,
-        recipeId: body.recipeId,
-        note: body.note ?? null,
-      },
+    const slot = await this.prisma.$transaction(async (tx) => {
+      const plan = await this.ensurePlanLocked(tx, userId, weekStart);
+      const count = await tx.mealSlot.count({
+        where: { mealPlanId: plan.id, date },
+      });
+      if (count >= 8) {
+        throw apiException(400, "validation_error", "Request validation failed.", [
+          { field: "date", message: "A day can have at most 8 slots." },
+        ]);
+      }
+      return tx.mealSlot.create({
+        data: {
+          mealPlanId: plan.id,
+          date,
+          meal: body.meal,
+          time: body.time,
+          recipeId: body.recipeId,
+          note: body.note ?? null,
+        },
+      });
     });
     return this.presentSlot(slot);
   }
@@ -161,27 +158,30 @@ export class MealPlansService {
     }
     const nextDate =
       body.date === undefined ? slot.date : parseIsoDate(body.date, "date");
-    const count = await this.prisma.mealSlot.count({
-      where: {
-        mealPlanId: slot.mealPlanId,
-        date: nextDate,
-        NOT: { id: slot.id },
-      },
-    });
-    if (count >= 8) {
-      throw apiException(400, "validation_error", "Request validation failed.", [
-        { field: "date", message: "A day can have at most 8 slots." },
-      ]);
-    }
-    const updated = await this.prisma.mealSlot.update({
-      where: { id: slot.id },
-      data: {
-        ...(body.date !== undefined ? { date: nextDate } : {}),
-        ...(body.meal !== undefined ? { meal: body.meal } : {}),
-        ...(body.time !== undefined ? { time: body.time } : {}),
-        ...(body.recipeId !== undefined ? { recipeId: body.recipeId } : {}),
-        ...(body.note !== undefined ? { note: body.note } : {}),
-      },
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await this.lockPlan(tx, slot.mealPlanId);
+      const count = await tx.mealSlot.count({
+        where: {
+          mealPlanId: slot.mealPlanId,
+          date: nextDate,
+          NOT: { id: slot.id },
+        },
+      });
+      if (count >= 8) {
+        throw apiException(400, "validation_error", "Request validation failed.", [
+          { field: "date", message: "A day can have at most 8 slots." },
+        ]);
+      }
+      return tx.mealSlot.update({
+        where: { id: slot.id },
+        data: {
+          ...(body.date !== undefined ? { date: nextDate } : {}),
+          ...(body.meal !== undefined ? { meal: body.meal } : {}),
+          ...(body.time !== undefined ? { time: body.time } : {}),
+          ...(body.recipeId !== undefined ? { recipeId: body.recipeId } : {}),
+          ...(body.note !== undefined ? { note: body.note } : {}),
+        },
+      });
     });
     return this.presentSlot(updated);
   }
@@ -194,6 +194,22 @@ export class MealPlansService {
     const weekStart = parseWeekStart(weekStartRaw);
     const slot = await this.findOwnedSlot(userId, weekStart, slotId);
     await this.prisma.mealSlot.delete({ where: { id: slot.id } });
+  }
+
+  private async ensurePlanLocked(tx: Tx, userId: string, weekStart: Date) {
+    await tx.mealPlan.createMany({
+      data: [{ userId, weekStart }],
+      skipDuplicates: true,
+    });
+    const plan = await tx.mealPlan.findUniqueOrThrow({
+      where: { userId_weekStart: { userId, weekStart } },
+    });
+    await this.lockPlan(tx, plan.id);
+    return plan;
+  }
+
+  private async lockPlan(tx: Tx, planId: string): Promise<void> {
+    await tx.$queryRaw`SELECT "id" FROM "MealPlan" WHERE "id" = CAST(${planId} AS uuid) FOR UPDATE`;
   }
 
   private async findOwnedSlot(

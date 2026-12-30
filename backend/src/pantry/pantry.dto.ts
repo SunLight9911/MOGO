@@ -1,4 +1,4 @@
-import { Type } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 import {
   IsIn,
   IsNumber,
@@ -12,10 +12,15 @@ import {
 } from "class-validator";
 import { PANTRY_CATEGORIES } from "./pantry-category";
 
+function trimString({ value }: { value: unknown }): unknown {
+  return typeof value === "string" ? value.trim() : value;
+}
+
 const UNITS = ["г", "кг", "мл", "л", "ш", "боодол"] as const;
 const PLACES = ["Хөргөгч", "Хөлдөөгч", "Шүүгээ"] as const;
 
 export class PantryItemWriteDto {
+  @Transform(trimString)
   @IsString()
   @MinLength(1)
   @MaxLength(80)
@@ -53,6 +58,7 @@ export class PantryItemWriteDto {
 
 export class PantryItemPatchDto {
   @IsOptional()
+  @Transform(trimString)
   @IsString()
   @MinLength(1)
   @MaxLength(80)

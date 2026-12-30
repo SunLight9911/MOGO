@@ -601,6 +601,8 @@ paths:
           $ref: "#/components/responses/ValidationError"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
     delete:
       tags: [Grocery]
       operationId: deleteGroceryItems
@@ -637,13 +639,21 @@ paths:
         The plan is collapsed before any write. Each recipe ingredient
         contributes its numeric `amount` (the quantity written for
         `baseServings`; slots have no serving count, so v0.1 does not
-        scale). The dedup key is canonical `ingredientName` plus `unit`.
-        Amounts with the same key are summed. The display `amount` is that
-        sum, trailing zeros trimmed, a space, then the unit (`250` + `100`
-        of `г` becomes `350 г`; `1.50` becomes `1.5 мл`). `name` and `note`
-        come from the first ingredient that contributed to the key.
-        `group` is `Жороос`. `origin` is `meal-plan` and `planWeek` is
-        `weekStart`.
+        scale). Within one week the collapsed key is canonical
+        `ingredientName` plus `unit`. Amounts with the same key are summed.
+        The display `amount` is that sum, trailing zeros trimmed, a space,
+        then the unit (`250` + `100` of `г` becomes `350 г`; `1.50` becomes
+        `1.5 мл`). `name` and `note` come from the first ingredient that
+        contributed to the key. `group` is `Жороос`. `origin` is
+        `meal-plan` and `planWeek` is `weekStart`.
+
+        Meal-plan rows are stored per plan week. The import dedup key is
+        the caller, `origin=meal-plan`, `planWeek`, `ingredientName`, and
+        `unit`. The same recipe imported into a second week inserts that
+        week's rows and leaves the first week's rows unchanged. Manual
+        rows (`origin=manual`) keep their own uniqueness on
+        `ingredientName` plus `unit` when both are set, and an import does
+        not rewrite or delete them.
 
         `mode=replace` makes the meal-plan rows for this week equal that
         collapsed set. A key that already exists for this week is updated
@@ -651,17 +661,17 @@ paths:
         longer in the plan is deleted. A new key is inserted unchecked.
         Manual rows (`origin=manual`) are not deleted.
 
-        `mode=merge` inserts a collapsed row only when the caller has no
-        grocery row with that `ingredientName` and `unit`, manual or
-        imported, checked or unchecked. An existing row is left unchanged:
-        its `id`, `amount`, and `checked` stay as they are. A checked row
-        means that line is already on the list and marked done. Merge does
-        not clear the check and does not add a second row, so a completed
-        item is not bought again by a repeat import. To refresh this
-        week's meal-plan quantities, use `mode=replace`. To buy the item
-        again, the caller unchecks or deletes the existing row and imports
-        again. `skipped` counts keys that were not inserted because a row
-        already existed.
+        `mode=merge` inserts a collapsed row only when this week has no
+        meal-plan row with that `ingredientName` and `unit`. An existing
+        meal-plan row for this week is left unchanged: its `id`, `amount`,
+        and `checked` stay as they are. A checked row means that line is
+        already on the list and marked done. Merge does not clear the
+        check and does not add a second row for the same week, so a
+        completed item is not bought again by a repeat import. To refresh
+        this week's meal-plan quantities, use `mode=replace`. To buy the
+        item again, the caller unchecks or deletes the existing row and
+        imports again. `skipped` counts keys that were not inserted
+        because this week's meal-plan row already existed.
 
         Repeating the same mode against an unchanged plan inserts nothing
         and returns the same meal-plan rows for the week. If any slot
@@ -710,6 +720,8 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
     delete:
       tags: [Grocery]
       operationId: deleteGroceryItem
@@ -1861,8 +1873,9 @@ components:
           minLength: 1
           maxLength: 32
           description: |
-            Unit from the recipe ingredient. With ingredientName it is the
-            import dedup key. Manual rows may leave it null.
+            Unit from the recipe ingredient. With ingredientName and
+            planWeek it is the meal-plan import dedup key. Manual rows may
+            leave it null.
         origin:
           type: string
           readOnly: true
@@ -1967,7 +1980,7 @@ components:
           type: integer
           minimum: 0
           description: |
-            Keys not inserted because a grocery row with that
+            Keys not inserted because this week's meal-plan row with that
             ingredientName and unit already exists. Includes checked rows.
             `replace` reports 0.
         items:

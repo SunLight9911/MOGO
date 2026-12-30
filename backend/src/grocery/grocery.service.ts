@@ -32,6 +32,8 @@ type Collapsed = {
   recipeId: string;
 };
 
+type Tx = Prisma.TransactionClient;
+
 @Injectable()
 export class GroceryService {
   constructor(private readonly prisma: PrismaService) {}
@@ -143,6 +145,7 @@ export class GroceryService {
     const weekStart = parseWeekStart(weekStartRaw);
     const collapsed = await this.collapse(userId, weekStart);
     const result = await this.prisma.$transaction(async (tx) => {
+      await this.lockPlan(tx, userId, weekStart);
       let created = 0;
       let skipped = 0;
       if (mode === "replace") {
@@ -150,6 +153,7 @@ export class GroceryService {
           where: { userId, origin: "meal-plan", planWeek: weekStart },
         });
         const keep = new Set<string>();
+        const missing: Collapsed[] = [];
         for (const item of collapsed) {
           const row = current.find(
             (candidate) =>
@@ -168,34 +172,15 @@ export class GroceryService {
             });
             keep.add(row.id);
           } else {
-            const occupied = await tx.groceryItem.findFirst({
-              where: {
-                userId,
-                ingredientName: item.ingredientName,
-                unit: item.unit,
-              },
-            });
-            if (occupied) {
-              continue;
-            }
-            await tx.groceryItem.create({
-              data: {
-                userId,
-                name: item.name,
-                note: item.note,
-                amount: item.amount,
-                checked: false,
-                group: "Жороос",
-                ingredientName: item.ingredientName,
-                unit: item.unit,
-                origin: "meal-plan",
-                planWeek: weekStart,
-                recipeId: item.recipeId,
-              },
-            });
-            created += 1;
+            missing.push(item);
           }
         }
+        created = await this.insertMealPlanRows(
+          tx,
+          userId,
+          weekStart,
+          missing,
+        );
         const stale = current.filter((row) => !keep.has(row.id));
         if (stale.length > 0) {
           await tx.groceryItem.deleteMany({
@@ -203,35 +188,25 @@ export class GroceryService {
           });
         }
       } else {
-        for (const item of collapsed) {
-          const occupied = await tx.groceryItem.findFirst({
-            where: {
-              userId,
-              ingredientName: item.ingredientName,
-              unit: item.unit,
-            },
-          });
-          if (occupied) {
-            skipped += 1;
-            continue;
-          }
-          await tx.groceryItem.create({
-            data: {
-              userId,
-              name: item.name,
-              note: item.note,
-              amount: item.amount,
-              checked: false,
-              group: "Жороос",
-              ingredientName: item.ingredientName,
-              unit: item.unit,
-              origin: "meal-plan",
-              planWeek: weekStart,
-              recipeId: item.recipeId,
-            },
-          });
-          created += 1;
-        }
+        const current = await tx.groceryItem.findMany({
+          where: { userId, origin: "meal-plan", planWeek: weekStart },
+        });
+        const have = new Set(
+          current.map(
+            (row) => `${row.ingredientName ?? ""}\u0000${row.unit ?? ""}`,
+          ),
+        );
+        const missing = collapsed.filter(
+          (item) => !have.has(`${item.ingredientName}\u0000${item.unit}`),
+        );
+        skipped = collapsed.length - missing.length;
+        created = await this.insertMealPlanRows(
+          tx,
+          userId,
+          weekStart,
+          missing,
+        );
+        skipped += missing.length - created;
       }
       const items = await tx.groceryItem.findMany({
         where: { userId, origin: "meal-plan", planWeek: weekStart },
@@ -245,6 +220,42 @@ export class GroceryService {
       skipped: result.skipped,
       items: result.items.map((row) => this.present(row)),
     };
+  }
+
+  private async insertMealPlanRows(
+    tx: Tx,
+    userId: string,
+    weekStart: Date,
+    items: Collapsed[],
+  ): Promise<number> {
+    if (items.length === 0) {
+      return 0;
+    }
+    const inserted = await tx.groceryItem.createMany({
+      data: items.map((item) => ({
+        userId,
+        name: item.name,
+        note: item.note,
+        amount: item.amount,
+        checked: false,
+        group: "Жороос",
+        ingredientName: item.ingredientName,
+        unit: item.unit,
+        origin: "meal-plan",
+        planWeek: weekStart,
+        recipeId: item.recipeId,
+      })),
+      skipDuplicates: true,
+    });
+    return inserted.count;
+  }
+
+  private async lockPlan(
+    tx: Tx,
+    userId: string,
+    weekStart: Date,
+  ): Promise<void> {
+    await tx.$queryRaw`SELECT "id" FROM "MealPlan" WHERE "userId" = CAST(${userId} AS uuid) AND "weekStart" = CAST(${formatIsoDate(weekStart)} AS date) FOR UPDATE`;
   }
 
   private async collapse(userId: string, weekStart: Date): Promise<Collapsed[]> {

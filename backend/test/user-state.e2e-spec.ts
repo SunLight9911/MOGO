@@ -5,6 +5,42 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { createApp } from "./create-app";
 
 const WEEK = "2026-12-07";
+const WEEK2 = "2026-12-14";
+const WEEK_DAYS = [
+  "2026-12-07",
+  "2026-12-08",
+  "2026-12-09",
+  "2026-12-10",
+  "2026-12-11",
+  "2026-12-12",
+  "2026-12-13",
+];
+const WEEK2_DAYS = [
+  "2026-12-14",
+  "2026-12-15",
+  "2026-12-16",
+  "2026-12-17",
+  "2026-12-18",
+  "2026-12-19",
+  "2026-12-20",
+];
+
+function weekBody(
+  days: string[],
+  mondaySlots: Array<{
+    date: string;
+    meal: string;
+    time: string;
+    recipeId: string;
+  }>,
+) {
+  return {
+    days: days.map((date) => ({
+      date,
+      slots: date === days[0] ? mondaySlots : [],
+    })),
+  };
+}
 
 describe("user state", () => {
   let app: INestApplication;
@@ -448,5 +484,316 @@ describe("user state", () => {
       .get("/v1/preferences")
       .set("Authorization", `Bearer ${tokenB}`);
     expect(isolated.body.servings).toBe(2);
+  });
+
+  it("returns success for 5 concurrent favorite PUTs", async () => {
+    const token = await register("fav-race");
+    const responses = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        request(app.getHttpServer())
+          .put("/v1/favorites/statealpha")
+          .set("Authorization", `Bearer ${token}`),
+      ),
+    );
+    expect(responses.map((response) => response.status)).toEqual([
+      200, 200, 200, 200, 200,
+    ]);
+    expect(responses.every((response) => response.body.favorite === true)).toBe(
+      true,
+    );
+    const listed = await request(app.getHttpServer())
+      .get("/v1/favorites")
+      .set("Authorization", `Bearer ${token}`);
+    expect(listed.status).toBe(200);
+    expect(
+      listed.body.items.filter((item: { id: string }) => item.id === "statealpha"),
+    ).toHaveLength(1);
+  });
+
+  it("returns success for 5 concurrent meal-plan PUTs", async () => {
+    const token = await register("plan-race");
+    const body = weekBody(WEEK_DAYS, [
+      {
+        date: WEEK,
+        meal: "Оройн хоол",
+        time: "18:00",
+        recipeId: "statealpha",
+      },
+    ]);
+    const responses = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        request(app.getHttpServer())
+          .put(`/v1/meal-plans/${WEEK}`)
+          .set("Authorization", `Bearer ${token}`)
+          .send(body),
+      ),
+    );
+    expect(responses.map((response) => response.status)).toEqual([
+      200, 200, 200, 200, 200,
+    ]);
+    const stored = await request(app.getHttpServer())
+      .get(`/v1/meal-plans/${WEEK}`)
+      .set("Authorization", `Bearer ${token}`);
+    expect(stored.status).toBe(200);
+    expect(stored.body.days[0].slots).toHaveLength(1);
+    expect(stored.body.days[0].slots[0].recipeId).toBe("statealpha");
+  });
+
+  it("returns success for 5 concurrent grocery merge and replace imports", async () => {
+    const token = await register("grocery-race");
+    const planned = await request(app.getHttpServer())
+      .put(`/v1/meal-plans/${WEEK}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send(
+        weekBody(WEEK_DAYS, [
+          {
+            date: WEEK,
+            meal: "Оройн хоол",
+            time: "18:00",
+            recipeId: "statealpha",
+          },
+          {
+            date: WEEK,
+            meal: "Зууш",
+            time: "16:00",
+            recipeId: "statebeta",
+          },
+        ]),
+      );
+    expect(planned.status).toBe(200);
+
+    const merges = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        request(app.getHttpServer())
+          .post(`/v1/meal-plans/${WEEK}/grocery-items`)
+          .query({ mode: "merge" })
+          .set("Authorization", `Bearer ${token}`),
+      ),
+    );
+    expect(merges.every((response) => response.status === 200)).toBe(true);
+    expect(merges.some((response) => response.status === 500)).toBe(false);
+    const afterMerge = await request(app.getHttpServer())
+      .get("/v1/grocery-items")
+      .set("Authorization", `Bearer ${token}`);
+    const mergeRows = afterMerge.body.filter(
+      (item: { origin: string; planWeek: string }) =>
+        item.origin === "meal-plan" && item.planWeek === WEEK,
+    );
+    expect(
+      mergeRows.map((item: { ingredientName: string }) => item.ingredientName).sort(),
+    ).toEqual(["гурил", "мах"]);
+
+    const replaces = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        request(app.getHttpServer())
+          .post(`/v1/meal-plans/${WEEK}/grocery-items`)
+          .query({ mode: "replace" })
+          .set("Authorization", `Bearer ${token}`),
+      ),
+    );
+    expect(replaces.every((response) => response.status === 200)).toBe(true);
+    expect(replaces.some((response) => response.status === 500)).toBe(false);
+    const afterReplace = await request(app.getHttpServer())
+      .post(`/v1/meal-plans/${WEEK}/grocery-items`)
+      .query({ mode: "replace" })
+      .set("Authorization", `Bearer ${token}`);
+    expect(afterReplace.status).toBe(200);
+    expect(
+      afterReplace.body.items
+        .map((item: { ingredientName: string }) => item.ingredientName)
+        .sort(),
+    ).toEqual(["гурил", "мах"]);
+    expect(afterReplace.body.items).toHaveLength(2);
+  });
+
+  it("keeps the 8-slot day limit under concurrent adds", async () => {
+    const token = await register("slot-race");
+    const responses = await Promise.all(
+      Array.from({ length: 12 }, () =>
+        request(app.getHttpServer())
+          .post(`/v1/meal-plans/${WEEK}/slots`)
+          .set("Authorization", `Bearer ${token}`)
+          .send({
+            date: WEEK,
+            meal: "Зууш",
+            time: "18:00",
+            recipeId: "statealpha",
+          }),
+      ),
+    );
+    expect(responses.some((response) => response.status === 500)).toBe(false);
+    const created = responses.filter((response) => response.status === 201);
+    const rejected = responses.filter((response) => response.status === 400);
+    expect(created).toHaveLength(8);
+    expect(rejected).toHaveLength(4);
+    expect(
+      rejected.every((response) => response.body.error.code === "validation_error"),
+    ).toBe(true);
+    const stored = await request(app.getHttpServer())
+      .get(`/v1/meal-plans/${WEEK}`)
+      .set("Authorization", `Bearer ${token}`);
+    expect(stored.body.days[0].slots).toHaveLength(8);
+  });
+
+  it("rejects writes from a deleted user's access token", async () => {
+    const token = await register("gone-user");
+    const removed = await request(app.getHttpServer())
+      .delete("/v1/users/me")
+      .set("Authorization", `Bearer ${token}`);
+    expect(removed.status).toBe(204);
+
+    const favorite = await request(app.getHttpServer())
+      .put("/v1/favorites/statealpha")
+      .set("Authorization", `Bearer ${token}`);
+    expect(favorite.status).toBe(401);
+    expect(favorite.body.error.code).toBe("unauthorized");
+
+    const grocery = await request(app.getHttpServer())
+      .post("/v1/grocery-items")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        name: "Сонгино",
+        note: "",
+        amount: "1 ш",
+        group: "Ногоо, жимс",
+      });
+    expect(grocery.status).toBe(401);
+    expect(grocery.body.error.code).toBe("unauthorized");
+
+    const pantry = await request(app.getHttpServer())
+      .post("/v1/pantry-items")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        name: "Гурил",
+        label: "Гурил",
+        amount: 1,
+        unit: "кг",
+        category: "Үр тариа",
+        place: "Шүүгээ",
+      });
+    expect(pantry.status).toBe(401);
+    expect(pantry.body.error.code).toBe("unauthorized");
+
+    const preferences = await request(app.getHttpServer())
+      .put("/v1/preferences")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        cuisines: [],
+        diets: [],
+        avoid: [],
+        cookTime: null,
+        servings: 2,
+      });
+    expect(preferences.status).toBe(401);
+    expect(preferences.body.error.code).toBe("unauthorized");
+
+    const plan = await request(app.getHttpServer())
+      .put(`/v1/meal-plans/${WEEK}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send(weekBody(WEEK_DAYS, []));
+    expect(plan.status).toBe(401);
+    expect(plan.body.error.code).toBe("unauthorized");
+  });
+
+  it("rejects a whitespace-only pantry name", async () => {
+    const created = await request(app.getHttpServer())
+      .post("/v1/pantry-items")
+      .set("Authorization", `Bearer ${tokenA}`)
+      .send({
+        name: "   ",
+        label: "Гурил",
+        amount: 1,
+        unit: "кг",
+        category: "Үр тариа",
+        place: "Шүүгээ",
+      });
+    expect(created.status).toBe(400);
+    expect(created.body.error.code).toBe("validation_error");
+
+    const stored = await request(app.getHttpServer())
+      .post("/v1/pantry-items")
+      .set("Authorization", `Bearer ${tokenA}`)
+      .send({
+        name: "Давс",
+        label: "Давс",
+        amount: 1,
+        unit: "кг",
+        category: "Үр тариа",
+        place: "Шүүгээ",
+      });
+    expect(stored.status).toBe(201);
+    const patched = await request(app.getHttpServer())
+      .patch(`/v1/pantry-items/${stored.body.id}`)
+      .set("Authorization", `Bearer ${tokenA}`)
+      .send({ name: "   " });
+    expect(patched.status).toBe(400);
+    expect(patched.body.error.code).toBe("validation_error");
+    await request(app.getHttpServer())
+      .delete(`/v1/pantry-items/${stored.body.id}`)
+      .set("Authorization", `Bearer ${tokenA}`);
+  });
+
+  it("imports the same recipe into a second week without changing the first", async () => {
+    const token = await register("week-two");
+    const firstPlan = await request(app.getHttpServer())
+      .put(`/v1/meal-plans/${WEEK}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send(
+        weekBody(WEEK_DAYS, [
+          {
+            date: WEEK,
+            meal: "Оройн хоол",
+            time: "18:00",
+            recipeId: "statealpha",
+          },
+        ]),
+      );
+    expect(firstPlan.status).toBe(200);
+    const firstImport = await request(app.getHttpServer())
+      .post(`/v1/meal-plans/${WEEK}/grocery-items`)
+      .query({ mode: "replace" })
+      .set("Authorization", `Bearer ${token}`);
+    expect(firstImport.status).toBe(200);
+    expect(firstImport.body.created).toBe(1);
+    expect(firstImport.body.items).toHaveLength(1);
+    expect(firstImport.body.items[0].ingredientName).toBe("гурил");
+    expect(firstImport.body.items[0].planWeek).toBe(WEEK);
+    const firstId = firstImport.body.items[0].id as string;
+
+    const secondPlan = await request(app.getHttpServer())
+      .put(`/v1/meal-plans/${WEEK2}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send(
+        weekBody(WEEK2_DAYS, [
+          {
+            date: WEEK2,
+            meal: "Оройн хоол",
+            time: "18:00",
+            recipeId: "statealpha",
+          },
+        ]),
+      );
+    expect(secondPlan.status).toBe(200);
+    const secondImport = await request(app.getHttpServer())
+      .post(`/v1/meal-plans/${WEEK2}/grocery-items`)
+      .query({ mode: "replace" })
+      .set("Authorization", `Bearer ${token}`);
+    expect(secondImport.status).toBe(200);
+    expect(secondImport.body.created).toBe(1);
+    expect(secondImport.body.items).toHaveLength(1);
+    expect(secondImport.body.items[0].ingredientName).toBe("гурил");
+    expect(secondImport.body.items[0].amount).toBe("100 г");
+    expect(secondImport.body.items[0].planWeek).toBe(WEEK2);
+    expect(secondImport.body.items[0].id).not.toBe(firstId);
+
+    const firstAgain = await request(app.getHttpServer())
+      .post(`/v1/meal-plans/${WEEK}/grocery-items`)
+      .query({ mode: "replace" })
+      .set("Authorization", `Bearer ${token}`);
+    expect(firstAgain.status).toBe(200);
+    expect(firstAgain.body.created).toBe(0);
+    expect(firstAgain.body.items).toHaveLength(1);
+    expect(firstAgain.body.items[0].id).toBe(firstId);
+    expect(firstAgain.body.items[0].planWeek).toBe(WEEK);
   });
 });

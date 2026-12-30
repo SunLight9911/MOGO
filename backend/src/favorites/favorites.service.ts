@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { apiException } from "../common/api-error";
+import { isPrismaCode } from "../common/prisma-errors";
 import { PrismaService } from "../prisma/prisma.service";
 import {
   presentRecipe,
@@ -35,11 +36,20 @@ export class FavoritesService {
 
   async add(userId: string, recipeId: string): Promise<RecipeBody> {
     await this.requireRecipe(recipeId);
-    await this.prisma.favorite.upsert({
-      where: { userId_recipeId: { userId, recipeId } },
-      create: { userId, recipeId },
-      update: {},
-    });
+    try {
+      await this.prisma.favorite.upsert({
+        where: { userId_recipeId: { userId, recipeId } },
+        create: { userId, recipeId },
+        update: {},
+      });
+    } catch (error) {
+      if (!isPrismaCode(error, "P2002")) {
+        throw error;
+      }
+      await this.prisma.favorite.findUniqueOrThrow({
+        where: { userId_recipeId: { userId, recipeId } },
+      });
+    }
     return this.present(userId, recipeId);
   }
 
