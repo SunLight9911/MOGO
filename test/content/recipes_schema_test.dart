@@ -96,7 +96,14 @@ const requiredKeys = <String>{
 
 const forbiddenKeys = <String>{'minutes', 'rating', 'favorite'};
 
-const optionalKeys = <String>{'image'};
+const optionalKeys = <String>{'image', 'imageCredit'};
+
+const imageCreditKeys = <String>{
+  'author',
+  'license',
+  'licenseUrl',
+  'sourceUrl',
+};
 
 const recipeImageMaxBytes = 200 * 1024;
 
@@ -243,6 +250,70 @@ void main() {
         );
       }
     }
+  });
+
+  test('every photo has a complete imageCredit that matches NOTICE.md', () {
+    final notice = File('content/NOTICE.md').readAsStringSync();
+    final credits = noticePhotoCredits(notice);
+    final decoded =
+        jsonDecode(File(recipeFilePath).readAsStringSync()) as List<dynamic>;
+    final photographed = <String>{};
+    for (final item in decoded) {
+      final recipe = item as Map<String, dynamic>;
+      final id = recipe['id'] as String;
+      final image = recipe['image'];
+      if (image == null) {
+        expect(
+          recipe['imageCredit'],
+          isNull,
+          reason: '$id has no photo, so imageCredit must be absent or null',
+        );
+        expect(
+          credits.containsKey(id),
+          isFalse,
+          reason: '$id has no photo, so NOTICE.md must not credit one',
+        );
+        continue;
+      }
+      photographed.add(id);
+      final credit = recipe['imageCredit'];
+      expect(credit, isA<Map>(), reason: '$id imageCredit');
+      final fields = credit as Map;
+      for (final key in imageCreditKeys) {
+        expect(fields[key], isA<String>(), reason: '$id $key');
+        expect(
+          (fields[key] as String).trim(),
+          isNotEmpty,
+          reason: '$id $key must be a non-empty string',
+        );
+      }
+      expect(
+        fields['licenseUrl'],
+        startsWith('https://'),
+        reason: '$id licenseUrl',
+      );
+      expect(
+        fields['sourceUrl'],
+        startsWith('https://'),
+        reason: '$id sourceUrl',
+      );
+      final noticeCredit = credits[id];
+      expect(noticeCredit, isNotNull, reason: '$id missing from NOTICE.md');
+      expect(fields['author'], noticeCredit!['author'], reason: '$id author');
+      expect(fields['license'], noticeCredit['license'], reason: '$id license');
+      expect(
+        fields['licenseUrl'],
+        noticeCredit['licenseUrl'],
+        reason: '$id licenseUrl',
+      );
+      expect(
+        fields['sourceUrl'],
+        noticeCredit['sourceUrl'],
+        reason: '$id sourceUrl',
+      );
+    }
+    expect(photographed, isNotEmpty);
+    expect(credits.keys.toSet(), photographed);
   });
 
   test('NOTICE.md attributes every CC recipe', () {
@@ -537,6 +608,25 @@ void main() {
       schemaErrors([missingImageFile], const {}),
       contains(contains('image file is missing')),
     );
+
+    final photoWithoutCredit = validRecipe()
+      ..['image'] = 'assets/images/recipes/sampledish.webp';
+    expect(
+      schemaErrors([photoWithoutCredit], const {}).join('\n'),
+      contains('imageCredit'),
+    );
+
+    final creditWithoutPhoto = validRecipe()
+      ..['imageCredit'] = <String, Object?>{
+        'author': 'Example',
+        'license': 'CC BY 4.0',
+        'licenseUrl': 'https://creativecommons.org/licenses/by/4.0/',
+        'sourceUrl': 'https://commons.wikimedia.org/wiki/File:Example.jpg',
+      };
+    expect(
+      schemaErrors([creditWithoutPhoto], const {}).join('\n'),
+      contains('imageCredit requires a photo'),
+    );
   });
 }
 
@@ -691,6 +781,7 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
         } else if (image is String && !File(expected).existsSync()) {
           err('$where: image file is missing: $expected');
         }
+        _checkImageCredit(recipe, image, where, err);
       }
     }
 
@@ -978,6 +1069,70 @@ List<String> validateRecipes(List<dynamic> data, Set<String> demoIds) {
   }
 
   return errors;
+}
+
+void _checkImageCredit(
+  Map<String, dynamic> recipe,
+  Object? image,
+  String where,
+  void Function(String message) err,
+) {
+  final credit = recipe['imageCredit'];
+  if (image is! String) {
+    if (recipe.containsKey('imageCredit') && credit != null) {
+      err('$where: imageCredit requires a photo');
+    }
+    return;
+  }
+  if (credit is! Map) {
+    err('$where: imageCredit must be an object');
+    return;
+  }
+  final keys = credit.keys.map((key) => '$key').toSet();
+  if (keys.length != imageCreditKeys.length ||
+      !keys.containsAll(imageCreditKeys)) {
+    final expected = imageCreditKeys.toList()..sort();
+    err('$where: imageCredit keys must be $expected');
+  }
+  for (final key in imageCreditKeys) {
+    final value = credit[key];
+    if (value is! String || value.trim().isEmpty) {
+      err('$where: imageCredit $key must be a non-empty string');
+    }
+  }
+  for (final key in <String>['licenseUrl', 'sourceUrl']) {
+    final value = credit[key];
+    if (value is String && !value.startsWith('https://')) {
+      err('$where: imageCredit $key must be an https URL');
+    }
+  }
+}
+
+Map<String, Map<String, String>> noticePhotoCredits(String notice) {
+  final start = notice.indexOf('## Recipe photos');
+  if (start < 0) {
+    throw StateError('NOTICE.md is missing the Recipe photos section');
+  }
+  final credits = <String, Map<String, String>>{};
+  final section = notice.substring(start);
+  for (final block in section.split('\n### ').skip(1)) {
+    if (block.startsWith('Recipes without a photo')) continue;
+    final fields = <String, String>{};
+    for (final line in block.split('\n')) {
+      final match = RegExp(r'^- ([^:]+): (.+)$').firstMatch(line);
+      if (match == null) continue;
+      fields[match.group(1)!] = match.group(2)!;
+    }
+    final id = fields['recipeId'];
+    if (id == null) continue;
+    credits[id] = <String, String>{
+      'author': fields['author'] ?? '',
+      'license': fields['license'] ?? '',
+      'licenseUrl': fields['license URL'] ?? '',
+      'sourceUrl': fields['source page'] ?? '',
+    };
+  }
+  return credits;
 }
 
 void _checkSource(

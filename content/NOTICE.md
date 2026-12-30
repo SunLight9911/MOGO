@@ -314,46 +314,13 @@ Recipes with a photo set `image` to `assets/images/recipes/<recipeId>.webp`.
 - license URL: https://creativecommons.org/publicdomain/mark/1.0/
 - changes: cropped, resized, and converted to WebP
 
-### khorkhoghome
-
-- recipeId: khorkhoghome
-- title: Гэрийн хорхог
-- file: assets/images/recipes/khorkhoghome.webp
-- author: Brücke-Osteuropa
-- source page: https://commons.wikimedia.org/wiki/File:Khorkhog_1.JPG
-- license: Public domain
-- license URL: https://creativecommons.org/publicdomain/mark/1.0/
-- changes: cropped, resized, and converted to WebP
-
 ### suuteitsai
 
 - recipeId: suuteitsai
 - title: Сүүтэй цай
 - file: assets/images/recipes/suuteitsai.webp
-- author: Mizu_Basyo
-- source page: https://commons.wikimedia.org/wiki/File:Suutei_tsai.jpg
-- license: CC BY-SA 3.0
-- license URL: https://creativecommons.org/licenses/by-sa/3.0/
-- changes: cropped, resized, and converted to WebP
-
-### boortsog
-
-- recipeId: boortsog
-- title: Боорцог
-- file: assets/images/recipes/boortsog.webp
-- author: KQuhen
-- source page: https://commons.wikimedia.org/wiki/File:Havriin_Bayar_Hikarigaoka_Park_boortsog.jpg
-- license: CC BY-SA 4.0
-- license URL: https://creativecommons.org/licenses/by-sa/4.0/
-- changes: cropped, resized, and converted to WebP
-
-### chanasanmakh
-
-- recipeId: chanasanmakh
-- title: Чанасан мах
-- file: assets/images/recipes/chanasanmakh.webp
-- author: Mizu_Basyo
-- source page: https://commons.wikimedia.org/wiki/File:Chanasan_makh.jpg
+- author: takoradee
+- source page: https://commons.wikimedia.org/wiki/File:Tsai.JPG
 - license: CC BY-SA 3.0
 - license URL: https://creativecommons.org/licenses/by-sa/3.0/
 - changes: cropped, resized, and converted to WebP
@@ -671,10 +638,10 @@ Recipes with a photo set `image` to `assets/images/recipes/<recipeId>.webp`.
 - recipeId: chickencaesarsalad
 - title: Тахиатай цезарь салат
 - file: assets/images/recipes/chickencaesarsalad.webp
-- author: Daderot
-- source page: https://commons.wikimedia.org/wiki/File:Caesar_salad_with_chicken,_homemade_-_Massachusetts.jpg
-- license: CC0
-- license URL: https://creativecommons.org/publicdomain/zero/1.0/
+- author: pattyonflickr
+- source page: https://commons.wikimedia.org/wiki/File:Chicken_Caesar_Salad_at_French_Market_Restaurant.jpg
+- license: CC BY 2.0
+- license URL: https://creativecommons.org/licenses/by/2.0/
 - changes: cropped, resized, and converted to WebP
 
 ### cucumbertomatosalad
@@ -768,6 +735,9 @@ Recipes with a photo set `image` to `assets/images/recipes/<recipeId>.webp`.
 ### Recipes without a photo
 
 - bantan (Бантан): The only Commons photos labeled bantan are 434×438 and 800×600, below the ~1200 px width target.
+- khorkhoghome (Гэрийн хорхог): The previous photo was a cluttered flash shot. Other Commons khorkhog photos were stomach presentations, sparse plates, or bone-heavy bowls, so none was clearly better.
+- boortsog (Боорцог): The previous photo was dominated by a Japanese sign. Other Commons boortsog photos show round, square, or stick shapes, or mix the dough with other foods, rather than the recipe's twisted strips.
+- chanasanmakh (Чанасан мах): The previous photo was mostly greasy bones. Remaining Commons files labeled chanasan makh are Chinese hand-grabbed mutton, not Mongolian boiled mutton with potato and carrot.
 - budaataikhuurga (Будаатай хуурга): No freely licensed photo of Mongolian rice stir-fry with mutton, carrot, and onion was found. Generic fried rice was rejected.
 - eezgii (Ээзгий): No freely licensed photo identified as eezgii was found. Festival dairy shots are unlabeled or show other dairy foods.
 - khailmag (Хайлмаг): No freely licensed photo of cooked cream with raisins was found. Festival dairy cubes are unlabeled.
