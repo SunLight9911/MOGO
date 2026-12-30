@@ -16,9 +16,14 @@ class RecipeSourcesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = MogoPalette.of(context);
+    final recipes = MogoStoreScope.of(context).recipes;
     final credited = <MogoRecipe>[
-      for (final recipe in MogoStoreScope.of(context).recipes)
+      for (final recipe in recipes)
         if (recipe.source?.isCreativeCommons ?? false) recipe,
+    ];
+    final photoCredits = <MogoRecipe>[
+      for (final recipe in recipes)
+        if (recipe.imageCredit?.isDisplayable ?? false) recipe,
     ];
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -62,6 +67,24 @@ class RecipeSourcesScreen extends StatelessWidget {
           else
             for (final recipe in credited) ...[
               _Credit(recipe: recipe),
+              const SizedBox(height: 8),
+            ],
+          const SizedBox(height: 16),
+          Text(
+            mogoPhotoSourcesTitle,
+            key: const Key('recipe-photo-sources-section'),
+            style: MogoTypography.h3.copyWith(color: palette.text),
+          ),
+          const SizedBox(height: 8),
+          if (photoCredits.isEmpty)
+            const MogoEmptyState(
+              title: mogoPhotoSourcesEmptyTitle,
+              message: mogoPhotoSourcesEmptyMessage,
+              icon: Icons.photo_outlined,
+            )
+          else
+            for (final recipe in photoCredits) ...[
+              RecipePhotoCreditTile(recipe: recipe),
               const SizedBox(height: 8),
             ],
         ],

@@ -112,6 +112,7 @@ MogoRecipe _recipe(Object? raw) {
     ],
     steps: <MogoRecipeStep>[for (final item in steps) _step(item, id)],
     source: _source(map['source'], id),
+    imageCredit: _imageCredit(map['imageCredit']),
   );
 }
 
@@ -147,6 +148,44 @@ MogoRecipeStep _step(Object? raw, String id) {
     timerSeconds: timer as int?,
     tip: tip as String?,
   );
+}
+
+/// Optional photo credit. Absent, null, or incomplete values never throw.
+MogoImageCredit? _imageCredit(Object? raw) {
+  if (raw is! Map) {
+    return null;
+  }
+  final map = raw.map((key, value) => MapEntry(key.toString(), value));
+  final credit = MogoImageCredit(
+    author: _creditText(map['author']),
+    license: _creditText(map['license']),
+    licenseUrl: _httpUrl(map['licenseUrl']),
+    sourceUrl: _httpUrl(map['sourceUrl']),
+  );
+  return credit.isDisplayable ? credit : null;
+}
+
+String? _creditText(Object? raw) {
+  if (raw is! String) {
+    return null;
+  }
+  final trimmed = raw.trim();
+  return trimmed.isEmpty ? null : trimmed;
+}
+
+String? _httpUrl(Object? raw) {
+  final text = _creditText(raw);
+  if (text == null) {
+    return null;
+  }
+  final uri = Uri.tryParse(text);
+  if (uri == null || uri.host.isEmpty) {
+    return null;
+  }
+  if (uri.scheme != 'http' && uri.scheme != 'https') {
+    return null;
+  }
+  return text;
 }
 
 MogoRecipeSource _source(Object? raw, String id) {

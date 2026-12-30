@@ -17,6 +17,17 @@ const String mogoOriginalLabel = 'MOGO жор';
 /// Profile entry that lists CC BY-SA sources.
 const String mogoSourcesTitle = 'Эх сурвалж ба лиценз';
 
+/// Caption prefix under a credited recipe photo.
+const String mogoPhotoCreditPrefix = 'Зураг: ';
+
+/// Sources-screen heading for recipe photo credits.
+const String mogoPhotoSourcesTitle = 'Зургийн эх сурвалж';
+
+/// Calm empty copy when no recipe has a photo credit.
+const String mogoPhotoSourcesEmptyTitle = 'Зургийн эх сурвалж алга';
+const String mogoPhotoSourcesEmptyMessage =
+    'Жорын зургийн зохиогч, лиценз одоогоор бүртгэгдээгүй.';
+
 /// Opens [url] and tells the cook when the system cannot.
 Future<void> mogoOpenAttributionUrl(BuildContext context, String? url) async {
   final opened = await MogoLinks.openRaw(url);
@@ -115,6 +126,147 @@ class RecipeAttribution extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Small caption under a real recipe photo: «Зураг: author · license».
+///
+/// Author opens [MogoImageCredit.sourceUrl]. License opens
+/// [MogoImageCredit.licenseUrl]. Hidden when [credit] cannot be shown.
+class RecipePhotoCredit extends StatelessWidget {
+  const RecipePhotoCredit({super.key, required this.credit});
+
+  final MogoImageCredit? credit;
+
+  @override
+  Widget build(BuildContext context) {
+    final credit = this.credit;
+    if (credit == null || !credit.isDisplayable) {
+      return const SizedBox.shrink();
+    }
+    final palette = MogoPalette.of(context);
+    final captionStyle = MogoTypography.caption.copyWith(
+      color: palette.textSecondary,
+    );
+    return Wrap(
+      key: const Key('recipe-photo-credit'),
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(mogoPhotoCreditPrefix, style: captionStyle),
+        ),
+        if (credit.hasAuthor)
+          _PhotoCreditTap(
+            key: const Key('recipe-photo-credit-author'),
+            label: credit.author!,
+            url: credit.sourceUrl,
+            style: captionStyle,
+          ),
+        if (credit.hasAuthor && credit.hasLicense)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(' · ', style: captionStyle),
+          ),
+        if (credit.hasLicense)
+          _PhotoCreditTap(
+            key: const Key('recipe-photo-credit-license'),
+            label: credit.licenseLabel!,
+            url: credit.licenseUrl,
+            style: captionStyle,
+          ),
+      ],
+    );
+  }
+}
+
+/// One photo-credit row on the sources screen.
+class RecipePhotoCreditTile extends StatelessWidget {
+  const RecipePhotoCreditTile({super.key, required this.recipe});
+
+  final MogoRecipe recipe;
+
+  @override
+  Widget build(BuildContext context) {
+    final credit = recipe.imageCredit;
+    if (credit == null || !credit.isDisplayable) {
+      return const SizedBox.shrink();
+    }
+    final palette = MogoPalette.of(context);
+    return MogoSoftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            recipe.title,
+            style: MogoTypography.label.copyWith(color: palette.text),
+          ),
+          const SizedBox(height: 4),
+          if (credit.hasAuthor)
+            _PhotoCreditTap(
+              label: 'Зохиогч: ${credit.author}',
+              url: credit.sourceUrl,
+              style: MogoTypography.caption.copyWith(
+                color: palette.textSecondary,
+              ),
+            ),
+          if (credit.hasLicense)
+            _PhotoCreditTap(
+              label: 'Лиценз: ${credit.licenseLabel}',
+              url: credit.licenseUrl,
+              style: MogoTypography.caption.copyWith(
+                color: palette.textSecondary,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhotoCreditTap extends StatelessWidget {
+  const _PhotoCreditTap({
+    super.key,
+    required this.label,
+    required this.url,
+    required this.style,
+  });
+
+  final String label;
+  final String? url;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = MogoPalette.of(context);
+    final address = url?.trim() ?? '';
+    final text = Text(
+      label,
+      style: address.isEmpty
+          ? style
+          : style.copyWith(
+              color: palette.coral,
+              decoration: TextDecoration.underline,
+              decorationColor: palette.coral,
+            ),
+    );
+    if (address.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: text,
+      );
+    }
+    return TextButton(
+      onPressed: () => mogoOpenAttributionUrl(context, address),
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        minimumSize: const Size(48, 48),
+        tapTargetSize: MaterialTapTargetSize.padded,
+        foregroundColor: palette.coral,
+        alignment: Alignment.centerLeft,
+      ),
+      child: text,
     );
   }
 }
